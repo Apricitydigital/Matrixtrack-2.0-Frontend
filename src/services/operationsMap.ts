@@ -1,7 +1,7 @@
 import type { OperationalModuleId } from '../types';
 import {canonicalModuleKey} from './moduleKeys';
 import {personnelAssignedToWard,personnelScope} from './personnelScope';
-export interface MapAsset {key:string;id:string;module:OperationalModuleId;name:string;state:string;zoneId:string;wardId:string;zoneName:string;wardName:string;reportId?:string;coordinates?:[number,number];geometry?:any;actors:any[];supervisors:any[];employees:any[];workflow?:any;address?:string;reportedSegments?:number;totalSegments?:number;}
+export interface MapAsset {key:string;id:string;module:OperationalModuleId;name:string;state:string;zoneId:string;wardId:string;zoneName:string;wardName:string;reportId?:string;coordinates?:[number,number];geometry?:any;points?:{lat?:number;lng?:number;latitude?:number;longitude?:number;lon?:number;coordinates?:number[];label?:string;code?:string;name?:string;pointCode?:string;pointName?:string}[];pointEvidence?:{pointIndex:number;photoCount:number;latitude?:number;longitude?:number;coordinateSource?:'target'|'capture';label?:string}[];actors:any[];supervisors:any[];employees:any[];workflow?:any;address?:string;reportedSegments?:number;totalSegments?:number;}
 export const MODULE_COLORS:Record<OperationalModuleId,string>={sweeping:'#3a76b8',toilets:'#8a6cc0',litter_bins:'#d59348',nala:'#2b9aa4',ctu_gvp:'#55a581'};
 const BOUNDARY_COLORS=['#4f46e5','#0891b2','#b45309','#7c3aed'];
 export function boundaryColor(id:string):string {
