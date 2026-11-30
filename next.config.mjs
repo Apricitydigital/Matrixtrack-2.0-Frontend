@@ -22,6 +22,8 @@ const config = {
       { source: '/backend/:path*', destination: `${backendOrigin}/:path*` },
       // The demo is a single-page app built into public/demo; real files in public/demo are served first.
       { source: '/demo/:path*', destination: '/demo/index.html' },
+      // The public landing page is the site root.
+      { source: '/', destination: '/demo/landing.html' },
     ];
   },
 };
