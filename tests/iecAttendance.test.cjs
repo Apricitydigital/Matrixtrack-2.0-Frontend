@@ -13,10 +13,10 @@ function withModel(read,fn,hook=useOfficerAttendance){
 const read=(status,rows=[])=>({key:JSON.stringify(['city',range.from,range.to,matrixStore.loadRevision,0]),status,rows});
 test('IEC shows selected-period attendance and missing days without changing action score',()=>{
  withModel(read('ready',[{matrixTrackUserId:'iec',totalDays:5,presentDays:5,absentDays:0}]),model=>{
-  assert.equal(model.rows[0].att.score,5/26*100);assert.equal(model.rows[0].att.missingDays,21);
+  assert.equal(model.rows[0].att.score,100);assert.equal(model.rows[0].att.missingDays,21);
   assert.equal(model.rows[0].stat.performance,25);
   const html=renderToStaticMarkup(React.createElement(IecAttendance,{model}));
-  assert.match(html,/19.2%/);assert.match(html,/Missing days/);assert.match(html,/<td>26<\/td>/);assert.match(html,/<td>21<\/td>/);assert.doesNotMatch(html,/100.0%/);
+  assert.match(html,/100.0%/);assert.match(html,/Missing days/);assert.match(html,/<td>26<\/td>/);assert.match(html,/<td>21<\/td>/);
  });
 });
 test('IEC keeps no data, unavailable, unmatched and stale-period attendance distinct',()=>{
@@ -30,14 +30,14 @@ test('IEC keeps no data, unavailable, unmatched and stale-period attendance dist
 });
 
 const {iecPerformance}=require('../src/services/iecPerformance.ts');
-test('IEC overall uses 80 percent on-time actions and 20 percent full-period attendance',()=>{
+test('IEC overall uses 80 percent on-time actions and 20 percent received-date attendance',()=>{
  const {useIecPerformance}=require('../src/services/useIecPerformance.ts'),{IecPerformance}=require('../src/pages/commissioner/IecPerformance.tsx'),{performanceBasis}=require('../src/services/performanceModel.ts');
  withModel(read('ready',[{matrixTrackUserId:'iec',totalDays:5,presentDays:5,absentDays:0}]),model=>{
-  const row=model.rows[0];assert.equal(row.breakdown.actions,25);assert.equal(row.breakdown.attendance,5/26*100);
-  assert.ok(Math.abs(row.stat.performance-(20+5/26*20))<1e-10);assert.equal(row.breakdown.weightUsed,100);
+  const row=model.rows[0];assert.equal(row.breakdown.actions,25);assert.equal(row.breakdown.attendance,100);
+  assert.ok(Math.abs(row.stat.performance-(20+100*0.2))<1e-10);assert.equal(row.breakdown.weightUsed,100);
   assert.equal(performanceBasis(row.stat,'ACTION_OFFICER').title,'IEC overall (80/20)');
   const html=renderToStaticMarkup(React.createElement(IecPerformance,{model,rawStats:{},module:'ALL',wards:[],zones:[],loading:false}));
-  assert.match(html,/23.8%/);assert.match(html,/25.0%/);assert.match(html,/19.2%/);assert.match(html,/5 \/ 26 days; 21 missing/);
+  assert.match(html,/40.0%/);assert.match(html,/25.0%/);assert.match(html,/100.0%/);assert.match(html,/5 \/ 5 recorded days; 21 missing/);
   assert.match(html,/On-time actions \(80%\)/);assert.match(html,/Attendance \(20%\)/);
  },useIecPerformance);
 });

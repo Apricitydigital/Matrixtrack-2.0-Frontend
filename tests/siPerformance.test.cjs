@@ -41,16 +41,16 @@ test('SI page renders component scores, no-data notice, and opens personal atten
 });
 
 
-test('SI attendance and its 20 percent contribution use the full selected period',()=>{
+test('SI attendance and its 20 percent contribution use personal recorded dates only',()=>{
  const {darogaAttendance}=require('../src/services/darogaBreakdown.ts');
  const attendance=darogaAttendance({id:'si',name:'Demo SI'},[],[{matrixTrackUserId:'si',totalDays:5,presentDays:5,absentDays:0}],{from:'2026-10-22',to:'2026-11-16'});
  const result=siPerformance(stat,attendance);
- assert.equal(result.attendance,5/26*100);
- assert.ok(Math.abs(result.score-(61+(5/26*100)*0.2))<1e-10);
+ assert.equal(result.attendance,100);
+ assert.ok(Math.abs(result.score-(61+100*0.2))<1e-10);
  assert.equal(attendance.missingDays,21);
  const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{SiPerformance}=require('../src/pages/commissioner/SiPerformance.tsx');
  const row={user:{id:'si',name:'Demo SI',role:'QC',assignedWardIds:[]},stat,att:attendance,breakdown:result};
  const html=renderToStaticMarkup(React.createElement(SiPerformance,{model:{rows:[row],attendance:{status:'ready',rows:[]}},rawStats:{},module:'ALL',wards:[],zones:[],loading:false}));
- assert.match(html,/19.2%/);assert.match(html,/5 \/ 26 days; 21 missing/);
+ assert.match(html,/100.0%/);assert.match(html,/5 \/ 5 recorded days; 21 missing/);
 
 });

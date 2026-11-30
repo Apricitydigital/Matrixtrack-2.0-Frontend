@@ -1,5 +1,6 @@
 import React from 'react';
 import { matrixStore } from '../../services/store';
+import { useCityPulse } from '../../services/commissioner';
 import { City, Zone, Ward, Beat, OperationalReport, IecCleanlinessIssue, AttendanceRecord, User } from '../../types';
 import { StatCard } from '../../components/common/StatCard';
 import { StatusBadge } from '../../components/common/Badge';
@@ -45,7 +46,8 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 }) => {
   const cityReports = reports.filter(r => r.cityId === city.id);
   const cityIec = iecIssues.filter(i => i.cityId === city.id);
-  const cityAtt = attendance.filter(a => a.cityId === city.id);
+  const range=matrixStore.getDateRange();
+  const attendanceSummary=useCityPulse(city.id,range.from,range.to,[],[],matrixStore.loadRevision,['attendance'],[]).attendance;
 
   // Expected vs received work
   // Expected daily: beats (sweeping) + designated toilets (2x daily) + bins
@@ -58,8 +60,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const overdueIssues = openIssues.filter(i => i.status === 'action_required' || i.currentCycle > 1);
 
   // Attendance coverage
-  const presentCount = cityAtt.filter(a => a.status === 'present').length;
-  const attendanceRate = cityAtt.length > 0 ? Math.round((presentCount / cityAtt.length) * 100) : 0;
+  const attendanceRate = attendanceSummary?.dailyAttendanceRate;
 
   // Priority Attention Queue Items (What, Where, Age/Deadline, Responsible, Evidence, Next Step)
   const priorityQueue = cityReports.filter(r => ['rejected', 'action_required', 'escalated'].includes(r.status)).slice(0, 10).map(r => ({
@@ -104,10 +105,10 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           icon={<CheckCircle2 className="w-4 h-4 text-emerald-600" />}
         />
         <StatCard
-          label="Sanitation Workforce Presence"
-          value={`${attendanceRate}%`}
-          denominator={`${cityAtt.length} Roster`}
-          subtitle="Verified biometrics / geofenced"
+          label="Average daily attendance"
+          value={attendanceRate==null?'N/A':`${attendanceRate.toLocaleString('en-IN',{maximumFractionDigits:1})}%`}
+          denominator={attendanceSummary?`${attendanceSummary.recordedDays} received attendance dates`:'Attendance summary unavailable'}
+          subtitle="Received dates only; no missing-day penalty"
           icon={<CalendarCheck className="w-4 h-4 text-blue-600" />}
           onClick={() => onNavigate('comm_attendance')}
         />
