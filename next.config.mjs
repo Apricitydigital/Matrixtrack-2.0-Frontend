@@ -11,8 +11,18 @@ const config = {
     return config;
   },
   env: { NEXT_PUBLIC_API_BASE_URL: publicApi },
+  // The demo data files are read from disk by /api/demo/data, so they must be packaged with that route.
+  outputFileTracingIncludes: { '/api/demo/data': ['./demo-server/api-data/**'] },
+  // The real app moved from the root to /portal; old bookmarks keep working.
+  async redirects() {
+    return [{ source: '/municipal/:path*', destination: '/portal/municipal/:path*', permanent: false }];
+  },
   async rewrites() {
-    return [{ source: '/backend/:path*', destination: `${backendOrigin}/:path*` }];
+    return [
+      { source: '/backend/:path*', destination: `${backendOrigin}/:path*` },
+      // The demo is a single-page app built into public/demo; real files in public/demo are served first.
+      { source: '/demo/:path*', destination: '/demo/index.html' },
+    ];
   },
 };
 

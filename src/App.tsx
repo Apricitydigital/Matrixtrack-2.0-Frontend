@@ -30,7 +30,6 @@ const CommissionerCleanliness=lazy(()=>import('./pages/products/LiveProducts').t
 
 // Layout & Common Components
 import { Header } from './components/layout/Header';
-import { LoginPage } from './components/layout/LoginPage';
 import { DataLoadingBar, PageLoadingSkeleton } from './components/layout/DataLoadingBar';
 import { pageDatasets } from './services/workspace';
 const RoleDashboard=lazy(()=>import('./pages/RoleDashboard').then(m=>({default:m.RoleDashboard})));
@@ -96,31 +95,18 @@ const ModuleWorkspace=lazy(()=>import('./pages/modules/ModuleWorkspace').then(m=
 
 export default function App() {
   const [, update] = useState(0);
-  const [identifier, setIdentifier] = useState('');
-  const [password, setPassword] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [loginError, setLoginError] = useState('');
   const [restoring, setRestoring] = useState(Boolean(getToken()));
   useEffect(() => {
     const unsubscribe = matrixStore.subscribe(() => update(r => r + 1));
-    const expired = () => { matrixStore.logout(); setLoginError('Session expired. Please sign in again.'); };
+    const expired = () => { matrixStore.logout(); window.location.replace('/login?ended=1'); };
     window.addEventListener('matrixtrack:session-expired', expired);
-    if (getToken()) matrixStore.initialize().catch(error => setLoginError(error.message)).finally(() => setRestoring(false));
+    if (getToken()) matrixStore.initialize().catch(() => window.location.replace('/login')).finally(() => setRestoring(false));
     return () => { unsubscribe(); window.removeEventListener('matrixtrack:session-expired', expired); };
   }, []);
   useEffect(()=>{if(matrixStore.currentUser?.role==='ULB_OFFICER')preloadUlbPage('ulb_dashboard');else if(matrixStore.currentUser?.role==='CITY_ADMIN')preloadCityAdminPage('ca_dashboard');},[matrixStore.currentUser?.role]);
-  const login = async (event: React.FormEvent) => {
-    event.preventDefault(); if (submitting) return; setSubmitting(true); setLoginError('');
-    try { await matrixStore.login(identifier.trim(), password, String(new FormData(event.currentTarget as HTMLFormElement).get('newPassword') || '') || undefined); setPassword(''); }
-    catch (error) { setLoginError(error instanceof Error ? error.message : 'Sign in failed.'); }
-    finally { setSubmitting(false); }
-  };
   if (restoring) return <div className="min-h-screen grid place-items-center bg-slate-50">Restoring your MatrixTrack session…</div>;
-  if (!matrixStore.currentUser) return (
-    <LoginPage identifier={identifier} password={password} submitting={submitting} error={loginError}
-      onIdentifierChange={value => { setIdentifier(value); setLoginError(''); }}
-      onPasswordChange={value => { setPassword(value); setLoginError(''); }} onSubmit={login} />
-  );
+  // Sign in lives at /login (one page for every account).
+  if (!matrixStore.currentUser) { window.location.replace('/login'); return null; }
   if (matrixStore.loading && !matrixStore.getData().lastUpdated) return <div className="min-h-screen grid place-items-center">Loading municipal data…</div>;
   if (!matrixStore.getCities().length || matrixStore.error) return (
     <main className="p-8 space-y-4"><h1 className="text-xl font-bold">MatrixTrack Command Center</h1><p role="alert">{matrixStore.error || 'No cities are available to this account.'}</p><button className="mr-4 underline" onClick={() => matrixStore.refresh()}>Retry</button><button className="underline" onClick={() => matrixStore.logout()}>Sign out</button></main>
@@ -154,8 +140,8 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
   // Role & Context state
   const [currentRole, setCurrentRole] = useState<RoleType>(matrixStore.currentUser!.role as RoleType);
   useEffect(()=>{
-    if(currentRole==='ULB_OFFICER'&&window.location.pathname==='/municipal/commissioner'){
-      window.history.replaceState(null,'',`/municipal/ulb${window.location.search}`);
+    if(currentRole==='ULB_OFFICER'&&window.location.pathname.endsWith('/municipal/commissioner')){
+      window.history.replaceState(null,'',`${window.location.pathname.replace(/commissioner$/,'ulb')}${window.location.search}`);
     }
   },[currentRole]);
   const [platformPending,setPlatformPending]=useState<number|undefined>(undefined);
