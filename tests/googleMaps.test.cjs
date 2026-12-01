@@ -15,6 +15,19 @@ test('missing key causes no external request; network failures allow another att
  const a=f.loadGoogleMaps('test-key'),rejection=assert.rejects(a,/could not load/);f.scripts[0].onerror();await rejection;assert.equal(f.scripts[0].removed,true);
  const b=f.loadGoogleMaps('test-key');assert.equal(f.scripts.length,2);f.window.google={maps:{Map:function(){}}};f.window.matrixtrackGoogleMapsReady();await b;
 });
+
+test('city map uses the available fallback without a key and keeps Google Maps when configured',()=>{
+ const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{CityMap}=require('../src/components/map/CityMap.tsx');
+ const saved=process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+ try{
+  delete process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const fallback=renderToStaticMarkup(React.createElement(CityMap,{assets:[],onSelect(){}}));
+  assert.match(fallback,/City map with beat routes and module locations/);assert.match(fallback,/Opening map/);assert.doesNotMatch(fallback,/not configured|Opening Google Maps/);
+  process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY='test-key';
+  const configured=renderToStaticMarkup(React.createElement(CityMap,{assets:[],onSelect(){}}));
+  assert.match(configured,/Google city map/);assert.match(configured,/Opening Google Maps/);
+ }finally{if(saved===undefined)delete process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;else process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=saved;}
+});
 test('Google authorization errors reach the screen before and after loading',async()=>{
  const f=loader(),a=f.loadGoogleMaps('test-key'),rejection=assert.rejects(a,/authorized/);f.window.gm_authFailure();await rejection;assert.equal(f.events.length,1);
  const b=f.loadGoogleMaps('test-key');f.window.google={maps:{Map:function(){}}};f.window.matrixtrackGoogleMapsReady();await b;f.window.gm_authFailure();assert.equal(f.events.length,2);
@@ -34,6 +47,117 @@ function scene(){
  const map={zoom:18,getProjection:()=>({fromLatLngToPoint:p=>({x:p.lng,y:p.lat})}),getZoom(){return this.zoom;},setZoom(zoom){this.zoom=zoom;},setCenter(center){this.center=center;},fitBounds(bounds){this.bounds=bounds;},addListener:()=>listen()};
  return {maps,map,nodes,layers,overlays,lines,windows,listeners,document:{createElement:element}};
 }
+
+test('beat length excludes disconnected gaps and keeps saved inspection points separate',()=>{
+ const {beatDetails,beatColor}=require('../src/services/beatMap.ts');
+ const asset={key:'beat1',geometry:{type:'MultiLineString',coordinates:[[[0,1],[0,1.001]],[[0,2],[0,2.001]]]},points:[{lat:1,lng:0,label:'Gate'},{lat:null,lng:2}]};
+ const detail=beatDetails(asset);
+ assert.equal(detail.length,'222 m');assert.deepEqual(detail.start,[1,0]);assert.deepEqual(detail.end,[2.001,0]);assert.equal(detail.points.length,1);assert.equal(detail.points[0].label,'Gate');
+ assert.equal(beatDetails({geometry:null}).length,'Unavailable');assert.equal(beatColor('beat1'),beatColor('beat1'));assert.notEqual(beatColor('beat1'),beatColor('beat2'));
+ assert.equal(beatDetails({geometry:{type:'LineString',coordinates:[[75,23],[75,23]]}}).length,'0 m');
+});
+
+test('five references follow route distance and never connect gaps or inherit image evidence',()=>{
+ const {beatDetails}=require('../src/services/beatMap.ts');
+ const line=beatDetails({geometry:{type:'LineString',coordinates:[[75,23],[75,23.004]]},pointEvidence:[{pointIndex:2,photoCount:1}]});
+ assert.equal(line.displayPoints.length,5);
+ line.displayPoints.forEach((p,i)=>{assert.ok(Math.abs(p.coordinate[0]-(23+i*.001))<1e-9);assert.equal(p.coordinate[1],75);assert.equal(p.imageReceived,false);assert.equal(p.source,'route reference');});
+ const split=beatDetails({geometry:{type:'MultiLineString',coordinates:[[[75,23],[75,23.001]],[[75,24],[75,24.001]]]}});
+ assert.equal(split.displayPoints.length,5);assert.ok(split.displayPoints.every(p=>p.coordinate[0]<=23.001||p.coordinate[0]>=24));
+ assert.equal(beatDetails({geometry:{type:'LineString',coordinates:[[75,23],[75,23]]}}).referencePoints.length,0);
+});
+
+test('beats keep status colours and selected beat details appear on hover',()=>{
+ const saved=global.document,f=scene();global.document=f.document;
+ const {renderGoogleMap,mapEntries}=require('../src/services/googleMapRenderer.ts');
+ const assets=[1,2].map(i=>({key:`beat${i}`,id:String(i),module:'sweeping',name:`Beat ${i}`,state:i===1?'APPROVED':'PENDING',geometry:{type:'LineString',coordinates:[[75,23],[75.001,23.001]]},points:[{lat:23,lng:75,label:'P1'}]})),picked=[];
+ try{
+  const dispose=renderGoogleMap(f.maps,f.map,mapEntries(assets),[],a=>picked.push(a.key));
+  assert.equal(f.nodes.filter(n=>n.className.includes('beat-map-label')).length,0,'details stay hidden until selection');
+  const [first,second]=f.layers[0].features;
+  assert.equal(f.layers[0].style(first).strokeColor,'#4e9c7e');assert.equal(f.layers[0].style(second).strokeColor,'#c9a04c');
+  f.layers[0].handlers.click({feature:first});assert.deepEqual(picked,['beat1']);dispose.select('beat1');
+  assert.equal(f.nodes.filter(n=>!n.removed&&n.className.includes('beat-route-label')).length,0);
+  f.layers[0].handlers.mouseover({feature:first,latLng:new f.maps.LatLng(23,75)});assert.ok(f.windows[0].opened);assert.match(f.windows[0].content.textContent,/Beat 1/);assert.match(f.windows[0].content.textContent,/Length:/);assert.match(f.windows[0].content.textContent,/Start:/);assert.match(f.windows[0].content.textContent,/End:/);
+  f.layers[0].handlers.mouseout();assert.equal(f.windows[0].opened,false);
+  assert.equal(f.layers[0].style(first).strokeWeight,9);assert.equal(f.layers[0].style(first).strokeColor,'#2563eb');assert.equal(f.layers[0].style(second).strokeColor,'#c9a04c');assert.equal(f.layers[0].style(second).strokeWeight,4);assert.ok(f.layers[0].style(first).zIndex>f.layers[0].style(second).zIndex);
+  const endpoints=f.nodes.filter(n=>!n.removed&&n.className.includes('beat-endpoint'));assert.deepEqual(endpoints.map(n=>n.textContent),['Start','End']);assert.match(endpoints[0].title,/23\.000000, 75\.000000/);assert.match(endpoints[1].title,/23\.001000, 75\.001000/);
+  const ends=f.nodes.filter(n=>!n.removed&&n.className.includes('beat-inspection-point'));assert.equal(ends.length,5);
+  ends[0].onmouseenter();assert.match(f.windows[0].content.textContent,/Start:/);assert.match(f.windows[0].content.textContent,/End:/);ends[0].onmouseleave();
+  dispose.select('beat2');assert.ok(endpoints.every(n=>n.removed));assert.ok(ends.every(n=>n.removed));assert.equal(f.nodes.filter(n=>!n.removed&&n.className.includes('beat-route-label')).length,0);
+  f.layers[0].handlers.mouseover({feature:first,latLng:new f.maps.LatLng(23,75)});assert.equal(f.windows[0].opened,false,'unselected beats do not show hover details');
+  dispose.select('');assert.equal(f.nodes.filter(n=>!n.removed&&n.className.includes('beat-map-label')).length,0);assert.equal(f.layers[0].style(first).strokeWeight,4);assert.equal(f.layers[0].style(first).strokeColor,'#4e9c7e');
+  dispose();assert.ok(f.overlays.every(o=>o.map===null));
+ }finally{global.document=saved;}
+});
+
+test('five route reference points appear with Start and End when saved points are absent',()=>{
+ const saved=global.document,f=scene();global.document=f.document;
+ const {renderGoogleMap,mapEntries}=require('../src/services/googleMapRenderer.ts'),{beatDetails}=require('../src/services/beatMap.ts');
+ const asset={key:'beat',module:'sweeping',name:'Beat',geometry:{type:'LineString',coordinates:[[75,23],[75.001,23.001],[75.002,23.002]]}};
+ try{
+  const detail=beatDetails(asset);assert.equal(detail.points.length,0);assert.equal(detail.displayPoints.length,5);assert.equal(detail.referencePoints.length,5);assert.equal(detail.vertices.length,3);
+  const dispose=renderGoogleMap(f.maps,f.map,mapEntries([asset]),[],()=>{});dispose.select('beat');
+  const markers=f.nodes.filter(n=>!n.removed&&n.className.includes('beat-inspection-point'));
+  assert.deepEqual(f.nodes.filter(n=>!n.removed&&n.className.includes('beat-endpoint')).map(n=>n.textContent),['Start','End']);
+  assert.equal(markers.length,5);assert.deepEqual(markers.map(n=>n.textContent),['P1','P2','P3','P4','P5']);assert.ok(markers.every(n=>n.className.includes('beat-reference-point')));assert.ok(markers.every(n=>!n.className.includes('has-image')));assert.ok(!f.nodes.some(n=>/^V[0-9]+$/.test(n.textContent||'')));
+  const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{BeatMapDetails}=require('../src/components/map/BeatMapDetails.tsx');
+  const html=renderToStaticMarkup(React.createElement(BeatMapDetails,{asset}));assert.match(html,/Beat points \(5\)/);assert.match(html,/Route reference \(display only\)/);assert.doesNotMatch(html,/Route vertices|V3/);
+  const withSaved=beatDetails({...asset,points:[{lat:23,lng:75,label:'Gate'}]});assert.equal(withSaved.displayPoints.length,5);assert.equal(withSaved.displayPoints[0].label,'Gate');assert.equal(withSaved.displayPoints[0].source,'registered');
+  dispose();
+ }finally{global.document=saved;}
+});
+
+test('switching beats never mixes their point coordinates or image highlights',()=>{
+ const saved=global.document,f=scene();global.document=f.document;
+ const {renderGoogleMap,mapEntries}=require('../src/services/googleMapRenderer.ts');
+ const assets=[
+  {key:'a',module:'sweeping',name:'Beat A',points:[{lat:23,lng:75,label:'A1'}],pointEvidence:[{pointIndex:0,photoCount:1}]},
+  {key:'b',module:'sweeping',name:'Beat B',points:[{lat:24,lng:76,label:'B1'}],pointEvidence:[]},
+ ];
+ try{
+  const dispose=renderGoogleMap(f.maps,f.map,mapEntries(assets),[],()=>{});
+  const markers=()=>f.nodes.filter(n=>!n.removed&&n.className.includes('beat-inspection-point'));
+  dispose.select('a');assert.equal(markers().length,1);assert.match(markers()[0].title,/Beat A: A1/);assert.match(markers()[0].title,/23\.000000, 75\.000000/);assert.match(markers()[0].className,/has-image/);
+  dispose.select('b');assert.equal(markers().length,1);assert.match(markers()[0].title,/Beat B: B1/);assert.match(markers()[0].title,/24\.000000, 76\.000000/);assert.ok(!markers()[0].className.includes('has-image'));
+  dispose();
+ }finally{global.document=saved;}
+});
+
+test('saved report locations override display references and only actual image points are highlighted',()=>{
+ const saved=global.document,f=scene();global.document=f.document;
+ const {renderGoogleMap,mapEntries}=require('../src/services/googleMapRenderer.ts'),{beatDetails}=require('../src/services/beatMap.ts');
+ const asset={key:'beat',module:'sweeping',name:'Beat',geometry:{type:'LineString',coordinates:[[75,23],[76,24],[77,25]]},pointEvidence:[
+  {pointIndex:0,photoCount:1,latitude:23.001,longitude:75.001,coordinateSource:'target',label:'P1'},
+  {pointIndex:1,photoCount:1,latitude:23.002,longitude:75.002,coordinateSource:'capture'},
+  {pointIndex:2,photoCount:1},
+ ]};
+ try{
+  const detail=beatDetails(asset);assert.equal(detail.registeredPoints.length,0);assert.equal(detail.reportedPoints.length,2);assert.equal(detail.points.length,2);
+  assert.deepEqual(detail.points.map(p=>p.source),['reported target','photo capture']);
+  const dispose=renderGoogleMap(f.maps,f.map,mapEntries([asset]),[],()=>{});dispose.select('beat');
+  const markers=f.nodes.filter(n=>!n.removed&&n.className.includes('beat-inspection-point'));assert.equal(markers.length,5);assert.equal(markers.filter(n=>n.className.includes('has-image')).length,2);assert.match(markers[1].title,/photo capture/);
+  const registered=beatDetails({...asset,points:[{lat:23.01,lng:75.01,code:'Gate'}]});assert.equal(registered.points.length,2);assert.deepEqual(registered.points[0].coordinate,[23.01,75.01]);assert.equal(registered.points[0].source,'registered');assert.equal(registered.registeredPoints[0].label,'Gate');
+  dispose();
+ }finally{global.document=saved;}
+});
+
+test('registered points appear on selection and only points with received images are highlighted',()=>{
+ const saved=global.document,f=scene();global.document=f.document;
+ const {renderGoogleMap,mapEntries}=require('../src/services/googleMapRenderer.ts'),{beatDetails}=require('../src/services/beatMap.ts');
+ const asset={key:'beat',module:'sweeping',name:'Beat',points:[{latitude:23,longitude:75,pointCode:'P1'},null,{lat:23.001,lng:75.001,label:'P3'},{coordinates:[75.002,23.002],label:'P4'}],pointEvidence:[{pointIndex:2,photoCount:1}]};
+ try{
+  const detail=beatDetails(asset);assert.equal(detail.points.length,3);assert.deepEqual(detail.points.map(p=>p.imageReceived),[false,true,false]);
+  const entries=mapEntries([asset]);assert.equal(entries.length,1,'beats with only registered point coordinates remain located');
+  const dispose=renderGoogleMap(f.maps,f.map,entries,[],()=>{});
+  assert.equal(f.nodes.filter(n=>n.className.includes('beat-inspection-point')).length,0);dispose.select('beat');
+  const markers=f.nodes.filter(n=>!n.removed&&n.className.includes('beat-inspection-point'));assert.equal(markers.length,3,'all registered points appear for the selected beat');
+  assert.equal(markers.filter(n=>n.className.includes('has-image')).length,1);assert.equal(markers[1].textContent,'P3 ✓');assert.match(markers[1].title,/1 image\(s\) received/);assert.match(markers[0].title,/No image received/);
+  const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{BeatMapDetails}=require('../src/components/map/BeatMapDetails.tsx');
+  const html=renderToStaticMarkup(React.createElement(BeatMapDetails,{asset}));assert.match(html,/1 \/ 3 points with images/);assert.match(html,/point-image-received/);
+  dispose();
+ }finally{global.document=saved;}
+});
 test('Google overlays preserve holes, stable boundary colors, dashed zones and overlap selection',()=>{
  const saved=global.document,f=scene();global.document=f.document;
  const {renderGoogleMap,mapEntries}=require('../src/services/googleMapRenderer.ts'),{boundaryColor}=require('../src/services/operationsMap.ts');
