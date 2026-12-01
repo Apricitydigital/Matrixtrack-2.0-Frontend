@@ -130,3 +130,13 @@ export function WardLeague({ wards, amber, green, selected, onSelect }: { wards:
     {[[amber, 'Needs attention from'], [green, 'On track from']].map(([t, l]) => fin(t) && <g key={String(l)}><line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} className="rk-threshold" /><text x={W - pad.r} y={y(t) - 5} textAnchor="end" className="rk-threshold-text">{`${l} ${t}`}</text></g>)}
   </svg>;
 }
+
+/** Flat bullet meter: red / amber / green zones on a 0–100 track with a marker at the value. */
+export function ScoreMeter({ value, amber, green }: { value: number; amber?: number | null; green?: number | null }) {
+  const v = clamp(value), a = fin(amber) ? clamp(amber) : null, g = fin(green) ? clamp(green) : null, zoned = a != null && g != null;
+  return <div className="rk-meter" role="img" aria-label={`${fmt(value, 1)} out of 100`}>
+    <div className="rk-meter-track">{zoned ? <><i style={{ width: `${a}%`, background: 'var(--rk-red)' }} /><i style={{ width: `${g! - a!}%`, background: 'var(--rk-amber)' }} /><i style={{ width: `${100 - g!}%`, background: 'var(--rk-green)' }} /></> : <i style={{ width: '100%', background: 'var(--rk-track-strong)' }} />}</div>
+    <b style={{ left: `${v}%` }} />
+    <div className="rk-meter-scale"><span>0</span>{zoned && <><span style={{ left: `${a}%` }}>{amber}</span><span style={{ left: `${g}%` }}>{green}</span></>}<span>100</span></div>
+  </div>;
+}
