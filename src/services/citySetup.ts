@@ -63,6 +63,24 @@ export async function updateBeat(cityId:string,id:string,zoneId:string,wardId:st
  const form=new FormData();Object.entries({zoneId,wardId,areaId,beatName:name.trim()}).forEach(([k,v])=>form.set(k,v));if(file)form.set('kmlFile',file);
  const result=await api(`/city/areas/${encodeURIComponent(id)}`,{method:'PUT',body:form});await matrixStore.refreshCollections(['beats']);return result;
 }
+export class BeatDeletionError extends Error {
+ constructor(message:string,public deletedIds:string[]){super(message);this.name='BeatDeletionError';}
+}
+export async function deleteBeats(cityId:string,ids:string[]){
+ assertCityAdmin(cityId);const uniqueIds=[...new Set(ids)];const cityBeatIds=new Set(matrixStore.getBeats(cityId).map(b=>b.id));
+ if(!uniqueIds.length)throw new Error('Select at least one Beat to delete.');
+ if(uniqueIds.some(id=>!cityBeatIds.has(id)))throw new Error('One or more selected Beats are outside this city.');
+ const deletedIds:string[]=[];let failure:unknown;
+ try{for(const id of uniqueIds){assertCityAdmin(cityId);await writeApi(`/city/areas/${encodeURIComponent(id)}`,'DELETE',{});deletedIds.push(id);}}
+ catch(error){failure=error;}
+ let refreshFailed=false;
+ if(deletedIds.length)try{await matrixStore.refreshCollections(['beats']);}catch{refreshFailed=true;}
+ if(failure||refreshFailed){
+  const detail=failure instanceof Error?failure.message:failure?'Deletion could not finish.':'';
+  throw new BeatDeletionError(`${deletedIds.length} of ${uniqueIds.length} Beats deleted. ${detail}${refreshFailed?' Refresh the page to reload the Beat list.':''}`.trim(),deletedIds);
+ }
+ return deletedIds.length;
+}
 export async function assignBeatMember(cityId:string,id:string,userId:string|null,role:'SUPERVISOR'|'EMPLOYEE',segmentIds:string[]=[]){
  assertCityAdmin(cityId);const beat=matrixStore.getBeats(cityId).find(b=>b.id===id);if(!beat)throw new Error('Beat is outside this city.');
  if(segmentIds.some(id=>!beat.segments?.some(s=>s.id===id)))throw new Error('Select sub-beats belonging to this Beat.');
