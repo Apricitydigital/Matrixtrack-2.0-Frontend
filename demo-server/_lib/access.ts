@@ -43,6 +43,14 @@ export function canOpen(role: Role, path: string, sampleWard: string): boolean {
 /** Where to go after login: ?next= only when it is a path on this site ("/x", not "//host" or "/\host"). */
 export const safeNext = (v: string | null): string => (v && /^\/(?![/\\])/.test(v) ? v : '/home');
 
+/**
+ * Which login an ID belongs to, checked before any password: the part before the last "@" (or the whole ID)
+ * starts with "demo" not followed by a letter, or ends with "demo" not preceded by one. The domain is ignored.
+ * demo.user@x.com, user.demo@x.com, demo1@x.com: demo. a@demo.in, notademo@x.com, demonstrator: real.
+ * Routing only, not security: demo accounts exist only in USERS, real accounts only in the real backend.
+ */
+export const isDemoId = (id: string) => /^demo(?![a-z])|(?<![a-z])demo$/.test(id.trim().toLowerCase().replace(/@[^@]*$/, ''));
+
 /** Viewer is read-only and sees only the headline sections. */
 export const isViewer = (role: Role | undefined) => role === 'viewer';
 /** ULB actions (Update target, Mark action required) belong to the ULB officer (and admin). */

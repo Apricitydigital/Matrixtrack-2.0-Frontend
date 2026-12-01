@@ -140,8 +140,8 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
   // Role & Context state
   const [currentRole, setCurrentRole] = useState<RoleType>(matrixStore.currentUser!.role as RoleType);
   useEffect(()=>{
-    if(currentRole==='ULB_OFFICER'&&window.location.pathname.endsWith('/municipal/commissioner')){
-      window.history.replaceState(null,'',`${window.location.pathname.replace(/commissioner$/,'ulb')}${window.location.search}`);
+    if(currentRole==='ULB_OFFICER'&&window.location.pathname==='/municipal/commissioner'){
+      window.history.replaceState(null,'',`/municipal/ulb${window.location.search}`);
     }
   },[currentRole]);
   const [platformPending,setPlatformPending]=useState<number|undefined>(undefined);

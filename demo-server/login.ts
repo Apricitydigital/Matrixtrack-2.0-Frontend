@@ -2,6 +2,7 @@ import type { ServerResponse } from 'node:http';
 import { clientIp, send, type Req } from './_lib/http';
 import { clearFails, isBlocked, recordFail } from './_lib/rateLimit';
 import { getSecret, SESSION_SECONDS, sessionCookie, signSession, verifyPassword } from './_lib/session';
+import { isDemoId } from './_lib/access';
 import { findUser } from './_lib/users';
 
 const WRONG = 'Wrong user ID or password';
@@ -25,8 +26,10 @@ export default async function handler(req: Req, res: ServerResponse) {
     body = undefined;
   }
   const { id, password } = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
-  const valid = typeof id === 'string' && id.length >= 1 && id.length <= 64 && typeof password === 'string' && password.length >= 1 && password.length <= 256;
-  const keys = valid ? [`ip:${ip}`, `id:${id}`] : [`ip:${ip}`];
+  // A real (non-demo) ID gets the same 401 as a wrong password, so this login never says which accounts exist.
+  const valid = typeof id === 'string' && id.length >= 1 && id.length <= 64 && isDemoId(id) && typeof password === 'string' && password.length >= 1 && password.length <= 256;
+  // IDs match case-insensitively, so the per-ID limit counts every spelling as one ID.
+  const keys = valid ? [`ip:${ip}`, `id:${id.toLowerCase()}`] : [`ip:${ip}`];
 
   if (keys.some((k) => isBlocked(k))) {
     log('login_blocked', id, ip);
@@ -41,7 +44,7 @@ export default async function handler(req: Req, res: ServerResponse) {
     return send(res, 401, { error: WRONG });
   }
 
-  clearFails(`id:${user.id}`);
+  clearFails(`id:${user.id.toLowerCase()}`);
   const exp = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
   res.setHeader('Set-Cookie', sessionCookie(req, signSession({ id: user.id, role: user.role, exp }, secret), SESSION_SECONDS));
   log('login_ok', user.id, ip);

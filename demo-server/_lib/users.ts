@@ -15,6 +15,6 @@ export async function findUser(id: string): Promise<User | undefined> {
     return undefined;
   }
   if (!Array.isArray(list)) return undefined;
-  const u = list.find((x) => x?.id === id);
+  const u = list.find((x) => typeof x?.id === 'string' && x.id.toLowerCase() === id.toLowerCase());
   return u && typeof u.hash === 'string' && isRole(u.role) ? { id: u.id, hash: u.hash, role: u.role } : undefined;
 }

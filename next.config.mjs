@@ -13,18 +13,17 @@ const config = {
   env: { NEXT_PUBLIC_API_BASE_URL: publicApi },
   // The demo data files are read from disk by /api/demo/data, so they must be packaged with that route.
   outputFileTracingIncludes: { '/api/demo/data': ['./demo-server/api-data/**'] },
-  // The real app moved from the root to /portal; old bookmarks keep working.
-  async redirects() {
-    return [{ source: '/municipal/:path*', destination: '/portal/municipal/:path*', permanent: false }];
-  },
   async rewrites() {
-    return [
-      { source: '/backend/:path*', destination: `${backendOrigin}/:path*` },
-      // The demo is a single-page app built into public/demo; real files in public/demo are served first.
-      { source: '/demo/:path*', destination: '/demo/index.html' },
-      // The public landing page is the site root.
-      { source: '/', destination: '/demo/landing.html' },
-    ];
+    return {
+      // Signed out, the site root is the public landing page. The real app's setToken sets mt_portal (a routing hint,
+      // not auth; the hash never reaches the server), so signed in "/" falls through to the real app.
+      beforeFiles: [{ source: '/', missing: [{ type: 'cookie', key: 'mt_portal' }], destination: '/demo/landing.html' }],
+      afterFiles: [
+        { source: '/backend/:path*', destination: `${backendOrigin}/:path*` },
+        // The demo is a single-page app built into public/demo; real files in public/demo are served first.
+        { source: '/demo/:path*', destination: '/demo/index.html' },
+      ],
+    };
   },
 };
 

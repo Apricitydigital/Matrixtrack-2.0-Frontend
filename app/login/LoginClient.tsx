@@ -5,11 +5,11 @@ import { useRouter } from 'next/navigation';
 import { LoginView } from './LoginView';
 import { initializeTheme } from '../../src/components/common/ThemeToggle';
 import { matrixStore } from '../../src/services/store';
+// One rule, shared with the demo login (exported from the demo repo): demo IDs never reach the real backend, real IDs never reach the demo.
+import { isDemoId } from '../../demo-server/_lib/access';
 
-// A demo account has the word "demo" at the start or end of the name before the @ (demo.sunil, parth.demo@gmail.com),
-// or at the end of the whole ID (x@demo). "demonstrator" does not count.
-// Real accounts never reach the demo system, and demo accounts never reach the real backend.
-const isDemoId = (id: string) => [id.split('@')[0], id].some((s) => /^demo(?![a-z0-9])|(?<![a-z0-9])demo$/i.test(s));
+// Same text as the real backend's 401, so the message never tells which system an ID belongs to.
+const WRONG = 'Invalid email, mobile number or password';
 
 export default function LoginClient() {
   const router = useRouter();
@@ -31,13 +31,14 @@ export default function LoginClient() {
     try {
       if (isDemoId(id)) {
         const r = await fetch('/api/demo/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, password }) });
-        if (!r.ok) throw new Error(r.status === 401 ? 'Wrong user ID or password' : r.status === 429 ? 'Too many attempts. Try again later.' : 'Demo sign in is not available right now.');
+        if (!r.ok) throw new Error(r.status === 401 ? WRONG : r.status === 429 ? 'Too many attempts. Try again later.' : 'Demo sign in is not available right now.');
         location.assign('/demo/');
         return;
       }
       await matrixStore.login(id, password, String(new FormData(event.currentTarget as HTMLFormElement).get('newPassword') || '') || undefined);
       setPassword('');
-      router.push('/portal');
+      // Fixed destinations (no ?next=): "/" is the real app now that mt_portal is set; it adds #comm_dashboard / #ulb_dashboard.
+      router.push('/');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sign in failed.');
     } finally {
