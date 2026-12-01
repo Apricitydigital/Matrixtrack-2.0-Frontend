@@ -114,23 +114,6 @@ export function LollipopList({ rows, max = 100, onSelect, empty = 'Nothing to co
     return <li key={r.id}>{onSelect ? <button type="button" onClick={() => onSelect(r.id)}>{body}</button> : <div>{body}</div>}</li>; })}</ol>;
 }
 
-/** One solid column per ward, best to worst, coloured by performance band, with the band thresholds drawn across. */
-export function WardLeague({ wards, amber, green, selected, onSelect }: { wards: { id: string; name: string; zone?: string; rank: number | null; score: number | null; color: string }[]; amber?: number | null; green?: number | null; selected?: string; onSelect?: (id: string) => void }) {
-  const scored = wards.filter(w => fin(w.score)), [d0, d1] = scoreDomain(scored.map(w => w.score as number), [amber, green]);
-  const W = 960, H = 250, pad = { l: 34, r: 12, t: 14, b: 30 }, n = Math.max(1, wards.length), slot = (W - pad.l - pad.r) / n, bw = Math.max(3, Math.min(30, slot - 3));
-  const y = (v: number) => pad.t + (1 - (clamp(v, d0, d1) - d0) / (d1 - d0)) * (H - pad.t - pad.b);
-  const ticks = Array.from({ length: (d1 - d0) / 10 + 1 }, (_, i) => d0 + i * 10), step = Math.ceil(n / 12);
-  return <svg className="rk-league" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Scores of ${scored.length} wards from highest to lowest`}>
-    {ticks.map(t => <g key={t}><line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} className="rk-axis-line" /><text x={pad.l - 6} y={y(t) + 4} textAnchor="end" className="rk-axis-text">{t}</text></g>)}
-    {wards.map((w, i) => { const x = pad.l + i * slot + (slot - bw) / 2, top = fin(w.score) ? y(w.score) : H - pad.b - 3, on = selected === w.id;
-      return <g key={w.id} className={onSelect ? 'rk-bar is-click' : 'rk-bar'} onClick={onSelect ? () => onSelect(w.id) : undefined}><title>{`${w.rank ? `#${w.rank} ` : ''}${w.name}${w.zone ? ` · ${w.zone}` : ''}: ${fin(w.score) ? fmt(w.score, 1) : 'not assessed'}`}</title>
-        <rect x={x - 1} y={pad.t} width={bw + 2} height={H - pad.t - pad.b} fill="transparent" />
-        <rect x={x} y={top} width={bw} height={H - pad.b - top} rx={Math.min(4, bw / 2)} fill={fin(w.score) ? w.color : 'var(--rk-track-strong)'} stroke={on ? 'var(--rk-ink)' : 'none'} strokeWidth="2" />
-        {i % step === 0 && <text x={x + bw / 2} y={H - 10} textAnchor="middle" className="rk-axis-text">{w.rank ? `#${w.rank}` : '–'}</text>}</g>; })}
-    {[[amber, 'Needs attention from'], [green, 'On track from']].map(([t, l]) => fin(t) && <g key={String(l)}><line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} className="rk-threshold" /><text x={W - pad.r} y={y(t) - 5} textAnchor="end" className="rk-threshold-text">{`${l} ${t}`}</text></g>)}
-  </svg>;
-}
-
 /** Flat bullet meter: red / amber / green zones on a 0–100 track with a marker at the value. */
 export function ScoreMeter({ value, amber, green }: { value: number; amber?: number | null; green?: number | null }) {
   const v = clamp(value), a = fin(amber) ? clamp(amber) : null, g = fin(green) ? clamp(green) : null, zoned = a != null && g != null;

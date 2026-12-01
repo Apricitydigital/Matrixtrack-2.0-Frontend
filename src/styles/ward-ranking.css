@@ -203,3 +203,15 @@
 .wr-podium li>b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wr-podium li>i{display:block;height:8px;border-radius:4px;background:var(--rk-track);overflow:hidden}.wr-podium li>i>u{display:block;height:100%;border-radius:4px}
 .wr-podium li>em{font-style:normal;font-weight:750;text-align:right;font-variant-numeric:tabular-nums}
+
+/* v7: ranked table with embedded progress bars */
+.wr-star-guide{padding-bottom:12px}
+.wr-table{min-width:860px}
+.wr-page .wr-table td{padding:12px 18px}
+.wr-page .wr-table tbody tr:nth-child(even):not(.wr-top-ward){background:color-mix(in srgb,var(--rk-soft) 55%,var(--rk-surface))}
+.wr-table-score{gap:14px;width:100%}
+.wr-table-score strong{font-size:17px;min-width:46px;text-align:right}
+.wr-table-score>span{flex:1;width:auto;min-width:200px;height:16px;border-radius:5px}
+.wr-table-score i{border-radius:5px}
+.wr-band-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;color:color-mix(in srgb,var(--c) 78%,var(--rk-ink));background:color-mix(in srgb,var(--c) 14%,var(--rk-surface))}
+.wr-band-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
