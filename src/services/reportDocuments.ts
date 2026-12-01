@@ -100,7 +100,7 @@ export function cityReportModel(input:CityReportInput) {
   const geo = {zone: input.zone, ward: input.ward, zoneIds: input.selectedZoneIds, wardIds: input.selectedWardIds};
   const scoped = scopeCoverage(input.coverage, geo);
   const ranked = scopeRankings(input.pulse?.rankings, geo);
-  // Attendance follows the report's own rule: the fact is withheld for multi-zone/ward scopes.
+  // Attendance follows the report's own rule: the fact requires attendance matching the selected scope.
   const rate = n('attendanceRate'), att = input.pulse?.attendance;
   const services = report.modules.map((m:any) => ({label: String(m.label), assets: m.totalEntities, target: m.delivery?.target ?? null, achieved: m.achieved, unique: m.uniqueEntities, coverage: m.coveragePercent}));
   const zoneAverages = [...new Set(ranked.map(r => r.zoneId))].map(id => { const rows = ranked.filter(r => r.zoneId === id); return {label: input.zones.find(z => z.id === id)?.name || 'Zone', score: rows.reduce((s, r) => s + r.finalScore, 0) / rows.length, sub: `${rows.length} wards`}; }).sort((a, b) => byName(a.label, b.label));
@@ -108,7 +108,7 @@ export function cityReportModel(input:CityReportInput) {
   return {
     scope: report.scope, days: report.days, available: report.available, totalFacts: report.facts.length,
     achieved: n('achieved'), target: n('target'), progress: n('targetAchievement'), records: n('records'), unique: n('unique'), entities: n('entities'), coverage: n('coverage'),
-    attendance: rate == null ? null : {rate, present: finite(att?.present) ? att.present : null, absent: finite(att?.absent) ? att.absent : null},
+    attendance: rate == null ? null : {rate, present: finite(att?.dailyAverages?.present) ? att.dailyAverages.present : null, absent: finite(att?.dailyAverages?.absent) ? att.dailyAverages.absent : null},
     team: {sis: n('sis'), darogas: n('darogas'), workforce: n('workforce')},
     wardsReached: n('wardsVisited'), wardsTotal: n('wards'), zonesReached: n('zonesVisited'), zonesTotal: n('zones'),
     services: services.filter(s => (s.assets ?? 0) > 0 || (s.target ?? 0) > 0 || (s.achieved ?? 0) > 0),
@@ -131,14 +131,14 @@ export function cityReportDocument(m:CityReportModel, ctx:DocContext) {
   const officers = (rows:{name:string;score:number;wards:string}[], label:string) => rows.length ? `<div class="officers">${rows.map(o => `<div><span><b style="text-align:left">${esc(o.name)}</b></span><b>${num(o.score, 1)}%</b><small>${esc(o.wards || 'Ward assignment not supplied')}</small></div>`).join('')}</div>` : `<p class="empty">${esc(label)} scores are not available for this scope.</p>`;
   const page1 = `<section class="page">${band(ctx, title, m.scope)}<div class="body">
 <h2>${esc(m.scope)}</h2><p class="sub">${m.days} inclusive day${m.days === 1 ? '' : 's'} · ${m.available} of ${m.totalFacts} report fields have source data · “—” means not available, not zero</p>
-<div class="kpis" style="--n:6">${kpi('Inspections completed', num(m.achieved), C.blue, `${num(m.records)} records`)}${kpi('Inspection target', num(m.target))}${kpiRing('Target progress', m.progress, `${num(m.achieved)} of ${num(m.target)}`)}${kpi('Asset coverage', pct(m.coverage), C.aqua, `${num(m.unique)} of ${num(m.entities)} assets`)}${m.attendance ? kpi('Reported attendance', pct(m.attendance.rate), C.violet, m.attendance.present != null ? `${num(m.attendance.present)} present · ${num(m.attendance.absent)} absent` : '') : kpi('Reported attendance', '—', C.grey, 'Shown for a single zone or ward')}${kpi('Wards reached', `${num(m.wardsReached)} / ${num(m.wardsTotal)}`, C.teal, `${num(m.zonesReached)} of ${num(m.zonesTotal)} zones`)}</div>
+<div class="kpis" style="--n:6">${kpi('Inspections completed', num(m.achieved), C.blue, `${num(m.records)} records`)}${kpi('Inspection target', num(m.target))}${kpiRing('Target progress', m.progress, `${num(m.achieved)} of ${num(m.target)}`)}${kpi('Asset coverage', pct(m.coverage), C.aqua, `${num(m.unique)} of ${num(m.entities)} assets`)}${m.attendance ? kpi('Average daily attendance', pct(m.attendance.rate), C.violet, m.attendance.present != null ? `${num(m.attendance.present,0)} present/day · ${num(m.attendance.absent,0)} absent/day` : '') : kpi('Average daily attendance', '—', C.grey, 'Attendance unavailable for this scope')}${kpi('Wards reached', `${num(m.wardsReached)} / ${num(m.wardsTotal)}`, C.teal, `${num(m.zonesReached)} of ${num(m.zonesTotal)} zones`)}</div>
 <div class="grid g64"><div class="card"><h3>Service delivery</h3>${m.services.length ? `<table><thead><tr><th>Service</th><th>Assets</th><th>Target</th><th>Achieved</th><th>Target progress</th><th>Coverage</th><th>Unique assets</th></tr></thead><tbody>${m.services.map(s => `<tr><td>${esc(s.label)}</td><td>${num(s.assets)}</td><td>${num(s.target)}</td><td>${num(s.achieved)}</td>${progressCell(s.achieved, s.target)}<td class="pb">${bar(s.coverage, C.aqua)}${pct(s.coverage)}</td><td>${num(s.unique)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">No services with registered assets in this scope.</p>'}
 ${m.notConfigured.length ? `<p class="def">No registered assets or target: ${esc(m.notConfigured.join(', '))}.</p>` : ''}</div>
 <div class="card"><h3>Inspection outcomes</h3><div class="flex">${donut(m.outcomes, 92, num(m.records), 'records')}${legend(m.outcomes)}</div></div></div>
 <div class="grid g64"><div class="card"><h3>Completed inspections per day <small>IST · dashed line = daily average</small></h3>${area(m.trend, 560, 150)}</div>
 <div class="card"><h3>Asset coverage <small>${num(m.unique)} of ${num(m.entities)} registered assets</small></h3>${waffle(m.coverage)}
 <h3 style="margin-top:12px">Field team <small>current accounts</small></h3><div class="facts" style="grid-template-columns:repeat(3,1fr)"><div><span>SIs</span><b>${num(m.team.sis)}</b></div><div><span>Darogas</span><b>${num(m.team.darogas)}</b></div><div><span>Workforce</span><b>${num(m.team.workforce)}</b></div></div></div></div>
-${m.other.length ? `<div class="card"><h3>Other recorded figures</h3><div class="facts">${m.other.map(f => `<div><span>${esc(f.label)}</span><b>${fmtFact(f.value)}</b></div>`).join('')}</div></div>` : ''}
+${m.other.length ? `<div class="card"><h3>Other recorded figures</h3><div class="facts">${m.other.map(f => `<div><span>${esc(f.label)}</span><b>${(['attendancePresentPerDay','attendanceAbsentPerDay'].includes(f.id)?num(f.value,0):fmtFact(f.value))}</b></div>`).join('')}</div></div>` : ''}
 </div>${foot(ctx, 'Summary')}</section>`;
   const page2 = `<section class="page">${band(ctx, title, `${m.scope} · Performance & data quality`)}<div class="body">
 <h2>Performance & data quality</h2><p class="sub">Ward scores come from the ward ranking response; unassessed wards are not counted as zero.</p>

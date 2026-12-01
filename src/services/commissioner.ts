@@ -5,6 +5,7 @@ import { inspectionMetrics } from './inspectionMetrics';
 import { reportTargetDelivery } from './targetDelivery';
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api';
+import { attendanceDashboardQuery, attendanceSummaryForQuery } from './attendanceDashboard';
 import { moduleId, MODULE_KEYS } from './adapters';
 import { normalizeDashboardPayload } from './plantAnalytics';
 import {matrixStore} from './store';
@@ -93,7 +94,7 @@ export function useCityPulse(cityId:string,from:string,to:string,zoneIds:string[
     const {range,geo,official}=cityPulseQueries(from,to,zoneIds,wardId,geoZoneIds);
     const tasks:[string,()=>Promise<any>][]=[
       ['official',async()=>{if(matrixStore.currentUser?.role==='ULB_OFFICER')return undefined;if(!zoneKey)throw Error('Zone information unavailable.');return summarizeZones(await api(`/city/dashboard/zone-export?${official}`,{signal:c.signal}));}],
-      ['attendance',async()=>{const d=await api(`/city/attendance/dashboard?${geo}&page=1&pageSize=1`,{signal:c.signal});return d.summary || null;}],
+      ['attendance',async()=>{const q=attendanceDashboardQuery({cityId,from,to,filters:{zoneId:geo.get('zoneId')||'',wardId:geo.get('wardId')||''}});const d=await api(`/city/attendance/dashboard?${q}`,{signal:c.signal});return attendanceSummaryForQuery(d,q);} ],
       ['rankings',async()=>(await api(`/ward-ranking?${range}`,{signal:c.signal})).rankings || []],
       ['plants',async()=>normalizeDashboardPayload(await api(`/modules/processing-plant/dashboard?${range}`,{signal:c.signal}))],
       ['iec',async()=>{if(matrixStore.currentUser?.role==='ULB_OFFICER'){const d=await api(`/cleanliness-issues/ulb/summary?${range}`,{signal:c.signal});return {pendingApprovals:d.pendingApprovals,pendingReopenRequests:d.pendingReopenRequests};}const selectedZones=geoZoneIds??(zoneIds.length===1?zoneIds:[]),selectedWards=Array.isArray(wardId)?wardId:wardId?[wardId]:[];if(selectedZones.length<=1&&selectedWards.length<=1)return (await api(`/cleanliness-issues/commissioner/summary?${geo}`,{signal:c.signal})).kpis||null;const d=await api(`/cleanliness-issues/commissioner/summary?${range}`,{signal:c.signal});return scopedIecSummary(d,selectedZones,selectedWards);}],

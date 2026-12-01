@@ -1579,10 +1579,10 @@ test('assistant resolves explicit and relative IST dates and rejects invalid per
 
 test('assistant loads only the requested topic, respects scope and answers plural inspection questions', async () => {
   const { loadInsightContext, answerInsight, instantInsight, insightTopic } = require('../src/services/commissionerAssistant.ts'); const { emptyCoverage } = require('../src/services/inspectionCoverage.ts');
-  const calls = []; global.fetch = async url => { calls.push(new URL(url, 'http://localhost')); return json({ summary: { present: 10, absent: 2, attendanceRate: 83.3 } }); };
+  const calls = []; global.fetch = async url => { calls.push(new URL(url, 'http://localhost')); return json({ summary: { totalRecords:12,present: 10, absent: 2, attendanceRate: 83.3 },dailyTrend:[{date:'2026-09-01',total:12,present:10}] }); };
   const city = { id: 'city-a', name: 'Test City', enabledModules: ['sweeping'] }, user = { role: 'COMMISSIONER', cityId: 'city-a' };
   const context = await loadInsightContext(user, city, [], [], '2026-09-01', '2026-09-01', new AbortController().signal, 'Attendance on 01/09/2026');
-  assert.equal(calls.length, 1); assert.match(calls[0].pathname, /attendance/); assert.equal(calls[0].searchParams.get('from'), '2026-09-01'); assert.match(answerInsight('Attendance on 01/09/2026', context).text, /Present: 10/);
+  assert.equal(calls.length, 1); assert.match(calls[0].pathname, /attendance/); assert.equal(calls[0].searchParams.get('from'), '2026-09-01'); assert.match(answerInsight('Attendance on 01/09/2026', context).text, /Average present per received day: 10/);
   const countContext = { ...context, coverage: { ...emptyCoverage(), inventoryAvailable: true, visits: [{ id: '1', module: 'sweeping', assetId: 'a', zoneId: 'z', wardId: 'w' }] } };
   assert.match(answerInsight('How many inspections yesterday?', countContext).text, /Achieved \(inspections completed\): 1/); assert.equal(insightTopic('How many inspections in Ward 1?'), 'inspection');
   assert.ok(instantInsight('Tell me a cricket score')); assert.ok(instantInsight('please delete reports')); assert.equal(instantInsight('How did inspections change yesterday?'), null);

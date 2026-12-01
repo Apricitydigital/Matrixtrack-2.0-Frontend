@@ -60,7 +60,7 @@ export function ReportsExportsVisual({city, zones, wards, reports: _reports}:{ci
   /* Same data sources as the classic page, so every number matches it. */
   const rawCoverage = useInspectionCoverage(scopeCity, from, to, matrixStore.loadRevision, true);
   const coverage = useMemo(() => selectInspectionModules(ulbReportRegister(rawCoverage.data), selectedModules), [rawCoverage.data, selectedModules.join(',')]);
-  const loadedPulse = useCityPulse(city.id, from, to, selectedZones, selectedWards, matrixStore.loadRevision, ['attendance', 'rankings', 'plants', 'iec', 'performance']);
+  const loadedPulse = useCityPulse(city.id, from, to, selectedZones, selectedWards, matrixStore.loadRevision, ['attendance', 'rankings', 'plants', 'iec', 'performance'],selectedZones);
   const loading = rawCoverage.loading || loadedPulse.pending > 0;
 
   /* Personnel totals must be complete before officer counts are reported. */

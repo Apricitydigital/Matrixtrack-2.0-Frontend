@@ -7,7 +7,7 @@ import { downloadCsv, generateCsv } from '../../services/csv';
 import { printElement } from '../../services/print';
 import { CardInfo } from '../../components/common/CardInfo';
 
-const number=(value:number|null|undefined)=>value==null?'Not available':value.toLocaleString('en-IN',{maximumFractionDigits:1});
+const number=(value:number|null|undefined,digits=1)=>value==null?'Not available':value.toLocaleString('en-IN',{maximumFractionDigits:digits});
 export type ReportDataReviewProps=Omit<ReportDataInput,'personnelComplete'>&{loading:boolean};
 /** Detailed report evidence belongs on Reports & Exports. */
 export function ReportDataReview(props:ReportDataReviewProps) {
@@ -46,6 +46,6 @@ function ReportDataContent(props:ReportDataReviewProps) {
     {exportMessage&&<p role="status">{exportMessage}</p>}
     {peopleError&&<p role="status">{peopleError}</p>}
     <div className="zone-table-wrap"><table className="zone-delivery-table"><thead><tr><th>Service</th><th>Total assets</th><th>Inspection target</th><th>Achieved</th><th>Coverage %</th><th>Unique assets inspected</th><th>Total inspection records</th></tr></thead><tbody>{report.modules.map(m=><tr key={m.id}><td>{m.label}</td>{[m.totalEntities,m.delivery.target,m.achieved,m.coveragePercent,m.uniqueEntities,m.totalRecords].map((v,i)=><td key={i}>{props.loading?'Updating':number(v)}{i===3&&v!=null?'%':''}</td>)}</tr>)}</tbody></table></div>
-    {sections.map((section,index)=><details className="report-fact-section" key={section} open={index===0}><summary>{section}<small>{report.facts.filter(f=>f.section===section&&f.value!=null).length} sourced</small></summary><dl>{report.facts.filter(f=>f.section===section).map(f=><div key={f.id}><dt>{f.label}<CardInfo title={f.label}><p>{f.source}</p><p>{f.note||'Uses the selected dashboard scope.'}</p></CardInfo></dt><dd data-report-field={f.id} data-available={!props.loading&&f.value!=null}>{props.loading?'Updating':typeof f.value==='number'?number(f.value):f.value??'Not available'}<small className="report-print-note">{f.source}. {f.note}</small></dd></div>)}</dl></details>)}
+    {sections.map((section,index)=><details className="report-fact-section" key={section} open={index===0}><summary>{section}<small>{report.facts.filter(f=>f.section===section&&f.value!=null).length} sourced</small></summary><dl>{report.facts.filter(f=>f.section===section).map(f=><div key={f.id}><dt>{f.label}<CardInfo title={f.label}><p>{f.source}</p><p>{f.note||'Uses the selected dashboard scope.'}</p></CardInfo></dt><dd data-report-field={f.id} data-available={!props.loading&&f.value!=null}>{props.loading?'Updating':typeof f.value==='number'?number(f.value,['attendancePresentPerDay','attendanceAbsentPerDay'].includes(f.id)?0:1):f.value??'Not available'}<small className="report-print-note">{f.source}. {f.note}</small></dd></div>)}</dl></details>)}
   </div>;
 }
