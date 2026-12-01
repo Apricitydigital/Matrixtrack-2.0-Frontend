@@ -63,6 +63,15 @@ export async function updateBeat(cityId:string,id:string,zoneId:string,wardId:st
  const form=new FormData();Object.entries({zoneId,wardId,areaId,beatName:name.trim()}).forEach(([k,v])=>form.set(k,v));if(file)form.set('kmlFile',file);
  const result=await api(`/city/areas/${encodeURIComponent(id)}`,{method:'PUT',body:form});await matrixStore.refreshCollections(['beats']);return result;
 }
+export async function deleteBeats(cityId:string,ids:string[]){
+ assertCityAdmin(cityId);const uniqueIds=[...new Set(ids)];const cityBeatIds=new Set(matrixStore.getBeats(cityId).map(b=>b.id));
+ if(!uniqueIds.length)throw new Error('Select at least one Beat to delete.');
+ if(uniqueIds.some(id=>!cityBeatIds.has(id)))throw new Error('One or more selected Beats are outside this city.');
+ let deleted=0;
+ try{for(const id of uniqueIds){assertCityAdmin(cityId);await writeApi(`/city/areas/${encodeURIComponent(id)}`,'DELETE',{});deleted++;}}
+ catch(error){if(deleted)await matrixStore.refreshCollections(['beats']);throw error;}
+ await matrixStore.refreshCollections(['beats']);return uniqueIds.length;
+}
 export async function assignBeatMember(cityId:string,id:string,userId:string|null,role:'SUPERVISOR'|'EMPLOYEE',segmentIds:string[]=[]){
  assertCityAdmin(cityId);const beat=matrixStore.getBeats(cityId).find(b=>b.id===id);if(!beat)throw new Error('Beat is outside this city.');
  if(segmentIds.some(id=>!beat.segments?.some(s=>s.id===id)))throw new Error('Select sub-beats belonging to this Beat.');
