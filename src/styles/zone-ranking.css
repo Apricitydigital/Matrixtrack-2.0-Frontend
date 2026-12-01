@@ -129,3 +129,17 @@
 @media(max-width:850px){.zr-compare-scale{display:none}.zr-compare>ol button{grid-template-columns:minmax(0,1fr) 54px;gap:4px 12px}.zr-compare>ol button .rk-strip{grid-column:1/-1;order:3}}
 @media(max-width:600px){.zr-panel{padding:18px}.zr-scope-panel{padding:16px}.zr-scope-controls>*{min-width:0;flex:1 1 100%}.zr-zone-ranking-grid{grid-template-columns:1fr}.zr-ward-grid{grid-template-columns:1fr}.zr-ranked-title>strong{font-size:30px}}
 @media print{.zr-ranked-zone,.zr-ward-card{break-inside:avoid;box-shadow:none}.zr-ranked-zone:hover{transform:none}}
+
+.zr-calc-note{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--rk-accent) 8%,var(--rk-surface));border:1px solid var(--rk-line);font-size:13px;line-height:1.6;color:var(--rk-muted)}.zr-calc-note>svg{flex-shrink:0;margin-top:3px;color:var(--rk-accent)}.zr-calc-note b{color:var(--rk-ink)}
+
+.zr-kpis .rk-kpi{background:linear-gradient(145deg,color-mix(in srgb,var(--rk-kpi-accent,var(--rk-accent)) 11%,var(--rk-surface)),var(--rk-surface) 70%);border-color:color-mix(in srgb,var(--rk-kpi-accent,var(--rk-accent)) 28%,var(--rk-line))}
+.zr-kpis .rk-kpi-label{color:var(--rk-ink)}.zr-kpis .rk-kpi-label>svg{padding:0}
+.zr-kpis .rk-kpi-note b{color:var(--rk-ink)}
+.zr-kpis .rk-kpi-name{color:var(--rk-kpi-accent,var(--rk-ink))}
+.zr-kpi-split{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.zr-kpi-split>div:first-child{display:flex;flex-direction:column;gap:6px;min-width:0}
+.zr-kpi-ring{width:92px;flex-shrink:0}
+.zr-mini-cols{display:flex;align-items:flex-end;gap:6px;height:52px;margin:6px 0 2px;border-bottom:1px solid var(--rk-line)}.zr-mini-cols>span{flex:1;height:100%;display:flex;align-items:flex-end}.zr-mini-cols i{display:block;width:100%;border-radius:4px 4px 0 0}
+.zr-kpi-score{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}.zr-kpi-score b{font-size:20px;font-weight:750;font-variant-numeric:tabular-nums}.zr-kpi-score small{color:var(--rk-muted);font-size:12px}.zr-kpi-score span{margin-left:auto;font-size:12px;font-weight:700;color:var(--rk-kpi-accent)}
+.zr-kpis .zr-track{height:10px;margin:4px 0}
+
+.zr-kpis button.rk-kpi{font:inherit;color:inherit;width:100%;transition:transform .15s,box-shadow .15s,border-color .15s}.zr-kpis button.rk-kpi:hover:not(:disabled){transform:translateY(-2px);border-color:var(--rk-kpi-accent,var(--rk-accent));box-shadow:0 10px 24px #16374b1a}.zr-kpis button.rk-kpi:disabled{cursor:default}
