@@ -39,7 +39,8 @@ export function CommissionerWorkspace({city,reports,zones,wards,users,onSelectRe
   const range=matrixStore.getDateRange();
   const completeRegister=['COMMISSIONER','ULB_OFFICER'].includes(role);
   const showSurveyReport=role==='CITY_ADMIN';
-  const rawCoverage=useInspectionCoverage(city,range.from,range.to,matrixStore.loadRevision+retry,completeRegister||showSurveyReport,role==='CITY_ADMIN');
+  // Survey exports need reviewer identity, review timestamps and remarks from full records.
+  const rawCoverage=useInspectionCoverage(city,range.from,range.to,matrixStore.loadRevision+retry,completeRegister||showSurveyReport);
   const coverage=useMemo(()=>({...rawCoverage,data:completeRegister?ulbReportRegister(rawCoverage.data):rawCoverage.data}),[rawCoverage.data,rawCoverage.loading,completeRegister]);
   const register=useMemo(()=>completeRegister?wardInspectionRows(coverage.data,city.id,undefined,zones,wards):reports,[completeRegister,coverage.data,city.id,zones,wards,reports]);
   const surveyReportRows=useMemo(()=>wardInspectionRows(rawCoverage.data,city.id,undefined,zones,wards),[rawCoverage.data,city.id,zones,wards]);

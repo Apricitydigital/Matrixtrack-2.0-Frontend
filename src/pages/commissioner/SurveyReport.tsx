@@ -55,7 +55,14 @@ export function SurveyReport({ city, wards, users, assets, reports, from, to, in
   const today = todayIST();
   const selectedPeriod = choices.find(([key]) => { const value = datePreset(key, today); return value.from === from && value.to === to; })?.[0] || 'selected';
   const activeModules = useMemo(() => MODULES.filter(module => city.enabledModules.includes(module.id)), [city.enabledModules]);
-  const relevantFailedModules = failedModules.filter(isSurveyModule);
+  const relevantFailedModules = failedModules.filter(module => activeModules.some(item => item.id === module));
+  const reportsComplete = relevantFailedModules.length === 0;
+  const surveyKnown = !loading && reportsComplete;
+  const surveyWarnings = <>
+    {targetsError && <p className="survey-report__error" role="status">Configured targets could not be loaded, so totals use registered asset counts. {targetsError}</p>}
+    {!inventoryAvailable && <p className="survey-report__error">Asset inventory is unavailable, so total and pending counts cannot be confirmed.</p>}
+    {!reportsComplete && <p className="survey-report__error" role="alert">Survey records are incomplete. People, ward totals and missing-survey lists are unavailable until all modules load. Available records are shown below.</p>}
+  </>;
   useEffect(() => {
     const controller = new AbortController();
     const loadTargets = () => {
@@ -171,15 +178,13 @@ export function SurveyReport({ city, wards, users, assets, reports, from, to, in
     </header>
     {periodError && <p className="survey-report__error" role="alert">{periodError}</p>}
     <div className="survey-report__summary">
-      <article><span><Users size={14}/>People surveyed</span><strong>{number(surveyors)}</strong><small>Unique report submitters in this period</small></article>
-      <article><span>Wards with surveys</span><strong>{number(surveyedWards)}</strong><small>Of {number(rows.length)} wards with tracked assets</small></article>
+      <article><span><Users size={14}/>People surveyed</span><strong>{surveyKnown ? number(surveyors) : 'N/A'}</strong><small>Unique report submitters in this period</small></article>
+      <article><span>Wards with surveys</span><strong>{surveyKnown && inventoryAvailable ? number(surveyedWards) : 'N/A'}</strong><small>Of {number(rows.length)} wards with tracked assets</small></article>
     </div>
     <p className="survey-report__note">Choose dates with the From and To calendars or use the period menu. Configured ward targets and completed survey counts are summed for the selected dates; wards without a configured target use registered asset totals and unique surveyed assets.</p>
-    {targetsError && <p className="survey-report__error" role="status">Configured targets could not be loaded, so totals use registered asset counts. {targetsError}</p>}
-    {!inventoryAvailable && <p className="survey-report__error">Asset inventory is unavailable, so total and pending counts cannot be confirmed.</p>}
+    {surveyWarnings}
     {unassignedAssets > 0 && <p className="survey-report__error">{number(unassignedAssets)} assets have no ward assignment and are not included in ward totals.</p>}
-    {relevantFailedModules.length > 0 && <p className="survey-report__error">Some survey modules could not load all reports; their surveyed and pending counts are unavailable.</p>}
-    {loading ? <p className="survey-report__empty">Loading survey records for this period…</p> : reportedRows.length === 0 ? <p className="survey-report__empty">No wards have submitted a survey for this period.</p> : <div className="survey-report__wards">
+    {loading ? <p className="survey-report__empty">Loading survey records for this period…</p> : reportedRows.length === 0 ? <p className="survey-report__empty">{reportsComplete && inventoryAvailable ? 'No wards have submitted a survey for this period.' : 'Survey records are unavailable for this period.'}</p> : <div className="survey-report__wards">
       {reportedRows.map(({ ward, counts, people, assignedPeople, hasSurvey }) => {
         const names = [...(people.size ? people.values() : assignedPeople.values())];
         const wardPeople = names.length ? names.join(', ') : 'Surveyor not assigned';
@@ -200,12 +205,13 @@ export function SurveyReport({ city, wards, users, assets, reports, from, to, in
         </article>;
       })}
     </div>}
-    {!loading&&notReportedRows.length>0&&<section className="survey-report__not-surveyed"><h3>No survey submitted</h3><p>{notReportedRows.map(({ward})=>`Ward ${ward.name.replace(/^ward\s*/i,'')}`).join(', ')}</p></section>}
+    {surveyKnown&&inventoryAvailable&&notReportedRows.length>0&&<section className="survey-report__not-surveyed"><h3>No survey submitted</h3><p>{notReportedRows.map(({ward})=>`Ward ${ward.name.replace(/^ward\s*/i,'')}`).join(', ')}</p></section>}
   </section>
   {previewOpen&&<div className="survey-report-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setPreviewOpen(false);}}><section className="survey-report-modal" role="dialog" aria-modal="true" aria-labelledby="survey-report-modal-title">
     <header><div><span className="workspace-eyebrow">FIELD SURVEY SUMMARY</span><h2 id="survey-report-modal-title">Survey Report - {periodLabel}</h2></div><button type="button" aria-label="Close survey report" onClick={()=>setPreviewOpen(false)}><X size={18}/></button></header>
     <div className="survey-report-modal__body" ref={formattedRef}>
-      {loading?<p className="survey-report__empty">Loading survey records for this period…</p>:reportedRows.length===0?<p className="survey-report__empty">No wards have submitted a survey for this period.</p>:<div className="survey-report__formatted">
+      {surveyWarnings}
+      {loading?<p className="survey-report__empty">Loading survey records for this period…</p>:reportedRows.length===0?<p className="survey-report__empty">{reportsComplete && inventoryAvailable ? 'No wards have submitted a survey for this period.' : 'Survey records are unavailable for this period.'}</p>:<div className="survey-report__formatted">
         <h3>Survey Report - {periodLabel}</h3>
         <p className="survey-report__note">Configured ward targets and completed survey counts are summed for the selected dates; wards without a configured target use registered asset totals and unique surveyed assets.</p>
         {reportedRows.map(({ward,counts,people,assignedPeople,hasSurvey})=>{
@@ -228,15 +234,15 @@ export function SurveyReport({ city, wards, users, assets, reports, from, to, in
           </article>;
         })}
       </div>}
-      {!loading&&notReportedRows.length>0&&<section className="survey-report__not-surveyed"><h3>No survey submitted</h3><p>{notReportedRows.map(({ward})=>`Ward ${ward.name.replace(/^ward\s*/i,'')}`).join(', ')}</p></section>}
+      {surveyKnown&&inventoryAvailable&&notReportedRows.length>0&&<section className="survey-report__not-surveyed"><h3>No survey submitted</h3><p>{notReportedRows.map(({ward})=>`Ward ${ward.name.replace(/^ward\s*/i,'')}`).join(', ')}</p></section>}
     </div>
-    <footer><button type="button" onClick={()=>setPreviewOpen(false)}>Close</button><button type="button" className="survey-report-modal__print" onClick={()=>printElement(`Survey Report - ${periodLabel}`,formattedRef.current,'Counts show unique registered assets with at least one submitted survey in the selected dates.')}><Printer size={14}/>Print report</button></footer>
+    <footer><button type="button" onClick={()=>setPreviewOpen(false)}>Close</button><button type="button" className="survey-report-modal__print" onClick={()=>printElement(`Survey Report - ${periodLabel}`,formattedRef.current,'Configured targets and completed counts use the selected dates; unconfigured wards use unique registered assets with a survey.')}><Printer size={14}/>Print report</button></footer>
   </section></div>}
-  <SiSurveyReportModal open={siPreviewOpen} onClose={()=>setSiPreviewOpen(false)} reports={reports} wards={wards} users={users} modules={activeModules} loading={loading} from={from} to={to} periodLabel={periodLabel}/>
+  <SiSurveyReportModal open={siPreviewOpen} onClose={()=>setSiPreviewOpen(false)} reports={reports} wards={wards} users={users} modules={activeModules} reportsComplete={reportsComplete} loading={loading} from={from} to={to} periodLabel={periodLabel}/>
   </>;
 }
 
-function SiSurveyReportModal({open,onClose,reports,wards,users,modules,loading,from,to,periodLabel}:{open:boolean;onClose:()=>void;reports:OperationalReport[];wards:Ward[];users:User[];modules:{id:SurveyModule}[];loading:boolean;from:string;to:string;periodLabel:string}) {
+function SiSurveyReportModal({open,onClose,reports,wards,users,modules,reportsComplete,loading,from,to,periodLabel}:{open:boolean;onClose:()=>void;reports:OperationalReport[];wards:Ward[];users:User[];modules:{id:SurveyModule}[];reportsComplete:boolean;loading:boolean;from:string;to:string;periodLabel:string}) {
   const reportRef=useRef<HTMLDivElement>(null);
   const data=useMemo(()=>buildSiReviewData(reports,wards,modules),[reports,wards,modules]);
   const [siTargets,setSiTargets]=useState<Record<string,any>>({});
@@ -275,11 +281,13 @@ function SiSurveyReportModal({open,onClose,reports,wards,users,modules,loading,f
             <div className="survey-report__si-table-wrap"><table className="survey-report__si-table"><thead><tr><th>SI</th><th>Module</th><th>Review target</th><th>Accepted</th><th>Rejected</th><th>Pending in target</th></tr></thead><tbody>{targetRows.map(row=><tr key={row.key}><td>{row.siName}</td><td>{row.moduleName}</td><td>{number(row.target)}</td><td>{number(row.approved)}</td><td>{number(row.rejected)}</td><td>{number(row.pending)}</td></tr>)}</tbody></table></div>
           </>:<p className="survey-report__empty">{siTargetsError?'SI target records are unavailable.':'No SI review targets or target-set reports in this period.'}</p>}
         </>}
-        <div className="survey-report__si-summary"><article><span>Total reports</span><strong>{number(data.total)}</strong></article><article><span>Accepted</span><strong>{number(data.accepted)}</strong></article><article><span>Rejected</span><strong>{number(data.rejected)}</strong></article><article><span>Pending SI review</span><strong>{number(data.pending)}</strong></article></div>
+        {!reportsComplete&&<p className="survey-report__error" role="alert">SI survey records are incomplete. Report totals and decisions are unavailable until all survey modules load.</p>}
+        {reportsComplete&&<><div className="survey-report__si-summary"><article><span>Total reports</span><strong>{number(data.total)}</strong></article><article><span>Accepted</span><strong>{number(data.accepted)}</strong></article><article><span>Rejected</span><strong>{number(data.rejected)}</strong></article><article><span>Pending SI review</span><strong>{number(data.pending)}</strong></article></div>
         <h3>SI-wise decisions by ward</h3>
         {data.groups.length?<div className="survey-report__si-table-wrap"><table className="survey-report__si-table"><thead><tr><th>SI</th><th>Ward</th><th>Accepted</th><th>Rejected</th><th>Other reviewed</th><th>Pending SI review</th></tr></thead><tbody>{data.groups.map(group=><tr key={group.key}><td>{group.siName}</td><td>{group.wardName}</td><td>{number(group.accepted)}</td><td>{number(group.rejected)}</td><td>{number(group.other)}</td><td>{number(group.pending)}</td></tr>)}</tbody></table></div>:<p className="survey-report__empty">No SI review or pending survey reports in this period.</p>}
         <h3>Report-wise details</h3>
-        {data.details.length?<div className="survey-report__si-table-wrap"><table className="survey-report__si-table"><thead><tr><th>Report / asset</th><th>Ward</th><th>Submitted by</th><th>Submitted on</th><th>SI</th><th>Decision</th><th>Reviewed on</th><th>Remarks</th></tr></thead><tbody>{data.details.map(item=><tr key={item.report.id}><td><strong>{item.report.reportNumber}</strong><small>{item.report.assetName} · {item.report.moduleId.replaceAll('_',' ')}</small></td><td>{item.wardName}</td><td>{item.report.submittedByName||'Name unavailable'}</td><td>{dateTime(item.report.submittedAt)}</td><td>{item.siName}</td><td>{decisionText(item.decision)}</td><td>{dateTime(item.report.reviewedAt)}</td><td>{item.remarks||'—'}</td></tr>)}</tbody></table></div>:<p className="survey-report__empty">No survey reports are available for this period.</p>}
+        {data.details.length?<div className="survey-report__si-table-wrap"><table className="survey-report__si-table"><thead><tr><th>Report / asset</th><th>Ward</th><th>Submitted by</th><th>Submitted on</th><th>SI</th><th>Decision</th><th>Reviewed on</th><th>Remarks</th></tr></thead><tbody>{data.details.map(item=><tr key={item.report.id}><td><strong>{item.report.reportNumber}</strong><small>{item.report.assetName} · {item.report.moduleId.replaceAll('_',' ')}</small></td><td>{item.wardName}</td><td>{item.report.submittedByName||'Name unavailable'}</td><td>{dateTime(item.report.submittedAt)}</td><td>{item.siName}</td><td>{decisionText(item.decision)}</td><td>{dateTime(item.report.decisions?.find(decision=>['QC','SI'].includes(String(decision.role).toUpperCase()))?.timestamp||item.report.reviewedAt)}</td><td>{item.remarks||'—'}</td></tr>)}</tbody></table></div>:<p className="survey-report__empty">No survey reports are available for this period.</p>}
+        </>}
       </div>}
     </div>
     <footer><button type="button" onClick={onClose}>Close</button><button type="button" className="survey-report-modal__print" onClick={()=>printElement(`SI Survey Report - ${periodLabel}`,reportRef.current,'SI review target, target-set accepted/rejected reports, pending target reviews and all survey report decisions for the selected dates.')}><Printer size={14}/>Print report</button></footer>
