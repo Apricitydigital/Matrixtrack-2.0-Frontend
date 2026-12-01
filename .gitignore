@@ -16,3 +16,6 @@ backend-patches/check-superadmin-backend.cjs
 *.log
 .env*
 !.env.example
+ppt/
+new_exports/
+15_ward_report/ 
