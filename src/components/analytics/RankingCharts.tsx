@@ -54,7 +54,7 @@ export function ScoreHistogram({ scores, amber, green, onBin }: { scores: number
   const [d0, d1] = scoreDomain(scores, [amber, green]), count = (d1 - d0) / 10;
   const bins = Array.from({ length: count }, (_, i) => ({ lo: d0 + i * 10, hi: d0 + i * 10 + 10, n: 0 }));
   scores.forEach(v => { bins[Math.min(count - 1, Math.max(0, Math.floor((clamp(v) - d0) / 10)))].n++; });
-  const top = Math.max(1, ...bins.map(b => b.n)), W = 420, H = 190, pad = { l: 8, r: 8, t: 34, b: 28 }, bw = (W - pad.l - pad.r) / count;
+  const top = Math.max(1, ...bins.map(b => b.n)), W = 420, H = 190, pad = { l: 8, r: 8, t: 46, b: 28 }, bw = (W - pad.l - pad.r) / count;
   const color = (lo: number) => fin(amber) && fin(green) ? (lo + 5 >= green ? 'var(--rk-green)' : lo + 5 >= amber ? 'var(--rk-amber)' : 'var(--rk-red)') : 'var(--rk-accent)';
   const x = (p: number) => pad.l + (p - d0) / (d1 - d0) * (W - pad.l - pad.r);
   return <svg className="rk-hist" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Score spread: ${bins.filter(b => b.n).map(b => `${b.n} between ${b.lo} and ${b.hi}`).join('; ') || 'no scores'}`}>
@@ -64,7 +64,7 @@ export function ScoreHistogram({ scores, amber, green, onBin }: { scores: number
         <rect x={bx} y={H - pad.b - (b.n ? Math.max(h, 4) : 3)} width={bw - 8} height={b.n ? Math.max(h, 4) : 3} rx="4" fill={b.n ? color(b.lo) : 'var(--rk-track-strong)'} />
         {b.n > 0 && <text x={bx + (bw - 8) / 2} y={by - 6} textAnchor="middle" className="rk-bar-n">{b.n}</text>}
         <text x={bx + (bw - 8) / 2} y={H - 9} textAnchor="middle" className="rk-axis-text">{b.lo}–{b.hi}</text></g>; })}
-    {[amber, green].filter(fin).map((t, i) => <g key={i}><line x1={x(t)} x2={x(t)} y1={pad.t - 12} y2={H - pad.b} className="rk-threshold" /><text x={x(t)} y={pad.t - 16} textAnchor="middle" className="rk-threshold-text">{t === amber ? `Amber ${t}` : `Green ${t}`}</text></g>)}
+    {[amber, green].filter(fin).map((t, i) => <g key={i}><line x1={x(t)} x2={x(t)} y1={pad.t - 26} y2={H - pad.b} className="rk-threshold" /><text x={x(t)} y={pad.t - 31} textAnchor="middle" className="rk-threshold-text">{t === amber ? `Amber ${t}` : `Green ${t}`}</text></g>)}
   </svg>;
 }
 
@@ -112,4 +112,21 @@ export function LollipopList({ rows, max = 100, onSelect, empty = 'Nothing to co
     <span className="rk-lp-track"><i style={{ width: `${w}%`, background: r.color || 'var(--rk-accent)' }} /><u style={{ left: `${w}%`, background: r.color || 'var(--rk-accent)' }} /></span>
     <span className="rk-lp-value">{r.display ?? (r.value == null ? '—' : fmt(r.value, 1))}</span></>;
     return <li key={r.id}>{onSelect ? <button type="button" onClick={() => onSelect(r.id)}>{body}</button> : <div>{body}</div>}</li>; })}</ol>;
+}
+
+/** One solid column per ward, best to worst, coloured by performance band, with the band thresholds drawn across. */
+export function WardLeague({ wards, amber, green, selected, onSelect }: { wards: { id: string; name: string; zone?: string; rank: number | null; score: number | null; color: string }[]; amber?: number | null; green?: number | null; selected?: string; onSelect?: (id: string) => void }) {
+  const scored = wards.filter(w => fin(w.score)), [d0, d1] = scoreDomain(scored.map(w => w.score as number), [amber, green]);
+  const W = 960, H = 250, pad = { l: 34, r: 12, t: 14, b: 30 }, n = Math.max(1, wards.length), slot = (W - pad.l - pad.r) / n, bw = Math.max(3, Math.min(30, slot - 3));
+  const y = (v: number) => pad.t + (1 - (clamp(v, d0, d1) - d0) / (d1 - d0)) * (H - pad.t - pad.b);
+  const ticks = Array.from({ length: (d1 - d0) / 10 + 1 }, (_, i) => d0 + i * 10), step = Math.ceil(n / 12);
+  return <svg className="rk-league" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Scores of ${scored.length} wards from highest to lowest`}>
+    {ticks.map(t => <g key={t}><line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} className="rk-axis-line" /><text x={pad.l - 6} y={y(t) + 4} textAnchor="end" className="rk-axis-text">{t}</text></g>)}
+    {wards.map((w, i) => { const x = pad.l + i * slot + (slot - bw) / 2, top = fin(w.score) ? y(w.score) : H - pad.b - 3, on = selected === w.id;
+      return <g key={w.id} className={onSelect ? 'rk-bar is-click' : 'rk-bar'} onClick={onSelect ? () => onSelect(w.id) : undefined}><title>{`${w.rank ? `#${w.rank} ` : ''}${w.name}${w.zone ? ` · ${w.zone}` : ''}: ${fin(w.score) ? fmt(w.score, 1) : 'not assessed'}`}</title>
+        <rect x={x - 1} y={pad.t} width={bw + 2} height={H - pad.t - pad.b} fill="transparent" />
+        <rect x={x} y={top} width={bw} height={H - pad.b - top} rx={Math.min(4, bw / 2)} fill={fin(w.score) ? w.color : 'var(--rk-track-strong)'} stroke={on ? 'var(--rk-ink)' : 'none'} strokeWidth="2" />
+        {i % step === 0 && <text x={x + bw / 2} y={H - 10} textAnchor="middle" className="rk-axis-text">{w.rank ? `#${w.rank}` : '–'}</text>}</g>; })}
+    {[[amber, 'Needs attention from'], [green, 'On track from']].map(([t, l]) => fin(t) && <g key={String(l)}><line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} className="rk-threshold" /><text x={W - pad.r} y={y(t) - 5} textAnchor="end" className="rk-threshold-text">{`${l} ${t}`}</text></g>)}
+  </svg>;
 }

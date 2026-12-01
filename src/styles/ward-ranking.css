@@ -146,3 +146,17 @@
 @media(max-width:850px){.wr-opportunities-grid{grid-template-columns:1fr}.wr-heading-actions{width:100%}.wr-page .score-component-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wr-page .compact-score-evidence{grid-template-columns:1fr;gap:22px}}
 @media(max-width:600px){.wr-page{gap:16px}.wr-kpis{grid-template-columns:1fr}.wr-health-body{grid-template-columns:1fr;padding-inline:18px}.wr-ring{max-width:190px;margin:auto}.wr-panel-heading{padding:18px 18px 12px}.wr-note,.wr-star-guide{padding-inline:18px}.wr-gap-chart,.wr-priority-list{padding-inline:14px}.wr-spread-stats{margin-inline:18px;grid-template-columns:repeat(2,1fr)}.wr-detail>header{padding:22px 18px}.wr-detail>header h2{font-size:25px}.wr-detail-toolbar{padding:18px 18px 0;flex-wrap:wrap}.wr-detail-toolbar>div:first-child{flex-basis:100%}.wr-page .score-component-grid{grid-template-columns:1fr;padding:16px 18px}.wr-table-scroll{max-height:600px}.wr-filters>label{flex-basis:100%}.wr-filters>select{flex:1;min-width:130px}}
 @media print{.wr-table-scroll{max-height:none;overflow:visible}.wr-table{min-width:0}.wr-page .wr-table th{position:static}}
+
+/* v2: league chart, band-tinted score bars, zone averages */
+.wr-league{padding:0 24px 18px}.rk-league{display:block;width:100%;height:auto}
+.rk-league .rk-axis-text{font-size:11px}.rk-league .rk-threshold-text{paint-order:stroke;stroke:var(--rk-surface);stroke-width:4px}
+.wr-league-key{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:6px;font-size:12.5px;color:var(--rk-muted)}
+.wr-league-key>span{display:inline-flex;align-items:center;gap:7px}.wr-league-key i{width:11px;height:11px;border-radius:3px}
+.wr-league-key .wr-star-guide{padding:0;margin-left:auto}
+.wr-table-score>span{width:min(300px,28vw);min-width:160px;height:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--rk-red) 14%,var(--rk-track)) 0 70%,color-mix(in srgb,var(--rk-amber) 16%,var(--rk-track)) 70% 85%,color-mix(in srgb,var(--rk-green) 16%,var(--rk-track)) 85%);border-radius:4px}
+.wr-table-score i{border-radius:4px}.wr-table-score u{top:-2px;bottom:-2px}
+.wr-table-score strong{font-size:18px;min-width:44px;text-align:right}
+.wr-zone-avg{padding:6px 24px 8px;border-top:1px solid var(--rk-line);margin-top:14px}.wr-zone-avg h3{font-size:13px;font-weight:700;margin:14px 0 8px}
+.wr-zone-avg .rk-bars>[role=listitem]>:is(button,div){grid-template-columns:minmax(110px,160px) minmax(0,1fr) 48px;padding:6px 4px}
+.wr-analytics{align-items:stretch}
+@media(max-width:600px){.wr-league,.wr-zone-avg{padding-inline:14px}.wr-league-key .wr-star-guide{margin-left:0}}
