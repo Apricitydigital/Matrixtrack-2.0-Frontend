@@ -6,6 +6,7 @@ frontend:
         - nvm install 22
         - nvm use 22
         - npm ci --cache .npm-cache --prefer-offline
+        - sh demo-server/write-env.sh
     build:
       commands:
         - npm run build

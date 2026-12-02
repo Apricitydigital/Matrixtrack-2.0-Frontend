@@ -15,8 +15,11 @@ let refreshing: Promise<void> | null = null;
 export const getSessionVersion = () => sessionVersion;
 export const setRefreshToken = (token?: string) => token ? sessionStorage.setItem(REFRESH_KEY, token) : sessionStorage.removeItem(REFRESH_KEY);
 export const getToken = () => sessionStorage.getItem(TOKEN_KEY);
-export const setToken = (token: string) => {sessionVersion++;cityContext=undefined;cityModules.clear();clearReadCache();sessionStorage.setItem(TOKEN_KEY, token);sessionStorage.removeItem(REFRESH_KEY);};
-export const clearToken = () => {sessionVersion++;cityContext=undefined;cityModules.clear();clearReadCache();sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(REFRESH_KEY);};
+// mt_portal is a routing hint, not auth: while it is set, next.config.mjs serves the real app at "/" instead of the landing page.
+// (No document under Node tests.)
+const portalHint = (cookie: string) => { if (typeof document !== 'undefined') document.cookie = cookie; };
+export const setToken = (token: string) => {sessionVersion++;cityContext=undefined;cityModules.clear();clearReadCache();sessionStorage.setItem(TOKEN_KEY, token);sessionStorage.removeItem(REFRESH_KEY);portalHint('mt_portal=1; Path=/; SameSite=Lax');};
+export const clearToken = () => {sessionVersion++;cityContext=undefined;cityModules.clear();clearReadCache();sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(REFRESH_KEY);portalHint('mt_portal=; Path=/; Max-Age=0; SameSite=Lax');};
 
 async function ensureFreshToken() {
   const token = getToken(), refreshToken = sessionStorage.getItem(REFRESH_KEY);

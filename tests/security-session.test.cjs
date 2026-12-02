@@ -6,10 +6,16 @@ require.extensions['.ts'] = (module,filename) => module._compile(ts.transpileMod
 const values = new Map();
 global.sessionStorage = {getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
 global.window = new EventTarget();
+global.document = {cookie:''}; // keeps the last cookie written
 const {api,setToken,setRefreshToken,clearToken,getToken,getSessionVersion} = require('../src/services/api.ts');
 const jwt = exp => `header.${Buffer.from(JSON.stringify({exp})).toString('base64url')}.signature`;
 const json = (value,status=200) => new Response(JSON.stringify(value),{status});
 beforeEach(()=>{clearToken();values.clear();});
+
+test('Sign in sets the mt_portal routing cookie for "/" and sign out removes it',()=>{
+  setToken(jwt(Math.floor(Date.now()/1000)+3600));assert.match(document.cookie,/^mt_portal=1; Path=\/;/);
+  clearToken();assert.match(document.cookie,/^mt_portal=; Path=\/; Max-Age=0/);
+});
 
 test('successful ULB target writes notify live dashboards; reads and rejected writes do not',async()=>{
  let updates=0;const updated=()=>updates++;window.addEventListener('matrixtrack:targets-changed',updated);
