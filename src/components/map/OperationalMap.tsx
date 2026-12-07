@@ -9,7 +9,7 @@ import { Pagination, usePagination } from '../common/Pagination';
 import { CityMap } from './CityMap';
 import {BeatMapDetails} from './BeatMapDetails';
 import {beatDetails} from '../../services/beatMap';
-import { mapAssets, mapAssignedPeople, mapPersonnelTeam, mapAssetHasStaff, scopedMapBoundaries, geometryPoints, validCoordinates, MODULE_COLORS, UNCOVERED_ROAD_COLOR, type MapAsset, type MapTeamRole, type UncoveredRoad } from '../../services/operationsMap';
+import { mapAssets, mapAssignedPeople, mapPersonnelTeam, mapAssetHasStaff, scopedMapBoundaries, clipUncoveredRoadsToBoundaries, geometryPoints, validCoordinates, MODULE_COLORS, UNCOVERED_ROAD_COLOR, type MapAsset, type MapTeamRole, type UncoveredRoad } from '../../services/operationsMap';
 import { api, writeApi } from '../../services/api';
 import { matrixStore } from '../../services/store';
 import { formatDate } from '../reports/ReportDocument';
@@ -53,6 +53,13 @@ export function OperationalMap({reports,onSelectReport,selectedCityName,cityId,c
   const filteredUncoveredRoads=useMemo<UncoveredRoad[]>(()=>{
     const raw:UncoveredRoad[]=Array.isArray(data?.uncoveredRoads)?data.uncoveredRoads:[];
     if(!zone&&!ward)return raw;
+    const wards=Array.isArray(data?.boundaries?.wards)?data.boundaries.wards:[],zones=Array.isArray(data?.boundaries?.zones)?data.boundaries.zones:[];
+    const selectedBoundaryGeoms=ward
+      ? wards.filter((b:any)=>b.id===ward&&b.geometry).map((b:any)=>b.geometry)
+      : focusOn
+        ? wards.filter((b:any)=>focus!.wardIds.includes(b.id)&&b.geometry).map((b:any)=>b.geometry)
+        : (()=>{const zg=zones.filter((b:any)=>b.id===zoneFilter&&b.geometry).map((b:any)=>b.geometry);return zg.length?zg:wards.filter((b:any)=>b.zoneId===zoneFilter&&b.geometry).map((b:any)=>b.geometry);})();
+    if(selectedBoundaryGeoms.length)return clipUncoveredRoadsToBoundaries(raw,selectedBoundaryGeoms);
     const scopePts=geographyAssets.flatMap(a=>{const pts=geometryPoints(a.geometry);return pts.length?pts:(a.coordinates&&validCoordinates(...a.coordinates)?[a.coordinates]:[]);});
     let minLat=Infinity,maxLat=-Infinity,minLng=Infinity,maxLng=-Infinity;
     for(const [lat,lng] of scopePts){minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);minLng=Math.min(minLng,lng);maxLng=Math.max(maxLng,lng);}
@@ -63,7 +70,7 @@ export function OperationalMap({reports,onSelectReport,selectedCityName,cityId,c
       const pts=geometryPoints(r.geometry);
       return pts.some(([lat,lng])=>lat>=minLat-0.004&&lat<=maxLat+0.004&&lng>=minLng-0.004&&lng<=maxLng+0.004);
     });
-  },[data,zone,ward,focus,geographyAssets]);
+  },[data,zone,zoneFilter,focusOn,ward,focus,geographyAssets]);
   const visibleUncoveredRoads=showUncoveredRoads?filteredUncoveredRoads:[];
   const handleRemoveUncoveredRoad=async(id:string)=>{
     setRoadError('');setRoadNotice('');

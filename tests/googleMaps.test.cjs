@@ -287,3 +287,35 @@ test('renderGoogleMap highlights and selects clicked boundary polygons',()=>{
   dispose();
  }finally{global.document=saved;}
 });
+
+test('clipUncoveredRoadsToBoundaries clips crossing roads inside polygon and ignores stale wardId',()=>{
+ const {clipUncoveredRoadsToBoundaries}=require('../src/services/operationsMap.ts');
+ const wardPoly={
+  type:'Polygon',
+  coordinates:[[[75.78,23.18],[75.782,23.18],[75.782,23.182],[75.78,23.182],[75.78,23.18]]]
+ };
+ const roads=[
+  {
+   id:'cross',
+   name:'Crossing Highway',
+   source:'OSM',
+   wardId:'wrong-ward',
+   geometry:{type:'LineString',coordinates:[[75.779,23.181],[75.784,23.181]]},
+   lengthMeters:500
+  },
+  {
+   id:'outside-stale',
+   name:'Outside Stale Road',
+   source:'OSM',
+   wardId:'selected-ward',
+   geometry:{type:'LineString',coordinates:[[75.79,23.181],[75.792,23.181]]},
+   lengthMeters:200
+  }
+ ];
+ const clipped=clipUncoveredRoadsToBoundaries(roads,[wardPoly]);
+ assert.deepEqual(clipped.map(r=>r.id),['cross']);
+ const xs=clipped[0].geometry.coordinates.map(c=>c[0]);
+ assert.ok(Math.min(...xs)>=75.78-1e-6);
+ assert.ok(Math.max(...xs)<=75.782+1e-6);
+ assert.ok(clipped[0].lengthMeters>150&&clipped[0].lengthMeters<250);
+});

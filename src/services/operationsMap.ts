@@ -88,3 +88,101 @@ export function reportCoordinates(raw:any):[number,number] {
   for(const item of candidates){if(!item)continue;const pair=Array.isArray(item)?validCoordinates(item[0],item[1]):validCoordinates(item.latitude ?? item.lat,item.longitude ?? item.lng ?? item.lon);if(pair)return pair;}
   const points=geometryPoints(raw.geometry || asset.geometry);return points[0] || [0,0];
 }
+function parseGeo(geometry:any):any {
+  if(typeof geometry==='string'){try{return JSON.parse(geometry);}catch{return null;}}
+  return geometry || null;
+}
+function extractPolygonRingsList(geometry:any):number[][][][] {
+  const g=parseGeo(geometry);
+  if(!g)return [];
+  if(g.type==='Feature')return extractPolygonRingsList(g.geometry);
+  if(g.type==='FeatureCollection')return (g.features || []).flatMap(extractPolygonRingsList);
+  if(g.type==='Polygon'&&Array.isArray(g.coordinates))return [g.coordinates];
+  if(g.type==='MultiPolygon'&&Array.isArray(g.coordinates))return g.coordinates;
+  return [];
+}
+function extractLineStrings(geometry:any):number[][][] {
+  const g=parseGeo(geometry);
+  if(!g)return [];
+  if(g.type==='Feature')return extractLineStrings(g.geometry);
+  if(g.type==='FeatureCollection')return (g.features || []).flatMap(extractLineStrings);
+  if(g.type==='LineString'&&Array.isArray(g.coordinates))return [g.coordinates];
+  if(g.type==='MultiLineString'&&Array.isArray(g.coordinates))return g.coordinates;
+  return [];
+}
+function pointInRing(lng:number,lat:number,ring:number[][]):boolean {
+  let inside=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const xi=Number(ring[i]?.[0]),yi=Number(ring[i]?.[1]),xj=Number(ring[j]?.[0]),yj=Number(ring[j]?.[1]);
+    if(!Number.isFinite(xi)||!Number.isFinite(yi)||!Number.isFinite(xj)||!Number.isFinite(yj))continue;
+    if(((yi>lat)!==(yj>lat))&&(lng<((xj-xi)*(lat-yi))/((yj-yi)||1e-12)+xi))inside=!inside;
+  }
+  return inside;
+}
+function pointInPolygonRings(lng:number,lat:number,rings:number[][][]):boolean {
+  if(!rings.length||!pointInRing(lng,lat,rings[0]))return false;
+  for(let i=1;i<rings.length;i++){if(pointInRing(lng,lat,rings[i]))return false;}
+  return true;
+}
+function segmentIntersectionT(ax:number,ay:number,bx:number,by:number,cx:number,cy:number,dx:number,dy:number):number|null {
+  const rx=bx-ax,ry=by-ay,sx=dx-cx,sy=dy-cy,denom=rx*sy-ry*sx;
+  if(Math.abs(denom)<1e-12)return null;
+  const qpx=cx-ax,qpy=cy-ay,t=(qpx*sy-qpy*sx)/denom,u=(qpx*ry-qpy*rx)/denom;
+  if(t>=-1e-9&&t<=1+1e-9&&u>=-1e-9&&u<=1+1e-9)return Math.max(0,Math.min(1,t));
+  return null;
+}
+function haversineMetersLngLat(a:number[],b:number[]):number {
+  const toRad=(d:number)=>(d*Math.PI)/180,R=6371000;
+  const dLat=toRad(b[1]-a[1]),dLng=toRad(b[0]-a[0]),lat1=toRad(a[1]),lat2=toRad(b[1]);
+  const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function lineLengthMeters(coords:number[][]):number {
+  let sum=0;for(let i=1;i<coords.length;i++)sum+=haversineMetersLngLat(coords[i-1],coords[i]);
+  return sum;
+}
+export function clipUncoveredRoadsToBoundaries(roads:UncoveredRoad[],boundaryGeometries:any[]):UncoveredRoad[] {
+  const polys=boundaryGeometries.flatMap(extractPolygonRingsList);
+  if(!polys.length)return roads;
+  const out:UncoveredRoad[]=[];
+  for(const road of roads){
+    const lines=extractLineStrings(road.geometry),kept:number[][][]=[];
+    for(const line of lines){
+      let cur:number[][]=[];
+      for(let i=1;i<line.length;i++){
+        const a=line[i-1],b=line[i];
+        if(!Array.isArray(a)||!Array.isArray(b)||a.length<2||b.length<2)continue;
+        const ts=[0,1];
+        for(const rings of polys){
+          for(const ring of rings){
+            for(let j=0;j<ring.length;j++){
+              const c=ring[j],d=ring[(j+1)%ring.length];
+              if(!c||!d)continue;
+              const t=segmentIntersectionT(a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1]);
+              if(t!==null)ts.push(t);
+            }
+          }
+        }
+        ts.sort((x,y)=>x-y);
+        const uniq:number[]=[];
+        for(const t of ts){if(!uniq.length||t-uniq[uniq.length-1]>1e-9)uniq.push(t);}
+        for(let k=1;k<uniq.length;k++){
+          const t0=uniq[k-1],t1=uniq[k];
+          if(t1-t0<=1e-7)continue;
+          const midT=(t0+t1)/2,mLng=a[0]+(b[0]-a[0])*midT,mLat=a[1]+(b[1]-a[1])*midT;
+          if(!polys.some(rings=>pointInPolygonRings(mLng,mLat,rings)))continue;
+          const p0=[a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0],p1=[a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1];
+          if(!cur.length){cur=[p0,p1];continue;}
+          const last=cur[cur.length-1];
+          if(Math.hypot(last[0]-p0[0],last[1]-p0[1])<=1e-7)cur.push(p1);
+          else{if(lineLengthMeters(cur)>=3)kept.push(cur);cur=[p0,p1];}
+        }
+      }
+      if(cur.length>=2&&lineLengthMeters(cur)>=3)kept.push(cur);
+    }
+    if(!kept.length)continue;
+    const lengthMeters=Math.round(kept.reduce((s,l)=>s+lineLengthMeters(l),0));
+    out.push({...road,geometry:kept.length===1?{type:'LineString',coordinates:kept[0]}:{type:'MultiLineString',coordinates:kept},lengthMeters});
+  }
+  return out;
+}
