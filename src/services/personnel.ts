@@ -5,7 +5,7 @@ import {matrixStore} from './store';
 import {assertCityAdmin} from './citySetup';
 import {MODULE_KEYS} from './adapters';
 
-export const PERSONNEL_ROLES:Record<string,string>={CITY_ADMIN:'City Admin',SUPERVISOR:'Daroga',QC:'SI',ACTION_OFFICER:'IEC',EMPLOYEE:'Employee',ULB_OFFICER:'ULB Officer',COMMISSIONER:'Commissioner'};
+export const PERSONNEL_ROLES:Record<string,string>={CITY_ADMIN:'City Admin',SUPERVISOR:'Daroga',QC:'SI',ACTION_OFFICER:'IEC',ZONAL_OFFICER:'Zonal Officer (ZO)',EMPLOYEE:'Employee',ULB_OFFICER:'ULB Officer',COMMISSIONER:'Commissioner'};
 export const PERSONNEL_MODULE_LABELS:Record<string,string>={SWEEPING:'Sweeping',TOILET:'Cleanliness of Toilet',LITTERBINS:'Litter Bins',NALA:'Nala',TASKFORCE:'CTU/GVP Transformation',WORKFORCE_MONITORING:'Workforce Monitoring',SWACHH_RANKING:'Swachh Ward Ranking',MRF:'Processing & MRF',PROCESSING_PLANT:'Plant & Processing'};
 export const enabledPersonnelKeys=(cityId:string)=>matrixStore.getCityModules(cityId).filter(m=>m.enabled&&PERSONNEL_MODULE_LABELS[m.key]).map(m=>m.key);
 export const PERSONNEL_HEADERS=['Name','Email','Phone','Password','Role','Zone','Ward','Modules'];
@@ -15,7 +15,7 @@ export async function personnelModules(cityId:string){assertCityAdmin(cityId);co
 export function validatePersonnelScope(cityId:string,zoneIds:string[],wardIds:string[],role:string){
  assertCityAdmin(cityId);const {zones,wards}=matrixStore.getData();if(!PERSONNEL_ROLES[role])throw new Error('Select a municipal staff role.');
  if(zoneIds.some(id=>!zones.some(z=>z.id===id&&z.cityId===cityId))||wardIds.some(id=>!wards.some(w=>w.id===id&&w.cityId===cityId&&zoneIds.includes(w.zoneId))))throw new Error('Each Ward must belong to a selected Zone in this city.');
- if(['QC','ULB_OFFICER'].includes(role)&&(!zoneIds.length||!wardIds.length))throw new Error('SIs and ULB Officers require a Zone and Ward.');
+ if(['QC','ULB_OFFICER','ZONAL_OFFICER'].includes(role)&&(!zoneIds.length||!wardIds.length))throw new Error('SIs, ULB Officers and Zonal Officers require a Zone and Ward.');
 }
 export async function createPersonnel(cityId:string,input:{name:string;email:string;phone:string;password:string;role:string;zoneIds:string[];wardIds:string[];moduleKeys:string[]}){
  validatePersonnelScope(cityId,input.zoneIds,input.wardIds,input.role);
@@ -37,18 +37,18 @@ export async function editPersonnel(cityId:string,user:User,updates:{name?:strin
  if(updates.name!==undefined&&!updates.name.trim())throw new Error('Enter a name.');
  if(updates.phone&&!/^\d{10}$/.test(updates.phone))throw new Error('Phone must contain 10 digits.');
  if(updates.employeeId&&!/^[\w-]{3,50}$/.test(updates.employeeId))throw new Error('Employee ID must be 3–50 letters, numbers, hyphens or underscores.');
- if(updates.modules&&!['QC','ULB_OFFICER'].includes(user.role)){
+ if(updates.modules&&!['QC','ULB_OFFICER','ZONAL_OFFICER'].includes(user.role)){
    const same=(a:string[],b:string[])=>a.length===b.length&&a.every(id=>b.includes(id));
    const custom=(user.moduleAssignments||[]).some(m=>(m.zoneIds.length&&!same(m.zoneIds,user.assignedZoneIds||[]))||(m.wardIds.length&&!same(m.wardIds,user.assignedWardIds||[])));
    if(custom)throw new Error('This user has a custom module scope that the current edit endpoint cannot preserve. Profile editing remains available.');
  }
- if(updates.modules){const enabled=await personnelModules(cityId);for(const m of updates.modules){if(!enabled.some(e=>e.id===m.moduleId))throw new Error('A selected module is not enabled.');const z=m.zoneIds.length?m.zoneIds:updates.zoneIds??user.assignedZoneIds??[],w=m.wardIds.length?m.wardIds:updates.wardIds??user.assignedWardIds??[];validatePersonnelScope(cityId,z,w,user.role);if(['QC','ULB_OFFICER'].includes(user.role)&&(z.some(id=>!updates.zoneIds?.includes(id))||w.some(id=>!updates.wardIds?.includes(id))))throw new Error('Module scopes must stay within the city assignment.');if(user.role==='COMMISSIONER'&&m.canWrite)throw new Error('Commissioner module access must be view-only.');}if(user.role==='ACTION_OFFICER'&&!updates.modules.length)throw new Error('IEC users require at least one module.');}
+ if(updates.modules){const enabled=await personnelModules(cityId);for(const m of updates.modules){if(!enabled.some(e=>e.id===m.moduleId))throw new Error('A selected module is not enabled.');const z=m.zoneIds.length?m.zoneIds:updates.zoneIds??user.assignedZoneIds??[],w=m.wardIds.length?m.wardIds:updates.wardIds??user.assignedWardIds??[];validatePersonnelScope(cityId,z,w,user.role);if(['QC','ULB_OFFICER','ZONAL_OFFICER'].includes(user.role)&&(z.some(id=>!updates.zoneIds?.includes(id))||w.some(id=>!updates.wardIds?.includes(id))))throw new Error('Module scopes must stay within the city assignment.');if(['COMMISSIONER','ZONAL_OFFICER'].includes(user.role)&&m.canWrite)throw new Error(`${PERSONNEL_ROLES[user.role]||user.role} module access must be view-only.`);}if(user.role==='ACTION_OFFICER'&&!updates.modules.length)throw new Error('IEC users require at least one module.');}
  assertCityAdmin(cityId);const result=await writeApi(`/city/users/${encodeURIComponent(user.id)}`,'PATCH',updates);if(updates.password!==undefined&&result.passwordUpdated!==true)throw new Error('The server did not confirm the password reset. Refresh and try again; contact support if this continues.');await matrixStore.refreshPersonnel();return result;
 }
 export function personnelImportRows(cityId:string,rows:string[][]){
  assertCityAdmin(cityId);if(rows.length<2||PERSONNEL_HEADERS.some((h,i)=>rows[0]?.[i]?.trim().toLowerCase()!==h.toLowerCase()))throw new Error('Use the provided personnel import template.');
  const {zones,wards}=matrixStore.getData();const emails=new Set<string>();const existing=new Set(matrixStore.getUsers(cityId).map(u=>u.email.toLowerCase()));
- return rows.slice(1).filter(r=>r.some(Boolean)).map((r,i)=>{const fail=(message:string):never=>{throw new Error(`Row ${i+2}: ${message}`);};const [name,emailRaw,phone,password,roleRaw,zoneName,wardName,modulesRaw]=r.map(v=>String(v||'').trim());const email=emailRaw?.toLowerCase(),role=Object.keys(PERSONNEL_ROLES).find(key=>key===roleRaw?.toUpperCase()||PERSONNEL_ROLES[key].toLowerCase()===roleRaw?.toLowerCase());
+ return rows.slice(1).filter(r=>r.some(Boolean)).map((r,i)=>{const fail=(message:string):never=>{throw new Error(`Row ${i+2}: ${message}`);};const [name,emailRaw,phone,password,roleRaw,zoneName,wardName,modulesRaw]=r.map(v=>String(v||'').trim());const email=emailRaw?.toLowerCase(),roleKey=roleRaw?.toUpperCase(),role=(roleKey==='ZO'||roleKey==='ZONAL OFFICER'?'ZONAL_OFFICER':undefined)||Object.keys(PERSONNEL_ROLES).find(key=>key===roleKey||PERSONNEL_ROLES[key].toLowerCase()===roleRaw?.toLowerCase());
  if(!name||!/^\S+@\S+\.\S+$/.test(email)||!/^\d{10}$/.test(phone)||password?.length<6||!role)fail('Check name, email, phone, password and role.');if(emails.has(email)||existing.has(email))fail('Email is duplicated or already registered.');emails.add(email);
  const match=(node:{name:string;backendName?:string},text:string)=>[node.name,node.backendName].some(n=>n?.toLowerCase()===text?.toLowerCase());const zone=zones.find(z=>z.cityId===cityId&&match(z,zoneName)),ward=wards.find(w=>w.cityId===cityId&&w.zoneId===zone?.id&&match(w,wardName));
  if(zoneName&&!zone||wardName&&!ward)fail('Zone or Ward does not match the city hierarchy.');validatePersonnelScope(cityId,zone?[zone.id]:[],ward?[ward.id]:[],role!);

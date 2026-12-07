@@ -12,12 +12,14 @@ export type StaffRole =
   | 'SUPERVISOR'     // Business label: Daroga
   | 'QC'             // Business label: SI
   | 'ACTION_OFFICER' // Business label: IEC
+  | 'ZONAL_OFFICER'  // Business label: Zonal Officer (ZO)
   | 'EMPLOYEE';      // Business label: Employee
 
 export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
   SUPERVISOR: 'Daroga',
   QC: 'SI',
   ACTION_OFFICER: 'IEC',
+  ZONAL_OFFICER: 'Zonal Officer (ZO)',
   EMPLOYEE: 'Employee'
 };
 

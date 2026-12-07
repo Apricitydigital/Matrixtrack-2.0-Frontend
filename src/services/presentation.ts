@@ -4,7 +4,7 @@ import { actionLifecycle, actionIsPending } from './actionLifecycle';
 import type { RoleType, OperationalModuleId } from '../types';
 
 // Display names match MatrixTrack 2.0 Frontend/lib/labels.ts. API identifiers stay unchanged.
-export const ROLE_LABELS: Record<RoleType | string, string> = { HMS_SUPER_ADMIN: 'HMS Super Admin', SUPER_ADMIN: 'Super Admin', DIVISION_ADMIN: 'Division Admin', CITY_ADMIN: 'City Admin', CITY_ADMINISTRATOR: 'City Admin', ULB_OFFICER: 'ULB Officer', COMMISSIONER: 'Commissioner', SUPERVISOR: 'Daroga', QC: 'SI', ACTION_OFFICER: 'IEC', EMPLOYEE: 'Employee', ADMIN: 'Admin', ADMINISTRATOR: 'Admin' };
+export const ROLE_LABELS: Record<RoleType | string, string> = { HMS_SUPER_ADMIN: 'HMS Super Admin', SUPER_ADMIN: 'Super Admin', DIVISION_ADMIN: 'Division Admin', CITY_ADMIN: 'City Admin', CITY_ADMINISTRATOR: 'City Admin', ULB_OFFICER: 'ULB Officer', ZONAL_OFFICER: 'Zonal Officer (ZO)', COMMISSIONER: 'Commissioner', SUPERVISOR: 'Daroga', QC: 'SI', ACTION_OFFICER: 'IEC', EMPLOYEE: 'Employee', ADMIN: 'Admin', ADMINISTRATOR: 'Admin' };
 export const MODULE_LABELS: Record<OperationalModuleId, string> = { sweeping: 'Sweeping', toilets: 'Cleanliness of Toilet', litter_bins: 'Litter Bins', nala: 'Nala', ctu_gvp: 'CTU/GVP Transformation' };
 // Translate source-system wording only where it is presented to a user.
 export function displayRoleText(value:unknown):string {
