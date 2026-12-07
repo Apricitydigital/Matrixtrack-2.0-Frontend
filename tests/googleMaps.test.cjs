@@ -201,3 +201,85 @@ test('initial map frames selected wards without distant asset pins widening the 
   dispose();
  }finally{global.document=saved;}
 });
+
+test('NOT_REPORTED beats use Teal (#0891b2) and uncovered roads render in Red (#dc2626) below beats with admin remove action',async()=>{
+ const saved=global.document,f=scene();global.document=f.document;
+ const {renderGoogleMap,mapEntries}=require('../src/services/googleMapRenderer.ts');
+ const beat={key:'beat1',id:'1',module:'sweeping',name:'Unreported Beat',state:'NOT_REPORTED',geometry:{type:'LineString',coordinates:[[75.78,23.18],[75.781,23.181]]},actors:[],supervisors:[],employees:[]};
+ const removed=[];
+ const roads=[{id:'road-1',name:'Uncovered Lane',roadType:'residential',source:'OSM',geometry:{type:'LineString',coordinates:[[75.782,23.18],[75.783,23.181]]},lengthMeters:150}];
+ try{
+  const dispose=renderGoogleMap(f.maps,f.map,mapEntries([beat]),[],()=>{},false,false,{roads,canRemove:true,onRemove:id=>{removed.push(id);}});
+  const routeFeature=f.layers[0].features[0];
+  assert.equal(f.layers[0].style(routeFeature).strokeColor,'#0891b2');
+  const uncoveredLayer=f.layers[2];
+  assert.equal(uncoveredLayer.features.length,1);
+  const roadFeature=uncoveredLayer.features[0];
+  assert.equal(uncoveredLayer.style(roadFeature).strokeColor,'#dc2626');
+  assert.ok(uncoveredLayer.style(roadFeature).zIndex<f.layers[0].style(routeFeature).zIndex,'uncovered roads must sit below beats');
+  uncoveredLayer.handlers.click({feature:roadFeature,latLng:new f.maps.LatLng(23.18,75.782)});
+  const popup=f.windows[1].content;
+  const removeBtn=popup.children.find(c=>c.tag==='button');
+  assert.ok(removeBtn,'admin sees Remove from map action');
+  assert.equal(removeBtn.textContent,'Remove from map');
+  removeBtn.onclick();
+  assert.deepEqual(removed,['road-1']);
+
+  // Non-admin viewer does not see Remove from map button
+  dispose.setUncoveredRoads(roads,{canRemove:false});
+  uncoveredLayer.handlers.click({feature:uncoveredLayer.features[0],latLng:new f.maps.LatLng(23.18,75.782)});
+  const viewerPopup=f.windows[1].content;
+  assert.equal(viewerPopup.children.some(c=>c.tag==='button'),false);
+
+  const css=fs.readFileSync(path.join(__dirname,'../src/index.css'),'utf8');
+  assert.match(css,/\.bar-neutral\s*\{\s*background:\s*#0891b2/);
+  assert.match(css,/\.ryg-neutral\s*\{\s*background:\s*#0891b2/);
+  dispose();
+ }finally{global.document=saved;}
+});
+
+test('OperationalMap shows Uncovered Roads toggle ON by default and restricts draw tools to City/Super Admin',()=>{
+ const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+ const {OperationalMap}=require('../src/components/map/OperationalMap.tsx');
+ const {matrixStore}=require('../src/services/store.ts');
+ const origGetDateRange=matrixStore.getDateRange;
+ matrixStore.getDateRange=()=>({from:'2026-12-07',to:'2026-12-07'});
+ try{
+  const adminHtml=renderToStaticMarkup(React.createElement(OperationalMap,{reports:[],onSelectReport(){},cityId:'city-1',currentUser:{id:'u1',name:'Admin',email:'',phone:'',role:'CITY_ADMIN',cityId:'city-1',status:'active',createdAt:''}}));
+  assert.match(adminHtml,/aria-pressed="true"[^>]*>.*?Uncovered Roads/);
+  assert.match(adminHtml,/Draw Uncovered Road/);
+  assert.match(adminHtml,/Sync OSM Roads/);
+
+  const commHtml=renderToStaticMarkup(React.createElement(OperationalMap,{reports:[],onSelectReport(){},cityId:'city-1',currentUser:{id:'u2',name:'Comm',email:'',phone:'',role:'COMMISSIONER',cityId:'city-1',status:'active',createdAt:''}}));
+  assert.match(commHtml,/aria-pressed="true"[^>]*>.*?Uncovered Roads/);
+  assert.doesNotMatch(commHtml,/Draw Uncovered Road/);
+ }finally{matrixStore.getDateRange=origGetDateRange;}
+});
+
+test('scopedMapBoundaries shows only selected ward boundary when a ward is chosen',()=>{
+ const {scopedMapBoundaries}=require('../src/services/operationsMap.ts');
+ const poly={type:'Polygon',coordinates:[[[75,23],[76,23],[76,24],[75,24],[75,23]]]};
+ const data={boundaries:{zones:[{id:'z4',name:'Zone 4',geometry:poly}],wards:[{id:'w44',zoneId:'z4',name:'Ward 44',geometry:poly},{id:'w45',zoneId:'z4',name:'Ward 45',geometry:poly}]}};
+ assert.deepEqual(scopedMapBoundaries(data,'z4','').map(b=>b.id),['z4','w44','w45']);
+ assert.deepEqual(scopedMapBoundaries(data,'z4','w44').map(b=>b.id),['w44']);
+ assert.deepEqual(scopedMapBoundaries(data,'','w44').map(b=>b.id),['w44']);
+});
+
+test('renderGoogleMap highlights and selects clicked boundary polygons',()=>{
+ const saved=global.document,f=scene();global.document=f.document;
+ const {renderGoogleMap}=require('../src/services/googleMapRenderer.ts');
+ const poly={type:'Polygon',coordinates:[[[75,23],[76,23],[76,24],[75,24],[75,23]]]};
+ const boundaries=[{id:'w1',name:'Ward 1',level:'ward',geometry:poly},{id:'w2',name:'Ward 2',level:'ward',geometry:poly}];
+ const picked=[];
+ try{
+  const dispose=renderGoogleMap(f.maps,f.map,[],boundaries,()=>{});
+  dispose.selectBoundary('w1',b=>picked.push(b.id));
+  const [f1,f2]=f.layers[1].features;
+  assert.equal(f.layers[1].style(f1).strokeColor,'#dc2626');
+  assert.equal(f.layers[1].style(f1).strokeWeight,5);
+  assert.notEqual(f.layers[1].style(f2).strokeColor,'#dc2626');
+  f.layers[1].handlers.click({feature:f2});
+  assert.deepEqual(picked,['w2']);
+  dispose();
+ }finally{global.document=saved;}
+});

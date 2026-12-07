@@ -2,6 +2,8 @@ import type { OperationalModuleId } from '../types';
 import {canonicalModuleKey} from './moduleKeys';
 import {personnelAssignedToWard,personnelScope} from './personnelScope';
 export interface MapAsset {key:string;id:string;module:OperationalModuleId;name:string;state:string;zoneId:string;wardId:string;zoneName:string;wardName:string;reportId?:string;coordinates?:[number,number];geometry?:any;points?:{lat?:number;lng?:number;latitude?:number;longitude?:number;lon?:number;coordinates?:number[];label?:string;code?:string;name?:string;pointCode?:string;pointName?:string}[];pointEvidence?:{pointIndex:number;photoCount:number;latitude?:number;longitude?:number;coordinateSource?:'target'|'capture';label?:string}[];actors:any[];supervisors:any[];employees:any[];workflow?:any;address?:string;reportedSegments?:number;totalSegments?:number;}
+export interface UncoveredRoad {id:string;name:string;roadType?:string|null;source:'OSM'|'ADMIN_MANUAL';externalId?:string|null;zoneId?:string|null;wardId?:string|null;geometry:any;lengthMeters?:number;}
+export const UNCOVERED_ROAD_COLOR='#dc2626';
 export const MODULE_COLORS:Record<OperationalModuleId,string>={sweeping:'#3a76b8',toilets:'#8a6cc0',litter_bins:'#d59348',nala:'#2b9aa4',ctu_gvp:'#55a581'};
 const BOUNDARY_COLORS=['#4f46e5','#0891b2','#b45309','#7c3aed'];
 export function boundaryColor(id:string):string {
@@ -51,17 +53,17 @@ export function mapAssetHasStaff(asset:MapAsset,id:string,role?:MapTeamRole|''):
   const people=role==='EMPLOYEE'?asset.employees:role==='SUPERVISOR'?asset.supervisors:[...asset.actors,...asset.supervisors,...asset.employees];
   return people.some(p=>p.id===id);
 }
-/** Keep both geographic levels visible, including the selected Ward's parent Zone. */
+/** Keep zone and ward boundaries visible unless a specific ward is chosen. */
 export function scopedMapBoundaries(data:any,zone:string,ward:string,focus?:{zoneIds:string[];wardIds:string[]}|null){
   const allWards=data?.boundaries?.wards||[];
-  if(focus&&!ward)return [
+  if(ward)return allWards.filter((b:any)=>b.id===ward).map((b:any)=>({...b,level:'ward'}));
+  if(focus)return [
     ...(data?.boundaries?.zones||[]).filter((b:any)=>focus.zoneIds.includes(b.id)).map((b:any)=>({...b,level:'zone'})),
     ...allWards.filter((b:any)=>focus.wardIds.includes(b.id)).map((b:any)=>({...b,level:'ward'})),
   ];
-  const parentZone=zone||(ward?(data?.filters?.wards||[]).find((w:any)=>w.id===ward)?.zoneId||allWards.find((w:any)=>w.id===ward)?.zoneId:'');
   return [
-    ...(data?.boundaries?.zones||[]).filter((b:any)=>!parentZone||b.id===parentZone).map((b:any)=>({...b,level:'zone'})),
-    ...allWards.filter((b:any)=>(!parentZone||b.zoneId===parentZone)&&(!ward||b.id===ward)).map((b:any)=>({...b,level:'ward'})),
+    ...(data?.boundaries?.zones||[]).filter((b:any)=>!zone||b.id===zone).map((b:any)=>({...b,level:'zone'})),
+    ...allWards.filter((b:any)=>!zone||b.zoneId===zone).map((b:any)=>({...b,level:'ward'})),
   ];
 }
 export function validCoordinates(lat:unknown,lng:unknown):[number,number]|undefined {
