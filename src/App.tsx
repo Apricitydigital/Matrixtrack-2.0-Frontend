@@ -73,6 +73,7 @@ const TrashRestorePage=lazy(()=>import('./pages/superadmin/TrashRestorePage').th
 
 // City Admin Pages
 const CityDashboard=lazy(()=>import('./pages/cityadmin/CityDashboard').then(m=>({default:m.CityDashboard})));
+const EmployeePerformancePage=lazy(()=>import('./pages/cityadmin/EmployeePerformancePage').then(m=>({default:m.EmployeePerformancePage})));
 const ZonesWards=lazy(()=>import('./pages/cityadmin/ZonesWards').then(m=>({default:m.ZonesWards})));
 const AreasBeats=lazy(()=>import('./pages/cityadmin/AreasBeats').then(m=>({default:m.AreasBeats})));
 const ModuleAssignments=lazy(()=>import('./pages/cityadmin/ModuleAssignments').then(m=>({default:m.ModuleAssignments})));
@@ -176,7 +177,7 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
   // These pages own their loading/error states and can start their API reads
   // while the shared geography/personnel directories are still loading.
   const independentUlbPage=currentRole==='ULB_OFFICER'&&['ulb_dashboard','ulb_map','ulb_attendance','ulb_user_perf','ulb_ward_ranking','ulb_zone_ranking','prod_plant'].includes(activePageId);
-  const independentCityAdminPage=currentRole==='CITY_ADMIN'&&['ca_dashboard','ca_map','ca_targets','ca_attendance','ca_user_perf','ca_ward_ranking','ca_iec_oversight','prod_plant'].includes(activePageId);
+  const independentCityAdminPage=currentRole==='CITY_ADMIN'&&['ca_dashboard','ca_map','ca_targets','ca_attendance','ca_user_perf','ca_employee_perf','ca_ward_ranking','ca_iec_oversight','prod_plant'].includes(activePageId);
   const independentSuperPage=currentRole==='HMS_SUPER_ADMIN'&&['sa_dashboard','sa_users','sa_city_admins','sa_audit_logs','ca_dashboard'].includes(activePageId);
   const pageLoading = !independentSuperPage&&!independentUlbPage&&!independentCityAdminPage&&pageDatasets(activePageId,currentRole).some(key => {
     const state = matrixStore.getCollection(key);
@@ -269,6 +270,7 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
       ca_inspections: 'Inspection Reports',
       ca_ward_ranking: 'Ward Ranking',
       ca_user_perf: 'User Performance',
+      ca_employee_perf: 'Employee Performance',
       ca_inspection_perf: 'Inspection Performance',
       ca_iec_oversight: 'IEC Cleanliness Oversight',
       ca_exec_summary: 'Reports & Exports',
@@ -542,6 +544,7 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
 
 
           {['comm_user_perf','ulb_user_perf','ca_user_perf'].includes(activePageId) && <UserPerformance city={effectiveCity} users={users} zones={zones} wards={wards}/>}
+          {activePageId==='ca_employee_perf'&&<EmployeePerformancePage city={effectiveCity} users={users} zones={zones} wards={wards} defaultWardId={wards.find(w=>w.cityId===effectiveCity.id&&(w.wardNumber===54||/ward\s*[-#:]?\s*54\b/i.test(w.name)))?.id}/>}
 
           {activePageId==='ulb_dashboard'&&<UlbDashboard onInspectZone={(zone,ward='',module='all',status='all')=>{setReportIntent(inspectionDrillFilters(zone,ward,module,status));navigate('ulb_inspection_perf');}} city={effectiveCity} zones={zones} wards={wards} currentUser={currentUser} onNavigate={navigate} onSelectReport={setInspectedReportId} noticeRequest={noticeRequest} onNoticeCount={setNoticeCount} onNoticeHandled={()=>setNoticeRequest(0)}/>}
           {/* ================= COMMISSIONER PAGES ================= */}
