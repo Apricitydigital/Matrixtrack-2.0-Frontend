@@ -17,7 +17,30 @@ export function validatePersonnelScope(cityId:string,zoneIds:string[],wardIds:st
  if(zoneIds.some(id=>!zones.some(z=>z.id===id&&z.cityId===cityId))||wardIds.some(id=>!wards.some(w=>w.id===id&&w.cityId===cityId&&zoneIds.includes(w.zoneId))))throw new Error('Each Ward must belong to a selected Zone in this city.');
  if(['QC','ULB_OFFICER'].includes(role)&&(!zoneIds.length||!wardIds.length))throw new Error('SIs and ULB Officers require a Zone and Ward.');
 }
-export async function createPersonnel(cityId:string,input:{name:string;email:string;phone:string;password:string;role:string;zoneIds:string[];wardIds:string[];moduleKeys:string[]}){
+export async function createPersonnel(cityId:string,input:{name:string;email:string;phone:string;password:string;employeeId?:string;role:string;zoneIds:string[];wardIds:string[];moduleKeys:string[];employeeOnly?:boolean}){
+ if(input.employeeOnly){
+   validatePersonnelScope(cityId,input.zoneIds,input.wardIds,input.role);
+   const employeeId=input.employeeId?.trim()||'';
+   if(!input.name.trim()||!/^[-\w]{3,50}$/.test(employeeId))throw new Error('Enter a name and an Employee ID with 3–50 letters, numbers, hyphens or underscores.');
+   if(input.zoneIds.length!==1||input.wardIds.length!==1)throw new Error('Choose one Zone and Ward.');
+   if(input.email&&!/^\S+@\S+\.\S+$/.test(input.email))throw new Error('Enter a valid email address.');
+   if(input.phone&&!/^\d{10}$/.test(input.phone))throw new Error('Phone must contain 10 digits.');
+   if(input.email&&matrixStore.getUsers(cityId).some(u=>u.email?.toLowerCase()===input.email.trim().toLowerCase()))throw new Error('This email is already registered. Use Edit user.');
+   if(input.phone&&matrixStore.getUsers(cityId).some(u=>u.phone?.replace(/\D/g,'').slice(-10)===input.phone))throw new Error('This mobile number is already registered. Use Edit user.');
+   if(matrixStore.getUsers(cityId).some(u=>u.employeeId?.toLowerCase()===employeeId.toLowerCase()))throw new Error('This Employee ID is already in use.');
+   const enabled=input.moduleKeys.length?await personnelModules(cityId):[];
+   if(input.moduleKeys.some(key=>!enabled.some(m=>m.key===key)))throw new Error('A selected module is not enabled for this city.');
+   assertCityAdmin(cityId);
+   const email=input.email.trim()?input.email.trim().toLowerCase():`employee-${employeeId.toLowerCase()}-${cityId}@matrixtrack.local`;
+   const password=input.password||`Generated-${crypto.randomUUID()}-A1`;
+   const result=await writeApi('/city/users','POST',{name:input.name.trim(),email,password,employeeId,role:input.role,zoneIds:input.zoneIds,wardIds:input.wardIds,...(input.phone?{phone:input.phone}:{}),modules:input.moduleKeys.map(key=>{const m=enabled.find(item=>item.key===key)!;return {moduleId:m.id,canWrite:true,zoneIds:input.zoneIds,wardIds:input.wardIds};})});
+   if(result?.success===false)throw new Error('Employee creation was not accepted.');
+   await matrixStore.refreshPersonnel();
+   const created=matrixStore.getUsers(cityId).find(user=>user.email?.toLowerCase()===email);
+   if(!created)throw new Error('Employee was created, but the directory could not confirm it. Refresh the page before creating another.');
+   if(created.employeeId!==employeeId){await writeApi(`/city/users/${encodeURIComponent(created.id)}`,'PATCH',{employeeId});await matrixStore.refreshPersonnel();}
+   return result;
+ }
  validatePersonnelScope(cityId,input.zoneIds,input.wardIds,input.role);
  if(!input.name.trim()||!/^\S+@\S+\.\S+$/.test(input.email)||!/^\d{10}$/.test(input.phone)||input.password.length<6)throw new Error('Enter a name, valid email, 10-digit phone and password of at least 6 characters.');
  if(input.zoneIds.length>1||input.wardIds.length>1)throw new Error('Choose one Zone and Ward for registration. Additional scopes can be assigned after creation.');

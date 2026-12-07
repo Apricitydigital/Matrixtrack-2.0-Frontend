@@ -158,6 +158,7 @@ export function getNavGroups(currentRole: RoleType, pendingRequestCount = 0, ope
               { id: 'ca_inspections', label: 'Inspection Reports', icon: FileText },
               { id: 'ca_ward_ranking', label: 'Ward Ranking', icon: Award },
               { id: 'ca_user_perf', label: 'User Performance', icon: BarChart3 },
+              { id: 'ca_employee_perf', label: 'Employee Performance', icon: BarChart3 },
               { id: 'ca_inspection_perf', label: 'Inspection Performance', icon: BarChart3 },
               { id: 'ca_iec_oversight', label: 'IEC Cleanliness Oversight', icon: ShieldCheck, badge: openIssuesCount },
               { id: 'ca_exec_summary', label: 'Reports & Exports', icon: FileText },
