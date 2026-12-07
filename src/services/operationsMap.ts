@@ -5,7 +5,7 @@ export interface MapAsset {key:string;id:string;module:OperationalModuleId;name:
 export interface UncoveredRoad {id:string;name:string;roadType?:string|null;source:'OSM'|'ADMIN_MANUAL';externalId?:string|null;zoneId?:string|null;wardId?:string|null;geometry:any;lengthMeters?:number;}
 export const UNCOVERED_ROAD_COLOR='#dc2626';
 export const MODULE_COLORS:Record<OperationalModuleId,string>={sweeping:'#3a76b8',toilets:'#8a6cc0',litter_bins:'#d59348',nala:'#2b9aa4',ctu_gvp:'#55a581'};
-const BOUNDARY_COLORS=['#4f46e5','#0891b2','#b45309','#7c3aed'];
+const BOUNDARY_COLORS=['#7c3aed','#c026d3','#4f46e5','#1e293b'];
 export function boundaryColor(id:string):string {
   let hash=0;for(const char of id)hash=(Math.imul(hash,31)+char.charCodeAt(0))>>>0;
   return BOUNDARY_COLORS[hash%BOUNDARY_COLORS.length];

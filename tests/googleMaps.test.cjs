@@ -280,6 +280,10 @@ test('renderGoogleMap highlights and selects clicked boundary polygons',()=>{
   assert.notEqual(f.layers[1].style(f2).strokeColor,'#dc2626');
   f.layers[1].handlers.click({feature:f2});
   assert.deepEqual(picked,['w2']);
+  const {boundaryColor}=require('../src/services/operationsMap.ts');
+  for(const id of ['w1','w2','w44','z4','ward-a','ward-b']){
+   assert.ok(!['#0891b2','#b45309','#cd626b','#c9a04c','#4e9c7e','#dc2626'].includes(boundaryColor(id)));
+  }
   dispose();
  }finally{global.document=saved;}
 });
