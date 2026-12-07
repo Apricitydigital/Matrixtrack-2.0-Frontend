@@ -42,6 +42,7 @@ const UlbWorkspace=lazy(()=>import('./pages/ulbofficer/UlbWorkspace').then(m=>({
 import { CommissionerToolbar } from './components/layout/CommissionerToolbar';
 const PlantProcessing=lazy(()=>import('./pages/commissioner/PlantProcessing').then(m=>({default:m.PlantProcessing})));
 const UserPerformance=lazy(()=>import('./pages/commissioner/UserPerformance').then(m=>({default:m.UserPerformance})));
+const EmployeePerformance=lazy(()=>import('./pages/EmployeePerformance').then(m=>({default:m.EmployeePerformance})));
 const ReportsExports=lazy(()=>import('./pages/commissioner/ReportsExports').then(m=>({default:m.ReportsExports})));
 const CleanlinessOversight=lazy(()=>import('./pages/commissioner/CleanlinessOversight').then(m=>({default:m.CleanlinessOversight})));
 import { printElement } from './services/print';
@@ -269,6 +270,7 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
       ca_inspections: 'Inspection Reports',
       ca_ward_ranking: 'Ward Ranking',
       ca_user_perf: 'User Performance',
+      ca_employee_perf: 'Employee Performance',
       ca_inspection_perf: 'Inspection Performance',
       ca_iec_oversight: 'IEC Cleanliness Oversight',
       ca_exec_summary: 'Reports & Exports',
@@ -281,7 +283,7 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
       ulb_action_taken: 'IEC Action Taken Verification',
       ulb_iec_issues: 'IEC Cleanliness Grievance Adjudication',
       ulb_attendance: 'Attendance',
-      ulb_inspection_perf: 'Inspection Performance',ulb_user_perf:'User Performance',
+      ulb_inspection_perf: 'Inspection Performance',ulb_user_perf:'User Performance',ulb_employee_perf:'Employee Performance',
       ulb_ward_ranking: 'Ward Ranking',
       ulb_zone_ranking: 'Zone Ranking',
 
@@ -294,6 +296,7 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
       comm_attendance: 'Attendance',
       comm_plant: 'Plant & Processing',
       comm_user_perf: 'User Performance',
+      comm_employee_perf: 'Employee Performance',
       comm_inspection_perf: 'Inspection Performance',
       comm_exec_summary: 'Reports & Exports',
 
@@ -312,9 +315,9 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
 
   const overviewRole: RoleType = activePageId === 'ca_dashboard' ? 'CITY_ADMIN' : currentRole;
   const navigate = (pageId: string) => {
-    if(currentRole==='ULB_OFFICER'){pageId=({comm_dashboard:'ulb_dashboard',comm_map:'ulb_map',comm_zone_ward:'ulb_zone_ranking',comm_attendance:'ulb_attendance',comm_plant:'prod_plant',comm_user_perf:'ulb_user_perf',comm_ward_ranking:'ulb_ward_ranking',comm_inspection_perf:'ulb_inspection_perf',comm_iec_oversight:'ulb_iec_issues',ulb_reports:'ulb_inspection_perf'} as Record<string,string>)[pageId]||pageId;}
+    if(currentRole==='ULB_OFFICER'){pageId=({comm_dashboard:'ulb_dashboard',comm_map:'ulb_map',comm_zone_ward:'ulb_zone_ranking',comm_attendance:'ulb_attendance',comm_plant:'prod_plant',comm_user_perf:'ulb_user_perf',comm_employee_perf:'ulb_employee_perf',comm_ward_ranking:'ulb_ward_ranking',comm_inspection_perf:'ulb_inspection_perf',comm_iec_oversight:'ulb_iec_issues',ulb_reports:'ulb_inspection_perf'} as Record<string,string>)[pageId]||pageId;}
     if (currentRole === 'CITY_ADMIN' || activePageId.startsWith('ca_')) {
-      pageId = ({ comm_dashboard: 'ca_dashboard', comm_map: 'ca_map', comm_zone_ward: 'ca_zones_wards', comm_attendance: 'ca_attendance', comm_plant: 'prod_plant', comm_user_perf: 'ca_user_perf', comm_ward_ranking: 'ca_ward_ranking', comm_inspection_perf: 'ca_inspection_perf', comm_iec_oversight: 'ca_iec_oversight', comm_exec_summary: 'ca_exec_summary' } as Record<string, string>)[pageId] || pageId;
+      pageId = ({ comm_dashboard: 'ca_dashboard', comm_map: 'ca_map', comm_zone_ward: 'ca_zones_wards', comm_attendance: 'ca_attendance', comm_plant: 'prod_plant', comm_user_perf: 'ca_user_perf', comm_employee_perf: 'ca_employee_perf', comm_ward_ranking: 'ca_ward_ranking', comm_inspection_perf: 'ca_inspection_perf', comm_iec_oversight: 'ca_iec_oversight', comm_exec_summary: 'ca_exec_summary' } as Record<string, string>)[pageId] || pageId;
     }
     if (canAccessPage(currentUser.role as RoleType, pageId, effectiveCity)) setActivePageId(pageId);
   };
@@ -542,6 +545,7 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
 
 
           {['comm_user_perf','ulb_user_perf','ca_user_perf'].includes(activePageId) && <UserPerformance city={effectiveCity} users={users} zones={zones} wards={wards}/>}
+          {['comm_employee_perf','ulb_employee_perf','ca_employee_perf'].includes(activePageId) && <EmployeePerformance key={effectiveCity.id} city={effectiveCity}/>}
 
           {activePageId==='ulb_dashboard'&&<UlbDashboard onInspectZone={(zone,ward='',module='all',status='all')=>{setReportIntent(inspectionDrillFilters(zone,ward,module,status));navigate('ulb_inspection_perf');}} city={effectiveCity} zones={zones} wards={wards} currentUser={currentUser} onNavigate={navigate} onSelectReport={setInspectedReportId} noticeRequest={noticeRequest} onNoticeCount={setNoticeCount} onNoticeHandled={()=>setNoticeRequest(0)}/>}
           {/* ================= COMMISSIONER PAGES ================= */}

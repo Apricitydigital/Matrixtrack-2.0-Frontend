@@ -158,6 +158,7 @@ export function getNavGroups(currentRole: RoleType, pendingRequestCount = 0, ope
               { id: 'ca_inspections', label: 'Inspection Reports', icon: FileText },
               { id: 'ca_ward_ranking', label: 'Ward Ranking', icon: Award },
               { id: 'ca_user_perf', label: 'User Performance', icon: BarChart3 },
+              { id: 'ca_employee_perf', label: 'Employee Performance', icon: Users },
               { id: 'ca_inspection_perf', label: 'Inspection Performance', icon: BarChart3 },
               { id: 'ca_iec_oversight', label: 'IEC Cleanliness Oversight', icon: ShieldCheck, badge: openIssuesCount },
               { id: 'ca_exec_summary', label: 'Reports & Exports', icon: FileText },
@@ -195,6 +196,7 @@ export function getNavGroups(currentRole: RoleType, pendingRequestCount = 0, ope
             items: [
               { id: 'ulb_attendance', label: 'Attendance', icon: CalendarCheck },
               {id:'ulb_user_perf',label:'User Performance',icon:Users},
+              {id:'ulb_employee_perf',label:'Employee Performance',icon:Users},
               { id: 'ulb_inspection_perf', label: 'Inspection Performance', icon: BarChart3 },
               { id: 'ulb_ward_ranking', label: 'Ward Ranking', icon: Award },
               {id:'prod_plant',label:'Plant & Processing',icon:Factory}
@@ -225,6 +227,7 @@ export function getNavGroups(currentRole: RoleType, pendingRequestCount = 0, ope
             groupTitle: 'PERFORMANCE BENCHMARKS',
             items: [
               { id: 'comm_user_perf', label: 'User Performance', icon: BarChart3 },
+              { id: 'comm_employee_perf', label: 'Employee Performance', icon: Users },
               { id: 'comm_inspection_perf', label: 'Inspection Performance', icon: Target },
               { id: 'comm_exec_summary', label: 'Reports & Exports', icon: FileText },
               { id: 'comm_chat_history', label: 'Chat history', icon: MessageSquare }
