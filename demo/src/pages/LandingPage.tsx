@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
@@ -178,9 +178,10 @@ export default function LandingPage() {
               {t('welcome.title')
                 .split(' ')
                 .map((w, i) => (
-                  <span key={i} className="lp-word" style={{ '--w': i + 1 } as CSSProperties}>
-                    {w}{' '}
-                  </span>
+                  // space outside the span: inline-block .lp-word drops trailing whitespace
+                  <Fragment key={i}>
+                    <span className="lp-word" style={{ '--w': i + 1 } as CSSProperties}>{w}</span>{' '}
+                  </Fragment>
                 ))}
             </h1>
             <p style={{ '--w': 9 } as CSSProperties} className="lp-in mt-5 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl">{t('landing.hero.purpose')}</p>
