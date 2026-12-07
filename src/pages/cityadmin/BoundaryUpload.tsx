@@ -12,6 +12,7 @@ export function BoundaryUpload({cityId,onClose}:{cityId:string;onClose:()=>void}
   const [kind,setKind]=useState<'WARD'|'ZONE'>('WARD'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[focused,setFocused]=useState<number|null>(null),[removing,setRemoving]=useState<Node|null>(null);
   const [editing,setEditing]=useState<Node|null>(null),[editZoneId,setEditZoneId]=useState(''),[editTargetId,setEditTargetId]=useState(''),[editName,setEditName]=useState(''),[editMode,setEditMode]=useState<'swap'|'replace'>('swap');
   const [filterZoneId,setFilterZoneId]=useState(''),[filterSearch,setFilterSearch]=useState('');
+  const [bulkZoneId,setBulkZoneId]=useState(''),[bulkNodeId,setBulkNodeId]=useState('');
 
   const refresh=async()=>{clearReadCache();const result=await api<{nodes:Node[]}>('/city/geo/boundaries');setNodes(result.nodes);return result.nodes;};
   useEffect(()=>{let active=true;setBusy(true);api<{nodes:Node[]}>('/city/geo/boundaries').then(d=>{if(active)setNodes(d.nodes);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[cityId]);
@@ -44,7 +45,7 @@ export function BoundaryUpload({cityId,onClose}:{cityId:string;onClose:()=>void}
     if(!file)throw new Error('Choose a KML or KMZ file.');validateKml(file);
     const form=new FormData();form.set('kmlFile',file);
     const result=await api<{features:Row[]}>('/city/geo/boundaries/import-preview',{method:'POST',body:form});
-    setEditing(null);
+    setEditing(null);setBulkZoneId('');setBulkNodeId('');
     setRows(result.features.map(r=>{const matches=destinations.filter(n=>[n.name,n.displayName].some(name=>name?.trim().toLowerCase()===r.name.toLowerCase()));const node=matches.length===1?matches[0]:undefined;return {...r,nodeId:node?.id||'',zoneId:node?.parentId||'',include:true,replace:false};}));setFocused(null);
   });
 
@@ -52,8 +53,7 @@ export function BoundaryUpload({cityId,onClose}:{cityId:string;onClose:()=>void}
     const selected=rows.filter(r=>r.include);
     if(!file||!selected.length)throw new Error('Select at least one boundary.');
     if(selected.some(r=>!r.nodeId||!r.name.trim()))throw new Error('Give every selected boundary a name and destination.');
-    if(new Set(selected.map(r=>r.nodeId)).size!==selected.length)throw new Error('Choose a different destination for each boundary.');
-    if(selected.some(r=>nodes.find(n=>n.id===r.nodeId)?.boundary&&!r.replace))throw new Error('Confirm replacement for destinations with an existing boundary.');
+    if(selected.some(r=>nodes.find(n=>n.id===r.nodeId)?.boundary&&!selected.some(o=>o.nodeId===r.nodeId&&o.replace)))throw new Error('Confirm replacement for destinations with an existing boundary.');
     const form=new FormData();form.set('kmlFile',file);form.set('mappings',JSON.stringify(selected.map(({sourceIndex,nodeId,name,replace})=>({sourceIndex,nodeId,name,replace}))));
     const result=await api<{saved:number}>('/city/geo/boundaries/import',{method:'POST',body:form});setRows([]);setFocused(null);setMessage(`${result.saved} boundaries saved.`);
     await refresh().catch(()=>setError('Boundaries were saved, but the list could not refresh. Reopen this window to reload it.'));
@@ -123,7 +123,7 @@ export function BoundaryUpload({cityId,onClose}:{cityId:string;onClose:()=>void}
         </div>
       </div>}
 
-      {!!rows.length&&<><p className="text-sm">{rows.filter(r=>r.include).length} / {rows.length} boundaries selected. Names label boundaries; existing Ward and Zone names stay unchanged.</p><button type="button" className="workspace-secondary-button" onClick={()=>setFocused(null)}>Show all selected boundaries</button>
+      {!!rows.length&&<><p className="text-sm">{rows.filter(r=>r.include).length} / {rows.length} boundaries selected. Multiple polygons assigned to the same {kind==='WARD'?'Ward':'Zone'} will be combined automatically.</p><div className="flex flex-wrap gap-2 items-center"><button type="button" className="workspace-secondary-button" onClick={()=>setFocused(null)}>Show all selected boundaries</button>{rows.length>1&&<div className="flex flex-wrap gap-2 items-center bg-slate-50 border rounded-lg px-3 py-1.5 text-sm"><span className="text-slate-700 font-medium">Assign all selected to one {kind==='WARD'?'Ward':'Zone'}:</span>{kind==='WARD'&&<select aria-label="Bulk zone" className="workspace-input text-sm" value={bulkZoneId} onChange={e=>{setBulkZoneId(e.target.value);setBulkNodeId('');}}><option value="">Choose Zone</option>{zones.map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select>}<select aria-label="Bulk destination" className="workspace-input text-sm" value={bulkNodeId} onChange={e=>setBulkNodeId(e.target.value)}><option value="">Choose {kind==='WARD'?'Ward':'Zone'}</option>{destinations.filter(n=>kind==='ZONE'||n.parentId===bulkZoneId).map(n=><option key={n.id} value={n.id}>{n.name}{n.displayName?` - ${n.displayName}`:''}</option>)}</select><button type="button" className="workspace-secondary-button" disabled={!bulkNodeId} onClick={()=>{const dest=destinations.find(d=>d.id===bulkNodeId);setRows(curr=>curr.map(r=>r.include?{...r,zoneId:kind==='WARD'?bulkZoneId:r.zoneId,nodeId:bulkNodeId,name:r.name.trim()||(dest?`${dest.name} Boundary`:r.name),replace:Boolean(dest?.boundary)}:r));}}>Apply to all</button></div>}</div>
         <div className="space-y-3 max-h-96 overflow-y-auto">{rows.map((r,index)=>{const target=nodes.find(n=>n.id===r.nodeId);return <div key={r.sourceIndex} className="border rounded-lg p-3 space-y-2">
           <div className="flex gap-3 items-center"><label><input type="checkbox" checked={r.include} onChange={e=>patch(index,{include:e.target.checked})}/> Boundary {r.sourceIndex}</label><button type="button" className="workspace-secondary-button" onClick={()=>setFocused(r.sourceIndex)}>Locate on map</button></div>
           <label className="block">Boundary name<input aria-label={`Boundary ${r.sourceIndex} name`} className="workspace-input w-full" value={r.name} maxLength={200} placeholder="Enter boundary name" onChange={e=>patch(index,{name:e.target.value})}/></label>
