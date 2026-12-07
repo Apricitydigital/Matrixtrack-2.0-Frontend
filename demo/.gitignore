@@ -1,0 +1,15 @@
+node_modules
+dist
+*.local
+node_modules/
+reference/
+CLAUDE.md
+PROMPTS.md
+graphify-out/
+.claude/
+plans/
+audio_reference/
+.env*
+!.env.example
+
+PLAN-landing-login-routing.md

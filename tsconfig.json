@@ -49,6 +49,7 @@
     ".ui-review",
     "dist",
     ".publish",
-    "backend-patches/superadmin"
+    "backend-patches/superadmin",
+    "demo"
   ]
 }

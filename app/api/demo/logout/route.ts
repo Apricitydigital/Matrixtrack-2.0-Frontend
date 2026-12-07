@@ -1,5 +1,8 @@
-import handler from '../../../../demo-server/logout';
-import { run } from '../../../../demo-server/adapt';
+import { cookie, json } from '../_lib/session';
 
 export const dynamic = 'force-dynamic';
-export const POST = (request: Request) => run(handler, request);
+
+/** POST: clears the session cookie. */
+export function POST(request: Request) {
+  return json({ ok: true }, 200, { 'Set-Cookie': cookie(request, '', 0) });
+}

@@ -6,7 +6,7 @@ import { LoginView } from './LoginView';
 import { initializeTheme } from '../../src/components/common/ThemeToggle';
 import { matrixStore } from '../../src/services/store';
 // One rule, shared with the demo login (exported from the demo repo): demo IDs never reach the real backend, real IDs never reach the demo.
-import { isDemoId } from '../../demo-server/_lib/access';
+import { isDemoId } from '../../demo/src/lib/access';
 
 // Same text as the real backend's 401, so the message never tells which system an ID belongs to.
 const WRONG = 'Invalid email, mobile number or password';

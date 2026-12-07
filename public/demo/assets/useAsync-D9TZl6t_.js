@@ -1,1 +1,0 @@
-import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{o as t}from"./createLucideIcon-BwZGH9e3.js";var n=e(t(),1);function r(e){let[t,r]=(0,n.useState)(null);return(0,n.useEffect)(()=>{let t=!0;return e().then(e=>{t&&r(e)}),()=>{t=!1}},[e]),t}export{r as t};

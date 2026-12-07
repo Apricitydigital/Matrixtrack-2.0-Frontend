@@ -1,1 +1,0 @@
-var e={dar:`daroga`,si:`si`,ulb:`ulb_officer`,iec:`iec_officer`,sup:`supervisor`,san:`sanitation_worker`};function t(t,n){let[r,i]=t.split(`-`),a=e[r];return a?n(`people.${a}`,{n:Number(i)}):t}export{t};
