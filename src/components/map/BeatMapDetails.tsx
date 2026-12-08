@@ -5,7 +5,7 @@ import {statusTone} from '../../services/presentation';
 export function BeatMapDetails({asset}:{asset:MapAsset}){
   if(asset.module!=='sweeping')return null;
   const detail=beatDetails(asset),coordinate=(p?:[number,number])=>p?p.map(n=>n.toFixed(6)).join(', '):'Unavailable';
-  return <div className="beat-map-details" style={{borderColor:{red:'#cd626b',yellow:'#c9a04c',green:'#4e9c7e',neutral:'#91a0ad'}[statusTone(asset.state)]}}>
+  return <div className="beat-map-details" style={{borderColor:{red:'#cd626b',yellow:'#c9a04c',green:'#4e9c7e',neutral:'#0891b2'}[statusTone(asset.state)]}}>
     <dl><div><dt>Beat length</dt><dd>{detail.length}</dd></div>
       <div><dt>Start point</dt><dd>{coordinate(detail.start)}</dd></div>
       <div><dt>End point</dt><dd>{coordinate(detail.end)}</dd></div></dl>

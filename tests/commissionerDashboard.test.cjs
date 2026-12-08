@@ -51,6 +51,32 @@ function harness(initialSlots=[]){
   try{return component(values);}finally{Object.assign(React,originals);}},close(){Object.assign(React,originals);coverageHook.useInspectionCoverage=savedCoverage;commissioner.useCityPulse=savedPulse;matrixStore.getDateRange=savedRange;}};
 }
 
+test('city attendance card and detail use the daily mean while preserving period totals as a separate measure',()=>{
+ const h=harness();
+ try{
+  commissioner.useCityPulse=()=>({pending:0,errors:{},attendance:{
+   totalRecords:70509,present:53610,absent:16899,attendanceRate:53610/70509*100,
+   dailyAttendanceRate:70.7,recordedDays:19,dailyAverages:{present:53610/19,absent:16899/19},
+  }});
+  let tree=h.render();
+  const metric=find(tree,n=>n.props?.['data-metric']==='overview-attendance');
+  assert.equal(metric.props.children,'70.7%');
+  assert.match(renderToStaticMarkup(tree),/19 received dates.*2,822 present per day/);
+  find(tree,n=>n.type==='button'&&find(n,c=>c.props?.['data-metric']==='overview-attendance')).props.onClick();
+  tree=h.render();const body=renderToStaticMarkup(panelBody(tree));
+  assert.match(body,/Average daily attendance rate/);assert.match(body,/70.7%/);assert.match(body,/2,822/);assert.match(body,/889/);
+  assert.match(body,/53,610 present and 16,899 absent across 70,509/);assert.match(body,/record-weighted period rate is 76%/);
+ }finally{h.close();}
+});
+
+test('city attendance does not substitute a period rate when the daily mean is unassessed',()=>{
+ const h=harness();
+ try{
+  commissioner.useCityPulse=()=>({pending:0,errors:{},attendance:{attendanceRate:0,dailyAttendanceRate:null,recordedDays:0,dailyAverages:{present:null,absent:null}}});
+  assert.equal(find(h.render(),n=>n.props?.['data-metric']==='overview-attendance').props.children,'N/A');
+ }finally{h.close();}
+});
+
 test('loaded ward rankings render for every role and retain focus filtering',()=>{
  const rows=wards.map((w,i)=>({wardId:w.id,wardName:w.name,zoneId:w.zoneId,zoneName:zones.find(z=>z.id===w.zoneId).name,cityRank:i+1,finalScore:80,performanceBand:'GREEN'}));
  const saved={currentUser:matrixStore.currentUser,getZones:matrixStore.getZones,getWards:matrixStore.getWards};

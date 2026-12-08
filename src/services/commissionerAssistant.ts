@@ -2,6 +2,7 @@ import { inspectionMetrics } from './inspectionMetrics';
 import { inspectionPeriod } from './inspectionPeriod';
 import { COMMISSIONER_TERMS as terms } from './commissionerTerms';
 import { api } from './api';
+import { attendanceDashboardQuery, attendanceSummaryForQuery } from './attendanceDashboard';
 import { summarizeZones, applyPerformanceTargets, type CityPulse } from './commissioner';
 import { computeUnitTotals } from './plantAnalytics';
 import { normalizeDashboardPayload } from './plantAnalytics';
@@ -13,6 +14,7 @@ import type { City, User, Ward, Zone, OperationalModuleId } from '../types';
 
 export interface InsightContext {city:City;from:string;to:string;zones:Zone[];wards:Ward[];coverage:InspectionCoverage;pulse:CityPulse;}
 export interface InsightAnswer {text:string;source:string;page?:string;label?:string;}
+const count=(n:number|null|undefined)=>n==null?'unavailable':n.toLocaleString('en-IN',{maximumFractionDigits:0});
 const number=(n:number|null|undefined)=>n==null?'unavailable':n.toLocaleString('en-IN',{maximumFractionDigits:1});
 export function insightModule(question:string):OperationalModuleId|undefined {
   const q=normalizeInsightQuestion(question);
@@ -37,7 +39,7 @@ export async function loadInsightContext(user:Pick<User,'role'|'cityId'>,city:Ci
   const queries=[
     ['official',async()=>{return summarizeZones(await api(`/city/dashboard/zone-export?${new URLSearchParams({from,to,zoneIds:selectedZones.map(z=>z.id).join(','),...(requestedWard?{wardIds:requestedWard.id}:{})})}`,{signal}));}],
     ['rankings',()=>api(`/ward-ranking?${range}`,{signal}).then(d=>d.rankings || [])],
-    ['attendance',()=>api(`/city/attendance/dashboard?${range}${requestedZone?`&zoneId=${encodeURIComponent(requestedZone.id)}`:''}${requestedWard?`&wardId=${encodeURIComponent(requestedWard.id)}`:''}&page=1&pageSize=1`,{signal}).then(d=>d.summary || null)],
+    ['attendance',async()=>{const q=attendanceDashboardQuery({cityId:city.id,from,to,filters:{zoneId:requestedZone?.id||'',wardId:requestedWard?.id||''}});return attendanceSummaryForQuery(await api(`/city/attendance/dashboard?${q}`,{signal}),q);}],
     ['plants',()=>api(`/modules/processing-plant/dashboard?${range}`,{signal}).then(normalizeDashboardPayload)],
     ['iec',()=>api(`/cleanliness-issues/commissioner/summary?${range}${requestedZone?`&zoneId=${encodeURIComponent(requestedZone.id)}`:''}${requestedWard?`&wardId=${encodeURIComponent(requestedWard.id)}`:''}`,{signal}).then(d=>d.kpis || null)],
     ['performance',()=>api(`/city/users/daroga-performance?${new URLSearchParams({startDate:new Date(`${from}T00:00:00+05:30`).toISOString(),endDate:new Date(`${to}T23:59:59.999+05:30`).toISOString(),tzOffset:'-330'})}`,{signal}).then(d=>({SUPERVISOR:d.users||{}}))],
@@ -122,7 +124,7 @@ export function answerInsight(question:string,context:InsightContext):InsightAns
     return {text:`${scope} ward performance · ${period}\n\n${rows.slice(0,5).map(r=>`${r.wardName}: ${number(r.finalScore)}/100; city rank ${number(r.cityRank)}${r.zoneName?'; '+r.zoneName:''}.`).join('\n')||'No assessed ward scores are available for this selection.'}\n\nThe ward score combines applicable components and is normalized to 100. Non-applicable components are excluded. Open Ward Ranking for the official breakdown and evidence.`,source:'Official ward-ranking summary',page:'comm_ward_ranking',label:'Open Ward Ranking'};
   }
   if(topic==='attendance'){
-    const a=context.pulse.attendance;return {text:`${scope} attendance · ${period}\n\nPresent: ${number(a?.present)}\nAbsent: ${number(a?.absent)}\nAttendance rate: ${a?.attendanceRate==null?'unavailable':number(a.attendanceRate)+'%'}\n\nThese are the server’s period aggregates. They may count attendance records across multiple days; they do not establish the number of unique employees.`,source:'Attendance dashboard summary',page:'comm_attendance',label:'Open Attendance'};
+    const a=context.pulse.attendance;return {text:`${scope} attendance · ${period}\n\nAverage present per received day: ${count(a?.dailyAverages?.present)}\nAverage absent per received day: ${count(a?.dailyAverages?.absent)}\nAverage daily attendance rate: ${a?.dailyAttendanceRate==null?'unavailable':number(a.dailyAttendanceRate)+'%'}\nReceived attendance dates: ${number(a?.recordedDays)}\n\nEach received date has equal weight. Dates without received data are excluded. These figures do not establish the number of unique registered employees.`,source:'Attendance dashboard summary',page:'comm_attendance',label:'Open Attendance'};
   }
   if(topic==='plant'){
     const p=context.pulse.plants;const totals=p?computeUnitTotals(p.plantPerformance):[];

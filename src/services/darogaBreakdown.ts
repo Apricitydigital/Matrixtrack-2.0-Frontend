@@ -62,7 +62,7 @@ export function darogaAttendance(user: { id?: string; name: string; employeeId?:
       ![recorded, present, absent].every(n => Number.isInteger(n) && n >= 0) ||
       recorded > selectedDays || present + absent > recorded) return null;
   return { presentDays: present, recordedDays: recorded, selectedDays, missingDays: selectedDays - recorded,
-    absentDays: absent, score: recorded > 0 ? present / selectedDays * 100 : null };
+    absentDays: absent, score: recorded > 0 ? present / recorded * 100 : null };
 }
 
 /** 40% inspection + 40% cleaned + 20% attendance; a part with no score is left out and the remaining weights are rescaled. */

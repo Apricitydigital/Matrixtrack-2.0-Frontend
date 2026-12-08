@@ -71,7 +71,12 @@ async function request<T = any>(path: string, init: RequestInit = {}): Promise<T
   if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
   let response: Response;
   try {
-    const timeout = AbortSignal.timeout(25000);
+    const timeoutMs = /^\/city\/uncovered-roads\/sync(?:\/|\?|$)/.test(path)
+      ? 120000
+      : /^\/city\/dashboard\/operations-map(?:\/|\?|$)/.test(path)
+        ? 90000
+        : 25000;
+    const timeout = AbortSignal.timeout(timeoutMs);
     const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
     response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers, cache: 'no-store', signal });
     signal.throwIfAborted();

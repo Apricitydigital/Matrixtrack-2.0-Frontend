@@ -1,5 +1,7 @@
 import { todayIST } from '../../services/api';
 import React from 'react';
+import { matrixStore } from '../../services/store';
+import { useCityPulse } from '../../services/commissioner';
 import { City, OperationalReport, IecCleanlinessIssue, AttendanceRecord, Zone, Ward } from '../../types';
 import { Printer, Download, ArrowLeft, CheckCircle2, AlertTriangle, Building2, CalendarCheck, ShieldCheck } from 'lucide-react';
 
@@ -24,12 +26,12 @@ export const ExecutiveSummaryReport: React.FC<ExecutiveSummaryReportProps> = ({
 }) => {
   const cityReports = reports.filter(r => r.cityId === city.id);
   const cityIec = iecIssues.filter(i => i.cityId === city.id);
-  const cityAtt = attendance.filter(a => a.cityId === city.id);
+  const range=matrixStore.getDateRange();
+  const attendanceSummary=useCityPulse(city.id,range.from,range.to,[],[],matrixStore.loadRevision,['attendance'],[]).attendance;
 
   const approved = cityReports.filter(r => r.status === 'approved').length;
   const rejected = cityReports.filter(r => r.status === 'rejected').length;
   const actionReq = cityReports.filter(r => r.status === 'action_required').length;
-  const present = cityAtt.filter(a => a.status === 'present').length;
   const openIec = cityIec.filter(i => i.status !== 'approved_closed').length;
 
   const handlePrint = () => {
@@ -88,7 +90,7 @@ export const ExecutiveSummaryReport: React.FC<ExecutiveSummaryReportProps> = ({
             1. Operational Executive Digest
           </h3>
           <p>
-            During the 24-hour cycle ending at 06:00 IST on {todayIST()}, {city.name} deployed {cityAtt.length} registered municipal staff members across {city.totalZones} zones and {city.totalWards} wards. Morning shift muster achieved an effective attendance coverage rate of {cityAtt.length > 0 ? Math.round((present / cityAtt.length) * 100) : 0}%, with {present} personnel on-time via biometric and geofenced field applications.
+            For {range.from} to {range.to}, average daily recorded attendance in {city.name} is {attendanceSummary?.dailyAttendanceRate==null?'not available':`${attendanceSummary.dailyAttendanceRate.toLocaleString('en-IN',{maximumFractionDigits:1})}%`}, based on {attendanceSummary?.recordedDays??'unavailable'} received attendance dates. Dates without received attendance are excluded. These records do not establish on-time arrival, verified biometrics or the registered workforce total.
           </p>
           <p>
             Field supervisory teams completed {cityReports.length} multi-module inspections across street sweeping beats, public convenience complexes, twin litter bins, stormwater nala networks, and transformed garbage vulnerable points (GVPs).

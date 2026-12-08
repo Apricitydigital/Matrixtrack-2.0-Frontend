@@ -1,4 +1,5 @@
 import {isAdministrativeWard} from './wardAvailability';
+import {attendanceMatchesScope} from './attendanceDashboard';
 import type { City, User, Ward, Zone, OperationalModuleId } from '../types';
 import type { CityPulse } from './commissioner';
 import { inspectionStatus } from './inspectionCoverage';
@@ -23,7 +24,9 @@ export function commissionerReportData(input:ReportDataInput):{facts:ReportFact[
     const scopeName=wardIds.length?selectedWards.map(w=>w.name).join(', '):selectedZones.map(z=>z.name).join(', ');
     const missingGeography=(r:{zoneId?:string;wardId?:string})=>Boolean(zoneIds.length&&!r.zoneId||wardIds.length&&!r.wardId);
     const failedModules=[...new Set([...input.coverage.failedModules,...input.coverage.visits.filter(missingGeography).map(v=>v.module)])];
-    return commissionerReportData({...input,selectedZoneIds:[],selectedWardIds:[],scopeName,users,wards:selectedWards,zones:selectedZones,coverage:{...input.coverage,inventoryAvailable:input.coverage.inventoryAvailable&&!input.coverage.assets.some(missingGeography),failedModules,assets:input.coverage.assets.filter(match),visits:input.coverage.visits.filter(match)},pulse:{...input.pulse,attendance:zoneIds.length>1||wardIds.length>1?undefined:input.pulse.attendance,rankings:input.pulse.rankings?.filter(match)}});
+    const attendance=input.pulse.attendance;
+    const attendanceInScope=attendanceMatchesScope(attendance,input.city.id,input.from,input.to,zoneIds,wardIds);
+    return commissionerReportData({...input,selectedZoneIds:[],selectedWardIds:[],scopeName,users,wards:selectedWards,zones:selectedZones,coverage:{...input.coverage,inventoryAvailable:input.coverage.inventoryAvailable&&!input.coverage.assets.some(missingGeography),failedModules,assets:input.coverage.assets.filter(match),visits:input.coverage.visits.filter(match)},pulse:{...input.pulse,attendance:zoneIds.length>1||wardIds.length>1?attendanceInScope?attendance:undefined:attendance,rankings:input.pulse.rankings?.filter(match)}});
   }
 
   const {city,from,to,zone='',ward='',zones,wards,users,personnelComplete,coverage,pulse}=input;
@@ -73,7 +76,10 @@ export function commissionerReportData(input:ReportDataInput):{facts:ReportFact[
   const peak='Peak performance day';
   for(const [id,label] of [['peakDate','Highest city-health score date'],['peakScore','City health score on peak day'],['peakAttendance','Attendance on peak day'],['onTimeCollection','Collection points cleared on time on peak day'],['peakResolution','Average issue resolution time on peak day']])missing(peak,id,label,'Cannot identify a peak city-health day without a verified daily city-health score series.');
   const att='Attendance analysis';
-  add(att,'attendanceRate','Reported attendance %',finite(attendance?.attendanceRate)?attendance.attendanceRate:null,'Attendance dashboard summary','Reported presence percentage, not independently verified attendance.');
+  add(att,'attendanceRate','Average daily attendance %',finite(attendance?.dailyAttendanceRate)?attendance.dailyAttendanceRate:null,'Attendance dashboard summary','Mean of daily present percentages over received attendance dates only; missing dates are excluded.');
+  add(att,'attendanceReceivedDays','Received attendance dates',finite(attendance?.recordedDays)?attendance.recordedDays:null,'Attendance dashboard summary','Distinct received dates within the selected dates and geography.');
+  add(att,'attendancePresentPerDay','Average present per received day',finite(attendance?.dailyAverages?.present)?attendance.dailyAverages.present:null,'Attendance dashboard summary');
+  add(att,'attendanceAbsentPerDay','Average absent per received day',finite(attendance?.dailyAverages?.absent)?attendance.dailyAverages.absent:null,'Attendance dashboard summary');
   for(const [id,label] of [['verifiedWeek1','First-week verified attendance %'],['verifiedLastWeek','Last-week verified attendance %'],['onTimeWeek1','First-week punch-in before 6:30 AM %'],['onTimeLastWeek','Last-week punch-in before 6:30 AM %']])missing(att,id,label,'Verified-punch history and an approved eligible-worker denominator are not supplied by the current summary.');
   const actions='Action loop (supporting detail)';
   for(const [id,label] of [['alerts','Total system alerts flagged'],['missedAlerts','Missed-point alerts'],['lowAttendanceAlerts','Low-attendance alerts'],['downtimeAlerts','Vehicle/plant downtime alerts'],['dashboardActions','Actions taken via dashboard'],['sameDayResolution','Resolution before the next 8 AM briefing %'],['missedPointResolution','Average missed-point resolution time']])missing(actions,id,label,'Current report statuses and IEC issue totals do not establish historical system alerts, dashboard actions or an 8 AM resolution SLA.');

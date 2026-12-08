@@ -12,12 +12,14 @@ export type StaffRole =
   | 'SUPERVISOR'     // Business label: Daroga
   | 'QC'             // Business label: SI
   | 'ACTION_OFFICER' // Business label: IEC
+  | 'ZONAL_OFFICER'  // Business label: Zonal Officer (ZO)
   | 'EMPLOYEE';      // Business label: Employee
 
 export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
   SUPERVISOR: 'Daroga',
   QC: 'SI',
   ACTION_OFFICER: 'IEC',
+  ZONAL_OFFICER: 'Zonal Officer (ZO)',
   EMPLOYEE: 'Employee'
 };
 
@@ -243,6 +245,7 @@ export interface TimelineEvent {
 }
 
 export interface OperationalReport {
+  videoEvidence?: { url: string; durationSeconds: number; analyzedAt: string; model: string; analysis: { isToilet: boolean; confidence: number; cleanliness: string; summary: string; issues: string[] } };
   intelligenceSuggestion?: import('../services/intelligenceSuggestion').IntelligenceSuggestion;
   photoRecaptureConfidence?: number | null;
   actionRequired?: boolean;

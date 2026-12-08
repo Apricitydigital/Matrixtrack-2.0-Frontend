@@ -1582,10 +1582,10 @@ test('assistant resolves explicit and relative IST dates and rejects invalid per
 
 test('assistant loads only the requested topic, respects scope and answers plural inspection questions', async () => {
   const { loadInsightContext, answerInsight, instantInsight, insightTopic } = require('../src/services/commissionerAssistant.ts'); const { emptyCoverage } = require('../src/services/inspectionCoverage.ts');
-  const calls = []; global.fetch = async url => { calls.push(new URL(url, 'http://localhost')); return json({ summary: { present: 10, absent: 2, attendanceRate: 83.3 } }); };
+  const calls = []; global.fetch = async url => { calls.push(new URL(url, 'http://localhost')); return json({ summary: { totalRecords:12,present: 10, absent: 2, attendanceRate: 83.3 },dailyTrend:[{date:'2026-09-01',total:12,present:10}] }); };
   const city = { id: 'city-a', name: 'Test City', enabledModules: ['sweeping'] }, user = { role: 'COMMISSIONER', cityId: 'city-a' };
   const context = await loadInsightContext(user, city, [], [], '2026-09-01', '2026-09-01', new AbortController().signal, 'Attendance on 01/09/2026');
-  assert.equal(calls.length, 1); assert.match(calls[0].pathname, /attendance/); assert.equal(calls[0].searchParams.get('from'), '2026-09-01'); assert.match(answerInsight('Attendance on 01/09/2026', context).text, /Present: 10/);
+  assert.equal(calls.length, 1); assert.match(calls[0].pathname, /attendance/); assert.equal(calls[0].searchParams.get('from'), '2026-09-01'); assert.match(answerInsight('Attendance on 01/09/2026', context).text, /Average present per received day: 10/);
   const countContext = { ...context, coverage: { ...emptyCoverage(), inventoryAvailable: true, visits: [{ id: '1', module: 'sweeping', assetId: 'a', zoneId: 'z', wardId: 'w' }] } };
   assert.match(answerInsight('How many inspections yesterday?', countContext).text, /Achieved \(inspections completed\): 1/); assert.equal(insightTopic('How many inspections in Ward 1?'), 'inspection');
   assert.ok(instantInsight('Tell me a cricket score')); assert.ok(instantInsight('please delete reports')); assert.equal(instantInsight('How did inspections change yesterday?'), null);
@@ -2456,7 +2456,7 @@ test('target modal exposes load failures, mixed settings and partial or empty sa
   assert.match(text(tree),/No targets changed/);assert.doesNotMatch(text(tree),/target saved at/);
  }finally{harness.close();apiModule.api=original;}
 });
-test('operational map temporarily hides boundaries while keeping location filters working',async()=>{
+test('operational map shows zone and ward boundaries while keeping location filters working',async()=>{
  const React=require('react'),savedMemo=React.useMemo,apiModule=require('../src/services/api.ts'),savedApi=apiModule.api;
  const {OperationalMap}=require('../src/components/map/OperationalMap.tsx'),{CityMap}=require('../src/components/map/CityMap.tsx');
  const polygon={type:'Polygon',coordinates:[[[75,23],[76,23],[76,24],[75,24],[75,23]]]};
@@ -2466,9 +2466,9 @@ test('operational map temporarily hides boundaries while keeping location filter
  React.useMemo=read=>read();const harness=reviewHookHarness(),read=()=>OperationalMap({reports:[],currentUser:profile,onSelectReport:()=>{}}),flush=()=>new Promise(setImmediate);
  const find=(tree,match)=>boundaryTreeNodes(tree).find(match),select=(tree,label,value)=>find(tree,n=>n.props?.['aria-label']===label).props.onChange({target:{value}}),map=tree=>find(tree,n=>n.type===CityMap).props;
  try{
-  let tree=harness.render(read);await flush();tree=harness.render(read);assert.match(calls[0],/includeBoundaries=false/);assert.equal(map(tree).boundaries.length,0);assert.equal(find(tree,n=>n.props?.['aria-label']==='Boundary layer'),undefined);assert.equal(map(tree).assets.length,1);
-  select(tree,'Map zone','z1');tree=harness.render(read);assert.deepEqual(map(tree).boundaries,[]);assert.equal(map(tree).assets.length,1);select(tree,'Map ward','w2');tree=harness.render(read);assert.deepEqual(map(tree).boundaries,[]);assert.equal(map(tree).assets.length,1);
-  find(tree,n=>n.props?.['aria-label']==='Reset map filters').props.onClick();tree=harness.render(read);assert.equal(map(tree).boundaries.length,0);assert.equal(map(tree).assets.length,1);assert.ok(!boundaryTreeNodes(tree).some(n=>String(n.props?.children).includes('boundaries are always shown')));
+  let tree=harness.render(read);await flush();tree=harness.render(read);assert.match(calls[0],/includeBoundaries=true/);assert.equal(map(tree).boundaries.length,5);assert.equal(find(tree,n=>n.props?.['aria-label']==='Boundary layer'),undefined);assert.equal(map(tree).assets.length,1);
+  select(tree,'Map zone','z1');tree=harness.render(read);assert.deepEqual(map(tree).boundaries.map(b=>b.id),['z1','w1','w2']);assert.equal(map(tree).assets.length,1);select(tree,'Map ward','w2');tree=harness.render(read);assert.deepEqual(map(tree).boundaries.map(b=>b.id),['w2']);assert.equal(map(tree).assets.length,1);
+  find(tree,n=>n.props?.['aria-label']==='Reset map filters').props.onClick();tree=harness.render(read);assert.equal(map(tree).boundaries.length,5);assert.equal(map(tree).assets.length,1);assert.ok(boundaryTreeNodes(tree).some(n=>String(n.props?.children).includes('Zone & Ward boundaries are always shown')));
  }finally{harness.close();React.useMemo=savedMemo;apiModule.api=savedApi;}
 });
 

@@ -12,6 +12,7 @@ export const DATASET_LABELS: Record<Dataset, string> = { users: 'Personnel', geo
 type Cursor = { dataset: Dataset; path: string; key: string; sizeKey: string; rows: any[]; page: number; total: number; totalPages: number; apply: (rows: any[]) => void };
 
 export function pageDatasets(pageId: string, role?: string): Dataset[] {
+  if (['ca_employee_perf','ulb_employee_perf','comm_employee_perf'].includes(pageId)) return [];
   if(role==='HMS_SUPER_ADMIN'&&['sa_dashboard','sa_users','sa_city_admins'].includes(pageId))return [];
   if(role==='CITY_ADMIN'&&pageId.startsWith('mod_'))return pageId==='mod_sweeping'?['geography','users','beats']:['geography'];
   if(pageId==='comm_chat_history')return [];

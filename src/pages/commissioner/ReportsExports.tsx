@@ -48,7 +48,7 @@ export function ReportsExportsClassic({city,zones,wards,reports}:ReportsExportsP
   const evidenceRequested=evidenceScope===evidenceKey;
   const rawCoverage=useInspectionCoverage(scopeCity,from,to,matrixStore.loadRevision,true);
   const coverageState=useMemo(()=>({...rawCoverage,data:selectInspectionModules(ulbReportRegister(rawCoverage.data),selectedModules)}),[rawCoverage.data,rawCoverage.loading,selectedModules.join(',')]);
-  const loadedPulse=useCityPulse(city.id,from,to,selectedZones,selectedWards,matrixStore.loadRevision,['attendance','rankings','plants','iec','performance']);
+  const loadedPulse=useCityPulse(city.id,from,to,selectedZones,selectedWards,matrixStore.loadRevision,['attendance','rankings','plants','iec','performance'],selectedZones);
   const summary=ulbInspectionSummary(coverageState.data,zones.filter(z=>z.cityId===city.id&&(!selectedZones.length||selectedZones.includes(z.id))),selectedWards);
   const reportPulse={...loadedPulse,official:summary&&loadedPulse.performance?.SUPERVISOR?applyPerformanceTargets(summary,loadedPulse.performance.SUPERVISOR,selectedWards,selectedModules):summary};
   const register=wardInspectionRows(coverageState.data,city.id,undefined,zones,wards);

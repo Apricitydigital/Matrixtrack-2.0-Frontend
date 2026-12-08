@@ -117,6 +117,7 @@ export const RegisteredUsers: React.FC<RegisteredUsersProps> = ({
             <option value="SUPERVISOR">Daroga (Daroga)</option>
             <option value="QC">SI</option>
             <option value="ACTION_OFFICER">IEC</option>
+            <option value="ZONAL_OFFICER">Zonal Officer (ZO)</option>
             <option value="EMPLOYEE">Employee</option>
             <option value="CITY_ADMIN">City Admin</option>
             <option value="ULB_OFFICER">ULB Officer</option>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { City, OperationalModuleId } from '../types';
 import { api } from './api';
+import { attendanceDashboardQuery, attendanceSummaryForQuery } from './attendanceDashboard';
 import { matrixStore } from './store';
 import { moduleId } from './adapters';
 import { loadInspectionCoverage, emptyCoverage, inspectionOutcomes, inspectionActions, type InspectionCoverage } from './inspectionCoverage';
@@ -46,9 +47,10 @@ export function useZoneOperations(city: City, from: string, to: string, revision
       const geography = new Map(matrixStore.getWards(city.id).map(ward => [ward.id, ward.zoneId]));
       update('targets', { targets: Object.values(response.users).flatMap((user: any) => Array.isArray(user.rows) ? user.rows.map(row => ({ ...row, zoneId: geography.get(row.wardId) || row.zoneId })) : []) });
     }).catch(error => fail('targets', error));
-    void api(`/city/attendance/dashboard?${geo}&page=1&pageSize=1`, { signal: controller.signal }).then(response => {
+    const attendanceQuery=attendanceDashboardQuery({cityId:city.id,from,to,filters:{zoneId,wardId}});
+    void api(`/city/attendance/dashboard?${attendanceQuery}`, { signal: controller.signal }).then(response => {
       if (typeof response.hasData !== 'boolean') throw Error('Attendance response is incomplete.');
-      update('attendance', { attendance: { ...response.summary, hasData: response.hasData, days: response.dailyTrend?.length ?? 0 } });
+      update('attendance', { attendance: { ...attendanceSummaryForQuery(response,attendanceQuery), hasData: response.hasData, days: response.dailyTrend?.length ?? 0 } });
     }).catch(error => fail('attendance', error));
     // The ULB workflow summary is city-wide; never present it as a zone/ward count.
     if (role === 'ULB_OFFICER') {

@@ -15,3 +15,4 @@ import './styles/dashboard-insights.css';
 initializeTheme();
 createRoot(document.getElementById('root')!).render(<App />);
 import './styles/ulb-dashboard.css';
+import './styles/plant-ui.css';
