@@ -1,94 +1,79 @@
-import { Fragment, lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowRight,
-  BadgeCheck,
-  Camera,
-  ChevronRight,
-  ClipboardList,
-  Factory,
-  Images,
-  Landmark as LandmarkIcon,
-  LayoutDashboard,
-  LayoutGrid,
-  LogIn,
-  PlayCircle,
-  ScanFace,
-  Sparkles,
-  Wrench,
-  type LucideIcon,
-} from 'lucide-react';
-import { HERO_SLIDES, LANDMARKS, type Landmark } from '../data/landmarks';
-import { MODULE_ICON, MODULE_TINT } from '../lib/modules';
+import { ArrowRight, CalendarDays, Check, ChevronDown, Factory, Images, LayoutDashboard, LogIn, Play, PlayCircle, ScanFace, type LucideIcon } from 'lucide-react';
+import { LANDMARKS, type Landmark } from '../data/landmarks';
+import { MODULE_ICON } from '../lib/modules';
 import { MODULE_IDS } from '../types';
 import { LandingBar } from '../features/landing/LandingBar';
 import { LoginGate, useLoginGate } from '../features/landing/LoginGate';
-import type { Info, View } from '../features/landing/CardDialog';
+import { LangToggle } from '../components/layout/LangToggle';
+import { DemoBadge } from '../components/layout/DemoBadge';
 import { useAuth } from '../lib/auth';
 import { demoHref, LOGIN_URL } from '../config';
+import '../features/landing/landing.css';
 
-// Own chunk: framer-motion stays out of the first page load. Always rendered, so it loads right after the page.
-const CardDialog = lazy(() => import('../features/landing/CardDialog'));
-const SLIDE_MS = 7000;
-const LEVELS = ['city', 'zones', 'wards', 'beats', 'assets'] as const;
-const FLOW: [string, LucideIcon][] = [
-  ['daroga', Camera],
-  ['ai', Sparkles],
-  ['si', BadgeCheck],
-  ['ulb', ClipboardList],
-  ['iec', Wrench],
-  ['commissioner', LandmarkIcon],
+// Own chunk: the story carries framer-motion and the scenes, so the first paint loads neither.
+const DayStory = lazy(() => import('../features/landing/DayStory'));
+const FILM = `${import.meta.env.BASE_URL}landing/film/day-film`;
+const ASKS = ['score', 'proof', 'fix'] as const;
+const PROMISES = ['city', 'proof', 'fix'] as const;
+// Hero preview of Bin 14's day: the times come from the story, the statuses from the product.
+const BIN_DAY: [string, string, string][] = [
+  ['photo', 'landing.how.flow.daroga.title', 'bg-(--sand) text-(--ink)'],
+  ['si', 'status.not_cleaned', 'bg-[#fbe4d9] text-(--terra-ink)'],
+  ['fix', 'status.action_required', 'bg-(--terra) text-white'],
+  ['night', 'status.action_taken', 'bg-[#e5eee6] text-(--neem)'],
 ];
-const FLOW_TINT = ['bg-gradient-to-br from-teal to-[#2e8f7d]', 'bg-gradient-to-br from-[#4cc3e0] to-[#1f8fb0]', 'bg-gradient-to-br from-[#4a9af0] to-[#2a78d6]', 'bg-gradient-to-br from-[#f0b650] to-[#e0702c]', 'bg-gradient-to-br from-[#f08a96] to-[#d03b3b]', 'bg-gradient-to-br from-[#3b6378] to-[#1f3a4d]'];
-const EXTRA_MODULES: [string, LucideIcon, string][] = [
-  ['attendance', ScanFace, 'bg-fixed-wash text-[#1f5fae]'],
-  ['plant', Factory, 'bg-hero text-steel'],
+// Each role, the description it is known by in the product, and when in the day it acts.
+const ROLES: [string, string, string][] = [
+  ['commissioner', 'welcome.commissioner.desc', 'night'],
+  ['ulb', 'welcome.ulb.desc', 'fix'],
+  ['si', 'welcome.steps.si.body', 'si'],
+  ['daroga', 'welcome.steps.daroga.body', 'photo'],
+  ['iec', 'welcome.steps.action.body', 'fix'],
 ];
-const PROMISES: [string, LucideIcon][] = [
-  ['city', LayoutGrid],
-  ['proof', Camera],
-  ['fix', Wrench],
+// Demo Nagar Nigam (api-data/demo/city.json and assets.json).
+const LEVELS: [string, string][] = [
+  ['city', '1'],
+  ['zones', '6'],
+  ['wards', '40'],
+  ['beats', '182'],
+  ['assets', '1,515'],
+];
+const PEOPLE: [string, LucideIcon][] = [
+  ['attendance', ScanFace],
+  ['plant', Factory],
 ];
 const GATED: [string, LucideIcon][] = [
   ['proof', Images],
   ['dashboard', LayoutDashboard],
   ['tour', PlayCircle],
 ];
+const FAQ = ['photos', 'ai', 'notClean', 'services', 'hindi', 'demo'] as const;
 const ALL_PHOTOS: Landmark[] = Object.values(LANDMARKS);
-
-const ACCENT: Record<string, { band: string; bar: string }> = {
-  who: { band: 'via-[#5fd3b8]/30', bar: 'border-l-[#2fb597]' },
-  what: { band: 'via-[#7cb8f5]/30', bar: 'border-l-[#2a78d6]' },
-  how: { band: 'via-[#8fd3ec]/30', bar: 'border-l-[#1f8fb0]' },
-  modules: { band: 'via-[#f6c978]/35', bar: 'border-l-[#e0902c]' },
-  see: { band: 'via-[#f59aa8]/30', bar: 'border-l-[#d9485f]' },
+// Mosaic: Indore leads at 2x2 and a few tiles run wide, so the cells fill exactly (2 x 7 on phones, 5 x 3 on desktop).
+const MOSAIC_PHOTOS = [LANDMARKS.rajwada, ...ALL_PHOTOS.filter((p) => p !== LANDMARKS.rajwada)];
+const MOSAIC: Record<string, string> = {
+  rajwada: 'col-span-2 row-span-2',
+  taj: 'lg:col-span-2',
+  gateway: 'lg:col-span-2',
+  goldenTemple: 'col-span-2 lg:col-span-1',
 };
 
-function Section({ id, children }: { id: string; children: ReactNode }) {
+function Head({ id, title, body, children }: { id: string; title: string; body?: string; children?: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`bg-gradient-to-b from-transparent ${ACCENT[id].band} to-transparent px-4 py-12 sm:px-6 sm:py-20`}>
-      <div className="reveal mx-auto max-w-6xl">{children}</div>
-    </section>
-  );
-}
-
-function SectionHead({ id, k }: { id: string; k: string }) {
-  const { t } = useTranslation();
-  return (
-    <div className={`max-w-3xl rounded-card border border-l-8 border-white/70 ${ACCENT[id].bar} bg-white/95 p-5 shadow-card backdrop-blur-md sm:p-7`}>
-      <p className="text-eyebrow text-teal-ink">{t(`landing.${k}.eyebrow`)}</p>
-      <h2 id={`${id}-title`} className="mt-2 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
-        {t(`landing.${k}.title`)}
+    <div className="max-w-3xl">
+      <h2 id={`${id}-title`} className="display text-[2.5rem] leading-[1.1] sm:text-[3.25rem]">
+        {title}
       </h2>
-      <p className="mt-3 text-base leading-relaxed text-navy-soft sm:text-lg">{t(`landing.${k}.body`)}</p>
+      {body && <p className="measure mt-5">{body}</p>}
+      {children}
     </div>
   );
 }
 
-const tile = 'lp-glass lp-spot rounded-card border border-white/70 p-5 transition duration-300 hover:-translate-y-0.5';
-
 function Gated({ to, onGate, children }: { to: string | null; onGate: (e: { currentTarget: HTMLElement }) => void; children: ReactNode }) {
-  const cls = `${tile} card-link flex h-full w-full flex-col items-start text-left hover:border-teal`;
+  const cls = 'group flex h-full w-full flex-col items-start rounded-2xl border-2 border-(--rule) bg-(--paper) p-6 text-left transition hover:border-(--terra)';
   return to ? (
     <a href={to} className={cls}>
       {children}
@@ -101,244 +86,365 @@ function Gated({ to, onGate, children }: { to: string | null; onGate: (e: { curr
 }
 
 export default function LandingPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const gate = useLoginGate();
   const { user } = useAuth();
-  const dest: Record<string, string> = { proof: demoHref(user?.role === 'viewer' ? '/commissioner' : '/records'), dashboard: demoHref(user?.role === 'ulb' ? '/ulb' : '/commissioner'), tour: demoHref('/home?tour=1') };
+  const dest: Record<string, string> = {
+    proof: demoHref(user?.role === 'viewer' ? '/commissioner' : '/records'),
+    dashboard: demoHref(user?.role === 'ulb' ? '/ulb' : '/commissioner'),
+    tour: demoHref('/home?tour=1'),
+  };
   // Logged in, the "Log in" buttons open the dashboard instead.
   const CtaIcon = user ? LayoutDashboard : LogIn;
-  const cta = { to: user ? dest.dashboard : LOGIN_URL, label: t(user ? 'landing.see.dashboard.cta' : 'landing.login') };
-  const [view, setView] = useState<View | null>(null);
-  const pop = (list: Info[], i: number, from: HTMLElement) => setView({ list, i, from });
-  const flowInfos: Info[] = FLOW.map(([k, Icon], i) => ({ title: t(`landing.how.flow.${k}.title`), body: t(`landing.how.flow.${k}.body`), Icon, tint: FLOW_TINT[i], scene: k }));
-  const mods = [
-    ...MODULE_IDS.map((m) => [m, MODULE_ICON[m], MODULE_TINT[m], t(`modules.${m}`)] as const),
-    ...EXTRA_MODULES.map(([k, Icon, tint]) => [k, Icon, tint, t(`landing.modules.${k}`)] as const),
+  const cta = {
+    to: user ? dest.dashboard : LOGIN_URL,
+    label: t(user ? 'landing.see.dashboard.cta' : 'landing.login'),
+  };
+  // The film is a separate file; if it or its poster is missing, the panel goes away.
+  const [film, setFilm] = useState<'poster' | 'play' | 'gone'>('poster');
+  const video = useRef<HTMLVideoElement>(null);
+  const playFilm = () => {
+    setFilm('play');
+    video.current?.play().catch(() => setFilm('gone'));
+  };
+  // The play button unmounts; keep keyboard focus on the player, which is focusable once it shows its controls.
+  useEffect(() => {
+    if (film === 'play') video.current?.focus();
+  }, [film]);
+  const services: [string, LucideIcon, string, string][] = [
+    ...MODULE_IDS.map((m): [string, LucideIcon, string, string] => ['checks', MODULE_ICON[m], t(`modules.${m}`), t(`landing.modules.desc.${m}`)]),
+    ...PEOPLE.map(([k, Icon]): [string, LucideIcon, string, string] => ['people', Icon, t(`landing.modules.${k}`), t(`landing.modules.desc.${k}`)]),
   ];
-  const modInfos: Info[] = mods.map(([k, Icon, , label], i) => ({ title: label, body: t(`landing.modules.desc.${k}`), Icon, tint: FLOW_TINT[i % FLOW_TINT.length] }));
-  const [slide, setSlide] = useState(0);
-  // Only the first hero photo loads at once; each next one loads after the one before it is shown.
-  const [loaded, setLoaded] = useState(1);
-
-  useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setInterval(() => {
-      setSlide((s) => (s + 1) % HERO_SLIDES.length);
-    }, SLIDE_MS);
-    return () => window.clearInterval(timer);
-  }, []);
-  useEffect(() => {
-    if (slide) setLoaded((l) => Math.max(l, Math.min(slide + 2, HERO_SLIDES.length)));
-  }, [slide]);
 
   return (
-    <div
-      className="relative isolate flex min-h-dvh flex-col bg-page"
-      onPointerMove={(e) => {
-        // Cursor glow: the card under the pointer learns where the pointer is.
-        const c = (e.target as HTMLElement).closest<HTMLElement>('.lp-spot');
-        if (!c) return;
-        const b = c.getBoundingClientRect();
-        c.style.setProperty('--mx', `${e.clientX - b.left}px`);
-        c.style.setProperty('--my', `${e.clientY - b.top}px`);
-      }}
-    >
-      <div aria-hidden="true" className="lp-progress fixed inset-x-0 top-0 z-40 h-0.5 bg-gradient-to-r from-teal to-blue" />
-      {/* One fixed photo layer for the whole page, so sections never show a seam. Photos stay sharp. */}
-      <div aria-hidden="true" className="fixed inset-0 -z-10">
-        {HERO_SLIDES.slice(0, loaded).map((p, i) => (
-          <img
-            key={p.id}
-            src={p.file}
-            alt=""
-            decoding="async"
-            fetchPriority={i === 0 ? 'high' : 'low'}
-            onLoad={i === 0 ? () => setLoaded((l) => Math.max(l, 2)) : undefined}
-            className={`absolute inset-0 size-full object-cover ease-in-out ${i === slide ? 'scale-110 opacity-100 [transition:opacity_1.6s,transform_12s_ease-out]' : 'scale-100 opacity-0 [transition:opacity_1.6s,transform_0s_1.6s]'}`}
-          />
-        ))}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#dff0ec]/85 via-[#e8eef9]/88 to-[#d9e6f5]/90" />
-      </div>
-      <a href="#main" className="sr-only z-50 rounded-lg bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+    <div className="lpd relative isolate flex min-h-dvh flex-col">
+      <a href="#main" className="sr-only z-50 rounded-lg bg-(--ink) px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         {t('app.skipToContent')}
       </a>
       <LandingBar />
 
       <main id="main" className="flex-1">
-        {/* Hero: a navy-to-teal tint over the sharp photo that fades out at the bottom. */}
-        <section aria-labelledby="hero-title" className="relative flex min-h-[calc(100dvh-4rem)] items-center bg-gradient-to-b from-[#1b2a6b]/80 via-[#0f4a5e]/65 to-transparent px-4 py-16 overflow-hidden text-white sm:px-6 [&_:focus-visible]:outline-white">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <div className="blob absolute -top-24 -left-20 size-96 rounded-full bg-[#4a9af0]/45 blur-3xl" />
-            <div className="blob absolute top-1/3 -right-24 size-[28rem] rounded-full bg-[#2fb597]/40 blur-3xl [animation-delay:-6s]" />
-            <div className="blob absolute -bottom-24 left-1/3 size-80 rounded-full bg-[#f0b650]/35 blur-3xl [animation-delay:-12s]" />
-          </div>
-          <div className="relative mx-auto w-full max-w-6xl">
-            <p className="lp-in text-eyebrow inline-block rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[#9ff0d8] shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] backdrop-blur-md">{t('landing.hero.eyebrow')}</p>
-            <h1 id="hero-title" className="mt-4 max-w-4xl text-4xl leading-[1.08] font-extrabold tracking-tight text-white sm:text-6xl lg:text-7xl">
-              {t('welcome.title')
-                .split(' ')
-                .map((w, i) => (
-                  // space outside the span: inline-block .lp-word drops trailing whitespace
-                  <Fragment key={i}>
-                    <span className="lp-word" style={{ '--w': i + 1 } as CSSProperties}>{w}</span>{' '}
-                  </Fragment>
+        <section aria-labelledby="hero-title" className="bg-(--dawn) pt-10 pb-16 lg:pt-16 lg:pb-24">
+          <div className="mx-auto px-4 sm:px-6 grid max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+            <div>
+              <h1 id="hero-title" className="display text-[3.5rem] leading-[1.02] sm:text-7xl lg:text-[5.5rem]">
+                {t('welcome.title')}
+              </h1>
+              <p className="measure mt-6 text-xl sm:text-[1.375rem]">{t('landing.hero.purpose')}</p>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <a href={cta.to} className="btn btn-primary">
+                  <CtaIcon aria-hidden="true" className="size-5" />
+                  {cta.label}
+                </a>
+                <a href="#day" className="btn btn-ghost">
+                  {t('landing.hero.how')}
+                  <ArrowRight aria-hidden="true" className="size-5" />
+                </a>
+              </div>
+              {/* Most first-time visitors have no login yet: booking is their next step, offered as a quiet link. */}
+              <a href={demoHref('/book')} className="link mt-5 inline-flex min-h-11 items-center gap-2">
+                <CalendarDays aria-hidden="true" className="size-5" />
+                {t('welcome.book')}
+              </a>
+              <ul className="mt-8 space-y-3 text-(--ink)">
+                {PROMISES.map((k) => (
+                  <li key={k} className="flex gap-3">
+                    <Check aria-hidden="true" className="mt-1 size-5 shrink-0 text-(--neem)" strokeWidth={3} />
+                    {t(`welcome.promise.${k}`)}
+                  </li>
                 ))}
-            </h1>
-            <p style={{ '--w': 9 } as CSSProperties} className="lp-in mt-5 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl">{t('landing.hero.purpose')}</p>
-            <div style={{ '--w': 11 } as CSSProperties} className="lp-in mt-9 flex flex-col gap-3 sm:flex-row">
-              <a href={cta.to} className="lp-shine inline-flex h-13 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#8fe0cb] to-[#7cc4f2] px-7 text-lg font-bold text-[#0b2b3c] shadow-lg transition hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 active:scale-[0.98]">
-                <CtaIcon aria-hidden="true" className="size-5" />
-                {cta.label}
-              </a>
-              <a href="#how" className="inline-flex h-13 items-center justify-center gap-2 rounded-full border border-white/60 bg-white/10 px-7 text-lg font-semibold text-white backdrop-blur-md transition hover:bg-white/20 active:scale-[0.98]">
-                {t('landing.hero.how')}
-                <ArrowRight aria-hidden="true" className="size-5" />
-              </a>
+              </ul>
+            </div>
+            <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
+              <img
+                src={LANDMARKS.rajwada.file}
+                alt={t('landing.photo.rajwada')}
+                width={1200}
+                height={1500}
+                fetchPriority="high"
+                decoding="async"
+                className="arch aspect-[4/5] w-full object-cover sm:aspect-[5/6] lg:ml-auto lg:w-[88%]"
+              />
+              <div className="panel relative mx-4 -mt-28 p-5 sm:mr-auto sm:ml-0 sm:max-w-sm lg:absolute lg:bottom-10 lg:left-0 lg:mt-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-bold text-(--ink)">{t('landing.scene.bin')}</p>
+                  <DemoBadge />
+                </div>
+                <ol className="mt-4 space-y-2.5">
+                  {BIN_DAY.map(([k, label, cls]) => (
+                    <li key={k} className="flex items-center gap-3">
+                      <span className="w-24 shrink-0 text-[0.9375rem] font-bold text-(--ink) tabular">{t(`landing.day.${k}.time`)}</span>
+                      <span className={`rounded-full px-3 py-1 text-[0.9375rem] font-semibold ${cls}`}>{t(label)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
           </div>
-          <p aria-hidden="true" className="absolute right-4 bottom-4 left-4 text-right text-xs font-medium text-white/80 sm:right-6">
-            {t('landing.photoOf', { place: t(`landing.photo.${HERO_SLIDES[slide].id}`) })}
-          </p>
         </section>
 
-        <Section id="who">
-          <SectionHead id="who" k="who" />
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            <div className={tile}>
-              <h3 className="text-lg font-bold">{t('landing.who.hmsTitle')}</h3>
-              <p className="mt-2 leading-relaxed">{t('landing.who.hmsBody')}</p>
-            </div>
-            <div className={tile}>
-              <h3 className="text-lg font-bold">{t('landing.who.apricityTitle')}</h3>
-              <p className="mt-2 leading-relaxed">{t('landing.who.apricityBody')}</p>
+        <section aria-labelledby="asks-title" className="bg-(--sand) py-20 lg:py-28">
+          <div className="mx-auto px-4 sm:px-6 max-w-7xl">
+            <Head id="asks" title={t('landing.asks.title')} />
+            <div className="mt-12 border-t-2 border-(--ink)">
+              <div className="hidden grid-cols-2 gap-10 border-b border-(--rule) py-4 font-bold text-(--ink) md:grid">
+                <p>{t('welcome.asks')}</p>
+                <p>{t('welcome.shows')}</p>
+              </div>
+              {ASKS.map((k) => (
+                <div key={k} className="grid gap-3 border-b border-(--rule) py-7 md:grid-cols-2 md:gap-10">
+                  <p className="display text-2xl leading-snug sm:text-[1.75rem]">
+                    <span className="sr-only">{t('welcome.asks')}: </span>“{t(`landing.asks.${k}.ask`)}”
+                  </p>
+                  <p className="measure flex gap-3 text-(--ink)">
+                    <ArrowRight aria-hidden="true" className="mt-1.5 size-5 shrink-0 text-(--terra-ink)" />
+                    <span>
+                      <span className="sr-only">{t('welcome.shows')}: </span>
+                      {t(`landing.asks.${k}.show`)}
+                    </span>
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
-        </Section>
+        </section>
 
-        <Section id="what">
-          <SectionHead id="what" k="what" />
-          <ul className="mt-8 grid gap-4 md:grid-cols-3">
-            {PROMISES.map(([k, Icon], i) => (
-              <li key={k} className={tile}>
-                <span aria-hidden="true" className={`grid size-11 place-items-center rounded-xl text-white shadow-md ${FLOW_TINT[i * 2]}`}>
-                  <Icon className="size-5" />
-                </span>
-                <p className="mt-4 text-lg leading-snug font-semibold text-navy">{t(`welcome.promise.${k}`)}</p>
-              </li>
+        <section id="day" aria-labelledby="day-title" className="scroll-mt-32 bg-(--dawn) pt-20 pb-6 lg:pt-28">
+          <div className="mx-auto px-4 sm:px-6 max-w-7xl">
+            <Head id="day" title={t('landing.day.title')} body={t('landing.day.body')} />
+            {film !== 'gone' && (
+              <figure className="mx-auto mt-12 max-w-[1100px]">
+                <div className="relative aspect-video overflow-hidden rounded-2xl bg-(--night)">
+                  <video
+                    ref={video}
+                    src={`${FILM}.mp4`}
+                    poster={`${FILM}.jpg`}
+                    controls={film === 'play'}
+                    muted
+                    playsInline
+                    preload="none"
+                    aria-labelledby="film-title"
+                    onError={() => setFilm('gone')}
+                    className="absolute inset-0 size-full"
+                  >
+                    <track kind="captions" srcLang="en" label="English" src={`${import.meta.env.BASE_URL}landing/film/day-captions.vtt`} default={i18n.language === 'en'} />
+                  </video>
+                  {film === 'poster' && (
+                    <button type="button" onClick={playFilm} aria-label={t('landing.film.play')} className="group absolute inset-0 grid place-items-center">
+                      <img src={`${FILM}.jpg`} alt="" loading="lazy" onError={() => setFilm('gone')} className="absolute inset-0 size-full object-cover" />
+                      <span className="relative grid size-24 place-items-center rounded-full bg-(--terra) text-white shadow-xl transition group-hover:scale-105 group-hover:bg-(--terra-deep)">
+                        <Play aria-hidden="true" className="ml-1 size-10 fill-current" />
+                      </span>
+                    </button>
+                  )}
+                </div>
+                <figcaption className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <span id="film-title" className="display text-2xl">
+                    {t('landing.film.title')}
+                  </span>
+                  <span className="measure">{t('landing.film.body')}</span>
+                </figcaption>
+              </figure>
+            )}
+          </div>
+        </section>
+
+        <Suspense fallback={<div className="min-h-[600vh] bg-(--dawn)" />}>
+          <DayStory />
+        </Suspense>
+
+        <section aria-labelledby="roles-title" className="bg-(--sand) py-20 lg:py-28">
+          <div className="mx-auto px-4 sm:px-6 max-w-7xl">
+            <Head id="roles" title={t('landing.roles.title')} body={t('landing.roles.body')} />
+            <ul className="mt-12 border-t-2 border-(--ink)">
+              {ROLES.map(([k, desc, beat]) => (
+                <li key={k} className="grid gap-2 border-b border-(--rule) py-7 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-10">
+                  <div>
+                    <h3 className="display text-2xl sm:text-[1.75rem]">{t(`landing.how.flow.${k}.title`)}</h3>
+                    <a href={`#at-${beat}`} className="link mt-1 inline-flex min-h-11 items-center text-[0.9375rem]">
+                      {t('landing.roles.at', {
+                        time: t(`landing.day.${beat}.time`),
+                      })}
+                    </a>
+                  </div>
+                  <p className="measure text-(--ink)">{t(desc)}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="modules-title" className="bg-(--paper) py-20 lg:py-28">
+          <div className="mx-auto px-4 sm:px-6 max-w-7xl">
+            <Head id="modules" title={t('landing.modules.title')} body={t('landing.modules.body')} />
+            {(['checks', 'people'] as const).map((g) => (
+              <div key={g} className="mt-14 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-12">
+                <h3 className="display text-2xl sm:text-3xl">{t(`landing.modules.groups.${g}`)}</h3>
+                <ul className="grid gap-x-10 sm:grid-cols-2">
+                  {services
+                    .filter(([group]) => group === g)
+                    .map(([, Icon, name, desc]) => (
+                      <li key={name} className="flex gap-4 border-t border-(--rule) py-5">
+                        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#e5eee6] text-(--neem)">
+                          <Icon className="size-6" />
+                        </span>
+                        <span>
+                          <span className="block text-lg font-bold text-(--ink)">{name}</span>
+                          <span className="mt-1 block">{desc}</span>
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              </div>
             ))}
-          </ul>
-        </Section>
+          </div>
+        </section>
 
-        <Section id="how">
-          <SectionHead id="how" k="how" />
-          <div className={`${tile} mt-8`}>
-            <h3 className="text-lg font-bold">{t('landing.how.levelsTitle')}</h3>
-            <ol className="mt-4 flex flex-wrap items-center gap-2">
-              {LEVELS.map((k, i) => (
-                <li key={k} className="chip-pop flex items-center gap-2" style={{ '--i': i } as CSSProperties}>
-                  <span className="rounded-full bg-teal-wash px-3.5 py-2 text-sm font-semibold text-navy ring-1 ring-line">{t(`landing.how.levels.${k}`)}</span>
-                  {i < LEVELS.length - 1 && <ChevronRight aria-hidden="true" className="size-4 text-muted" />}
+        <section aria-labelledby="levels-title" className="bg-(--eve) py-20 lg:py-28">
+          <div className="mx-auto px-4 sm:px-6 max-w-7xl">
+            <Head id="levels" title={t('landing.how.levelsTitle')} body={`${t('landing.how.body')} ${t('landing.levels.body')}`}>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <span className="font-bold text-(--ink)">{t('app.city')}</span>
+                <DemoBadge />
+              </div>
+            </Head>
+            <ol className="mt-12 grid items-end gap-3 sm:grid-cols-5">
+              {LEVELS.map(([k, n], i) => (
+                // Steps rise left to right, like a stepwell: each level holds more places than the one before.
+                <li key={k} className="panel flex items-baseline gap-4 p-5 sm:min-h-(--h) sm:flex-col sm:items-start sm:justify-end sm:gap-0" style={{ '--h': `${7 + i * 2.5}rem` } as CSSProperties}>
+                  <span className="display text-5xl tabular">{n}</span>
+                  <span className="font-semibold text-(--ink) sm:mt-2">{t(`landing.how.levels.${k}`)}</span>
                 </li>
               ))}
             </ol>
           </div>
-          <h3 className="mt-10 inline-block rounded-full bg-white/85 px-4 py-1.5 text-lg font-bold shadow-card backdrop-blur-md">{t('landing.how.flowTitle')}</h3>
-          <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FLOW.map(([k, Icon], i) => (
-              <li key={k} className="lp-stagger" style={{ '--i': i } as CSSProperties}>
-               <button
-                type="button"
-                onClick={(e) => pop(flowInfos, i, e.currentTarget)}
-                className={`${tile} card-link flex h-full w-full gap-4 text-left`}
-               >
-                <span aria-hidden="true" className={`relative grid size-11 shrink-0 place-items-center rounded-xl text-white shadow-md ${FLOW_TINT[i]}`}>
-                  <Icon className="size-5" />
-                  <span className="pulse-ring absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-navy text-xs font-bold text-white">{i + 1}</span>
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-bold text-navy">{t(`landing.how.flow.${k}.title`)}</span>
-                  <span className="mt-1 block text-sm leading-relaxed sm:text-base">{t(`landing.how.flow.${k}.body`)}</span>
-                </span>
-               </button>
-              </li>
-            ))}
-          </ol>
-        </Section>
+        </section>
 
-        <Section id="modules">
-          <SectionHead id="modules" k="modules" />
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {mods.map(([k, Icon, , label], i) => (
-              <li key={k}>
-                <button
-                  type="button"
-                  onClick={(e) => pop(modInfos, i, e.currentTarget)}
-                  className={`${tile} card-link block h-full w-full text-left`}
-                >
-                  <span aria-hidden="true" className={`grid size-11 place-items-center rounded-xl text-white shadow-md ${modInfos[i].tint}`}>
-                    <Icon className="size-5" />
-                  </span>
-                  <p className="mt-4 font-bold text-navy">{label}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-navy-soft">{t(`landing.modules.desc.${k}`)}</p>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Section>
-
-        <Section id="see">
-          <SectionHead id="see" k="see" />
-          <ul className="mt-8 grid gap-4 md:grid-cols-3">
-            {GATED.map(([k, Icon]) => (
-              <li key={k}>
-                {/* Logged in: the card goes straight to its page; logged out: it opens the "Please log in" dialog. */}
-                <Gated to={user && dest[k]} onGate={gate.open}>
-                  <span aria-hidden="true" className="grid size-11 place-items-center rounded-xl bg-navy text-white">
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="mt-4 text-lg font-bold text-navy">{t(`landing.see.${k}.title`)}</span>
-                  <span className="mt-1 flex-1 text-sm leading-relaxed sm:text-base">{t(`landing.see.${k}.body`)}</span>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-ink">
-                    {t(`landing.see.${k}.cta`)}
-                    <ArrowRight aria-hidden="true" className="size-4" />
-                  </span>
-                </Gated>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-10 text-center">
-            <a href={cta.to} className="lp-shine inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-navy to-[#2a78d6] px-8 shadow-lg transition hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] text-lg font-bold text-white sm:w-auto">
-              <CtaIcon aria-hidden="true" className="size-5" />
-              {cta.label}
-            </a>
+        <section aria-labelledby="who-title" className="bg-(--sand) py-20 lg:py-28">
+          <div className="mx-auto px-4 sm:px-6 max-w-7xl">
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              <Head id="who" title={t('landing.who.title')} body={t('landing.who.body')} />
+              <div className="grid gap-8 self-end sm:grid-cols-2">
+                <div className="border-t-2 border-(--ink) pt-4">
+                  <h3 className="text-xl font-bold text-(--ink)">{t('landing.who.hmsTitle')}</h3>
+                  <p className="mt-2">{t('landing.who.hmsBody')}</p>
+                </div>
+                <div className="border-t-2 border-(--ink) pt-4">
+                  <h3 className="text-xl font-bold text-(--ink)">{t('landing.who.apricityTitle')}</h3>
+                  <p className="mt-2">{t('landing.who.apricityBody')}</p>
+                </div>
+              </div>
+            </div>
+            <p className="mt-14 font-semibold text-(--ink)">{t('landing.who.photos')}</p>
+            <ul className="mt-5 grid grid-flow-dense auto-rows-[11rem] grid-cols-2 gap-3 sm:auto-rows-[13rem] lg:grid-cols-5">
+              {MOSAIC_PHOTOS.map((p) => (
+                <li key={p.id} className={`relative overflow-hidden rounded-2xl ${MOSAIC[p.id] ?? ''}`}>
+                  <img src={p.file} alt="" width={800} height={600} loading="lazy" decoding="async" className="size-full object-cover" />
+                  <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] rounded-lg bg-(--paper) px-2.5 py-1 text-[0.9375rem] font-semibold text-(--ink)">{t(`landing.photo.${p.id}`)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-        </Section>
+        </section>
+
+        <section aria-labelledby="lang-title" className="bg-(--dawn) py-20 lg:py-28">
+          <div className="mx-auto px-4 sm:px-6 grid max-w-7xl items-center gap-10 lg:grid-cols-2">
+            <Head id="lang" title={t('landing.bilingual.title')} body={t('landing.bilingual.body')}>
+              <div className="mt-6">
+                <LangToggle />
+              </div>
+            </Head>
+            <div className="grid gap-4">
+              {(['en', 'hi'] as const).map((l) => (
+                <p key={l} lang={l} className="panel display p-6 text-3xl leading-snug sm:text-4xl">
+                  {t(`landing.bilingual.${l}`)}
+                </p>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="see-title" className="bg-(--sand) py-20 lg:py-28">
+          <div className="mx-auto px-4 sm:px-6 max-w-7xl">
+            <Head id="see" title={t('landing.see.title')} body={t('landing.see.body')} />
+            <ul className="mt-12 grid gap-4 md:grid-cols-3">
+              {GATED.map(([k, Icon]) => (
+                <li key={k}>
+                  {/* Logged in: the card goes straight to its page; logged out: it opens the "Please log in" dialog. */}
+                  <Gated to={user && dest[k]} onGate={gate.open}>
+                    <Icon aria-hidden="true" className="size-7 text-(--neem)" />
+                    <span className="mt-4 text-xl font-bold text-(--ink)">{t(`landing.see.${k}.title`)}</span>
+                    <span className="mt-2 flex-1">{t(`landing.see.${k}.body`)}</span>
+                    <span className="mt-5 inline-flex items-center gap-1.5 font-bold text-(--terra-ink)">
+                      {t(`landing.see.${k}.cta`)}
+                      <ArrowRight aria-hidden="true" className="size-5 transition group-hover:translate-x-1" />
+                    </span>
+                  </Gated>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="faq-title" className="bg-(--paper) py-20 lg:py-28">
+          <div className="mx-auto px-4 sm:px-6 grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <Head id="faq" title={t('landing.faq.title')} />
+            <div className="border-t-2 border-(--ink)">
+              {FAQ.map((k) => (
+                <details key={k} className="group border-b border-(--rule)">
+                  <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-4 py-4 text-lg font-bold text-(--ink)">
+                    {t(`landing.faq.${k}.q`)}
+                    <ChevronDown aria-hidden="true" className="size-6 shrink-0 text-(--terra-ink) transition-transform group-open:rotate-180" />
+                  </summary>
+                  <p className="measure pb-6">{t(`landing.faq.${k}.a`)}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="close-title" className="night relative overflow-hidden bg-(--night) py-24 text-(--night-soft) lg:py-32">
+          {/* The day ends: the sun from the time rail, setting. */}
+          <div aria-hidden="true" className="absolute right-[8%] -bottom-32 hidden size-80 rounded-full bg-(--marigold) lg:block" />
+          <div className="relative mx-auto px-4 sm:px-6 max-w-7xl">
+            <h2 id="close-title" className="display max-w-4xl text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-7xl">
+              {t('landing.close.title')}
+            </h2>
+            <p className="measure mt-6 text-xl">{t('book.body')}</p>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+              <a href={demoHref('/book')} className="btn btn-primary">
+                <CalendarDays aria-hidden="true" className="size-5" />
+                {t('landing.footer.book')}
+              </a>
+              <a href={cta.to} className="btn btn-ghost">
+                <CtaIcon aria-hidden="true" className="size-5" />
+                {cta.label}
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
 
-      <footer className="bg-card/90 backdrop-blur-md">
-        <div className="mx-auto max-w-6xl space-y-3 px-4 py-8 text-sm text-muted sm:px-6">
+      <footer className="night bg-(--night) text-(--night-soft)">
+        <div className="mx-auto max-w-7xl space-y-4 border-t border-[#44403c] px-4 py-10 text-base sm:px-6">
           <p className="flex flex-wrap gap-x-3 gap-y-1">
-            <span className="font-semibold text-navy">{t('landing.footer.powered')}</span>
+            <span className="font-bold text-(--night-text)">{t('landing.footer.powered')}</span>
             <span aria-hidden="true">·</span>
             <span>{t('landing.footer.company')}</span>
-            <span aria-hidden="true">·</span>
-            <a href={demoHref('/book')} className="font-semibold text-teal-ink underline underline-offset-2">
-              {t('landing.footer.book')}
-            </a>
           </p>
           <details className="group">
-            <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded font-semibold text-navy">
-              <ChevronRight aria-hidden="true" className="size-4 transition-transform group-open:rotate-90" />
+            <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded font-bold text-(--night-text)">
+              <ChevronDown aria-hidden="true" className="size-5 transition-transform group-open:rotate-180" />
               {t('landing.footer.credits')}
             </summary>
-            <ul className="mt-2 grid gap-1.5 text-xs sm:grid-cols-2">
+            <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
               {ALL_PHOTOS.map((p) => (
                 <li key={p.id}>
-                  <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-ink underline underline-offset-2">
+                  <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-(--night-link) underline underline-offset-2">
                     {t(`landing.photo.${p.id}`)}
                   </a>{' '}
                   {t('landing.footer.by', { author: p.author })} ·{' '}
-                  <a href={p.licenceUrl} target="_blank" rel="noopener noreferrer license" className="underline underline-offset-2">
+                  <a href={p.licenceUrl} target="_blank" rel="noopener noreferrer license" className="text-(--night-link) underline underline-offset-2">
                     {p.licence}
                   </a>
                   {', '}
@@ -346,15 +452,12 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs">{t('landing.footer.changed')}</p>
+            <p className="mt-2">{t('landing.footer.changed')}</p>
           </details>
         </div>
       </footer>
 
       <LoginGate gate={gate} />
-      <Suspense fallback={null}>
-        <CardDialog view={view} go={(i) => setView((v) => v && { ...v, i })} done={() => setView(null)} />
-      </Suspense>
     </div>
   );
 }

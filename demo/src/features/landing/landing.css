@@ -1,0 +1,177 @@
+/* Landing page D, "A Day in the City". Tokens live on .lpd only, so the dashboards' @theme is untouched.
+   Re-pointing the shared colour vars here lets LandingBar, LoginGate, DemoBadge and FlowScene take the sandstone palette as they are. */
+/* Same layer order as Tailwind's, declared first in case this file loads first: utilities still win over these. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .lpd {
+    --sand: #f6f0e6;
+    --dawn: #fbefe3;
+    --eve: #efe3d3;
+    --night: #1c1917;
+    --paper: #fffdf8;
+    --ink: #1c1917;
+    --ink-soft: #44403c;
+    /* Terracotta #b5401a darkened one step so white button text reaches 7:1 (7.3). */
+    --terra: #9a3412;
+    --terra-deep: #7a2a0e;
+    --terra-ink: #7a2a0e;
+    --neem: #1f5135;
+    --marigold: #e8a317;
+    --rule: #ddd0bc;
+    --night-text: #f6f0e6;
+    --night-soft: #d6cec2;
+    --night-link: #f0a27f;
+    --shadow: 0 1px 2px rgb(28 25 23 / 0.05), 0 12px 32px -12px rgb(28 25 23 / 0.18);
+
+    --color-navy: var(--ink);
+    --color-navy-soft: #292524;
+    --color-ink: var(--ink-soft);
+    --color-muted: #57534e;
+    --color-page: var(--sand);
+    --color-card: var(--paper);
+    --color-line: var(--rule);
+    --color-hero: #f3eadc;
+    --color-track: #ede4d6;
+    --color-teal: #4f8a68;
+    --color-teal-ink: var(--neem);
+    --color-teal-wash: #e5eee6;
+    --color-amber-ink: #664a0e;
+    --font-sans: 'Manrope', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    font-family: var(--font-sans);
+    font-feature-settings: normal;
+    background: var(--sand);
+    color: var(--ink-soft);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  @media (min-width: 640px) {
+    .lpd {
+      font-size: 1.125rem;
+    }
+  }
+  .lpd ::selection {
+    background: #f3d58a;
+    color: var(--ink);
+  }
+  .lpd :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .lpd .night :focus-visible {
+    outline-color: var(--night-text);
+  }
+  .lpd .display {
+    font-family: 'Fraunces', 'Noto Sans Devanagari', Georgia, serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .lpd .night :is(h2, h3).display {
+    color: var(--night-text);
+  }
+  .lpd:lang(hi) .display,
+  :lang(hi) .lpd .display {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+  .lpd .measure {
+    max-width: 62ch;
+  }
+  .lpd a.link {
+    color: var(--terra-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 2px;
+  }
+  /* Buttons: terracotta fill with white text (7.3:1), and a quiet outline twin. */
+  .lpd .btn {
+    display: inline-flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.75rem 1.75rem;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    transition:
+      background-color 160ms,
+      transform 160ms;
+  }
+  .lpd .btn:active {
+    transform: scale(0.98);
+  }
+  .lpd .btn-primary {
+    background: var(--terra);
+    color: #fff;
+  }
+  .lpd .btn-primary:hover {
+    background: var(--terra-deep);
+  }
+  .lpd .btn-ghost {
+    border: 2px solid var(--ink);
+    color: var(--ink);
+  }
+  .lpd .btn-ghost:hover {
+    background: rgb(28 25 23 / 0.06);
+  }
+  .lpd .night .btn-ghost {
+    /* Solid night fill, so nothing drawn behind the button (the closing sun) can lower its contrast. */
+    background: var(--night);
+    border-color: var(--night-text);
+    color: var(--night-text);
+  }
+  .lpd .night .btn-ghost:hover {
+    background: rgb(246 240 230 / 0.1);
+  }
+  .lpd .panel {
+    background: var(--paper);
+    border-radius: 1rem;
+    box-shadow: var(--shadow);
+  }
+  /* The hero photo's arch: the jharokha window, the page's one architectural motif. */
+  .lpd .arch {
+    border-radius: 999px 999px 1rem 1rem;
+  }
+  /* index.css lights every navy button with a slate gradient; here the bar's Log in stays flat ink. */
+  .lpd :is(a, button).bg-navy {
+    background-image: none;
+    box-shadow: none;
+  }
+  /* The shared EN/हिं switch is 36px tall; 44px here for touch. */
+  .lpd button[lang] {
+    min-height: 2.75rem;
+  }
+  .lpd details > summary {
+    list-style: none;
+  }
+  .lpd details > summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* A scene off-screen holds its frame; it replays when it comes back into view. */
+.lpd .lp-hold,
+.lpd .lp-hold * {
+  animation-play-state: paused !important;
+}
+
+/* The shared Illustrative data badge is 12px; 14px is this page's floor. Unlayered so it beats the badge's text-xs.
+   shortcut: matches DemoBadge's own classes (bg-amber-wash + text-xs), so it breaks if the badge is restyled; give DemoBadge a size prop if it is. */
+.lpd .bg-amber-wash.text-xs {
+  font-size: 0.875rem;
+}
+
+/* One primary colour above the fold: the bar's Log in uses the same terracotta fill (7.3:1) as the hero's. Unlayered so it beats bg-navy. */
+.lpd header a.bg-navy {
+  background-color: var(--terra);
+}
+.lpd header a.bg-navy:hover {
+  background-color: var(--terra-deep);
+  filter: none;
+}

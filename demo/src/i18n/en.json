@@ -979,29 +979,20 @@
     "login": "Log in",
     "logout": "Log out",
     "back": "Home",
-    "photoOf": "Photo: {{place}}",
     "hero": {
-      "eyebrow": "Matrix Track 2.0 · City cleanliness, checked",
       "purpose": "See how clean each part of your city is, what needs fixing today, and the photo, place and time behind every report.",
       "how": "See how it works"
     },
     "who": {
-      "eyebrow": "Who we are",
       "title": "Built in Indore, for Indian cities.",
       "body": "Matrix Track 2.0 helps city officers check sanitation work with photo proof, every day.",
       "hmsTitle": "Human Matrix Securite",
       "hmsBody": "Human Matrix Securite (HMS) is based in Indore, Madhya Pradesh. We work with cities on field services and sanitation monitoring.",
       "apricityTitle": "Powered by Apricity Digital",
-      "apricityBody": "Apricity Digital builds the Matrix Track 2.0 software: the field app, the review app and the city dashboards."
-    },
-    "what": {
-      "eyebrow": "What we do",
-      "title": "One clear view of city cleanliness.",
-      "body": "Field staff send photos. Inspectors decide. Officers get problems fixed. You see all of it in one place."
+      "apricityBody": "Apricity Digital builds the Matrix Track 2.0 software: the field app, the review app and the city dashboards.",
+      "photos": "Ten Indian cities, ten landmarks. The photos on this page."
     },
     "how": {
-      "eyebrow": "How it works",
-      "title": "From one photo to the city overview.",
       "body": "Every place is registered once. Every visit leaves a photo with the time and location.",
       "levelsTitle": "How the city is organised",
       "levels": {
@@ -1011,7 +1002,6 @@
         "beats": "Beats",
         "assets": "Assets: bins, toilet blocks, roads, drains"
       },
-      "flowTitle": "How a report moves",
       "flow": {
         "daroga": {
           "title": "Daroga takes a photo",
@@ -1040,7 +1030,6 @@
       }
     },
     "modules": {
-      "eyebrow": "Services covered",
       "title": "Every service, checked the same way.",
       "body": "Each service has its own places, its own inspections and its own results.",
       "attendance": "Workforce attendance",
@@ -1053,10 +1042,13 @@
         "ctu_gvp": "Garbage spots cleaned up and kept clean.",
         "attendance": "Face scan on a phone at the work site. A supervisor can mark a whole crew.",
         "plant": "Waste received and recovered at each plant."
+      },
+      "groups": {
+        "checks": "Cleanliness checks",
+        "people": "People and plants"
       }
     },
     "see": {
-      "eyebrow": "See it for yourself",
       "title": "The dashboards open after you log in.",
       "body": "Log in to open the city overview, check the proof and take the guided tour.",
       "proof": {
@@ -1074,11 +1066,6 @@
         "body": "A short guided walk through one example case, step by step.",
         "cta": "Watch the tour"
       }
-    },
-    "card": {
-      "back": "Back",
-      "next": "Next",
-      "count": "{{n}} of {{total}}"
     },
     "gate": {
       "title": "Please log in to continue",
@@ -1109,7 +1096,7 @@
     "scene": {
       "bin": "Bin 14 · Beat 3 · Ward 5",
       "again": "Play again",
-      "time": "10:42 AM",
+      "time": "9:12 AM",
       "beat": "Beat 3",
       "ward": "Ward 5",
       "aiChip": "Not cleaned · 92% sure",
@@ -1124,13 +1111,115 @@
       "wards": "Wards",
       "score": "Ward score",
       "alt": {
-        "daroga": "A Daroga walks up to an overflowing litter bin and takes a photo. The phone shows the photo with the time, 10:42 AM, and the place, Beat 3, Ward 5.",
+        "daroga": "A Daroga walks up to an overflowing litter bin and takes a photo. The phone shows the photo with the time, 9:12 AM, and the place, Beat 3, Ward 5.",
         "ai": "The AI scans the bin photo, marks the litter and suggests Not cleaned, 92% sure. It is only a suggestion, not the official result.",
         "si": "The Sanitary Inspector looks at the photo on a phone and taps Not cleaned. An Official result stamp appears.",
         "ulb": "A ULB officer sees a list of reports marked Not cleaned, picks Bin 14 in Ward 5 and taps Mark Action required. Its status turns to Action required.",
         "iec": "A worker clears the bin and a new photo is taken. The before and after photos sit side by side, the ULB officer checks them and the status turns to Action taken.",
         "commissioner": "On the ward map, Ward 5 turns from amber to green. Its cleaned share rises from 76% to 83% and its ward score from 64 to 72."
       }
+    },
+    "asks": {
+      "title": "The questions a city has to answer, and where the answer is.",
+      "score": {
+        "ask": "Show a cleanliness score for every ward.",
+        "show": "Every ward gets a score out of 100, and the wards are ranked from best to weakest."
+      },
+      "proof": {
+        "ask": "How do we know a place was really cleaned?",
+        "show": "Every visit leaves a photo with the time and the place on it. Tap any number to see the records behind it."
+      },
+      "fix": {
+        "ask": "What needs fixing today?",
+        "show": "Places marked Not cleaned go to the ULB officer. The IEC gets them cleaned and uploads an after-photo."
+      }
+    },
+    "film": {
+      "title": "Watch the day in under a minute",
+      "body": "The same day in one short film, from the 6 am face scan to the Commissioner’s 8 pm reading. Then follow it below, hour by hour.",
+      "play": "Play the film"
+    },
+    "day": {
+      "title": "One day in a city, hour by hour.",
+      "body": "From the first face scan at dawn to the Commissioner’s reading at night, every step below is part of Matrix Track 2.0.",
+      "rail": "Time of day",
+      "zone": "Zone 4",
+      "ward": "Ward 12",
+      "wards": "Ward 12, Ward 31 and Ward 7",
+      "dawn": {
+        "time": "6:00 am",
+        "title": "Crews mark attendance at the work site.",
+        "body": "Each worker marks attendance with a face scan on a phone, at the work site. A supervisor can mark a whole crew from one phone. Marks made away from the work site are flagged to check: gaps to look into, not proof that someone was absent."
+      },
+      "photo": {
+        "time": "9:00 am",
+        "title": "The Daroga photographs Bin 14, and AI checks the photo.",
+        "body": "The Daroga visits an assigned place and takes a photo that records the time and location. Before the photo counts, AI checks that it shows the place the Daroga was sent to. A photo of anything else is sent back to be retaken."
+      },
+      "si": {
+        "time": "11:00 am",
+        "title": "The Sanitary Inspector decides.",
+        "body": "AI suggests clean or not cleaned, and how sure it is. The Sanitary Inspector looks at the photo on a phone and records the official result: Cleaned or Not cleaned. AI never changes that result."
+      },
+      "fix": {
+        "time": "2:00 pm",
+        "title": "Action required, then an after-photo.",
+        "body": "The ULB officer reviews places marked Not cleaned and marks Action required. The IEC officer gets the place cleaned and uploads a new photo as proof, and the ULB officer checks it. Cases that take too long are escalated, meaning passed up."
+      },
+      "plant": {
+        "time": "5:00 pm",
+        "title": "Plant receipts come in.",
+        "body": "Each plant reports the waste it received and the material it recovered. For days with a submission, received equals recovered plus reject plus process loss. A missing day is not counted as zero: it shows as a gap to review."
+      },
+      "night": {
+        "time": "8:00 pm",
+        "title": "The Commissioner reads the day.",
+        "body": "Zone, ward and city views show progress, attendance and rankings. In brief puts the day in three plain sentences, and the Decision pack ranks what needs a decision. Tap any number to see the records behind it."
+      }
+    },
+    "roles": {
+      "title": "One view for each role.",
+      "body": "Five roles share the work. Each one sees what their part of the day needs.",
+      "at": "Acts at {{time}}"
+    },
+    "levels": {
+      "body": "The demo city, Demo Nagar Nigam, is set up like this. Your city’s zones and wards go in the same way."
+    },
+    "bilingual": {
+      "title": "Hindi and English, on every screen.",
+      "body": "The whole product works in both languages. Switch at any time with the button at the top of the page, or try it here.",
+      "en": "The whole city on one screen.",
+      "hi": "पूरा शहर, एक स्क्रीन पर।"
+    },
+    "faq": {
+      "title": "Questions officers ask",
+      "photos": {
+        "q": "Who takes the photos?",
+        "a": "The Daroga, the field inspector. They visit their assigned places and take photos that record the time and location."
+      },
+      "ai": {
+        "q": "Does the AI decide whether a place is clean?",
+        "a": "No. AI gives a first opinion: clean or not cleaned, and how sure it is. The Sanitary Inspector records the official result, and AI never changes it."
+      },
+      "notClean": {
+        "q": "What happens when a place is not cleaned?",
+        "a": "The ULB officer marks Action required. The IEC officer gets the place cleaned and uploads a new photo as proof, and the ULB officer checks it. Cases that take too long are escalated."
+      },
+      "services": {
+        "q": "Which services does it cover?",
+        "a": "Sweeping, litter bins, toilet blocks, nala (drains) and CTU/GVP garbage spots, plus workforce attendance and plant processing."
+      },
+      "hindi": {
+        "q": "Does it work in Hindi?",
+        "a": "Yes. Every screen works in Hindi and English, and you can switch at any time."
+      },
+      "demo": {
+        "q": "How do I see a demo?",
+        "a": "Book a 20-minute demo on your city’s ward map, or log in if you already have an account."
+      }
+    },
+    "close": {
+      "title": "Your city’s whole day, on one screen."
     }
   },
   "login": {
