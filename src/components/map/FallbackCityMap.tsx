@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type * as Leaflet from 'leaflet';
 import {Crosshair,Expand,MapPin} from 'lucide-react';
-import {boundaryColor,geometryPoints,UNCOVERED_ROAD_COLOR,type MapAsset,type UncoveredRoad} from '../../services/operationsMap';
+import {boundaryAppearance,boundaryCentroid,boundaryColor,boundarySpotlightMask,geometryPoints,shortBoundaryLabel,spotlightMaskOpacity,UNCOVERED_ROAD_COLOR,type BoundaryShadeMode,type MapAsset,type UncoveredRoad} from '../../services/operationsMap';
 import {initialMapFocusPoints,mapEntries,type MapBoundary} from '../../services/googleMapRenderer';
 import {beatDetails,beatHoverDetails} from '../../services/beatMap';
 import {statusTone} from '../../services/presentation';
@@ -9,7 +9,7 @@ import {mapClusters} from '../../services/mapView';
 
 const tones={red:'#cd626b',yellow:'#c9a04c',green:'#4e9c7e',neutral:'#0891b2'};
 const NO_UNCOVERED_ROADS:UncoveredRoad[]=[];const NO_DRAFT_POINTS:[number,number][]=[];
-export function FallbackCityMap({assets,selected,onSelect,compact,boundaries,focusAssets,uncoveredRoads=NO_UNCOVERED_ROADS,canManageUncoveredRoads=false,onRemoveUncoveredRoad,drawingRoad=false,draftRoadPoints=NO_DRAFT_POINTS,onAddDraftPoint,selectedBoundaryId='',onSelectBoundary}:{assets:MapAsset[];selected?:string;onSelect:(asset:MapAsset)=>void;compact:boolean;boundaries:MapBoundary[];focusAssets:boolean;uncoveredRoads?:UncoveredRoad[];canManageUncoveredRoads?:boolean;onRemoveUncoveredRoad?:(id:string)=>void|Promise<void>;drawingRoad?:boolean;draftRoadPoints?:[number,number][];onAddDraftPoint?:(point:[number,number])=>void;selectedBoundaryId?:string;onSelectBoundary?:(boundary:MapBoundary)=>void}){
+export function FallbackCityMap({assets,selected,onSelect,compact,boundaries,focusAssets,uncoveredRoads=NO_UNCOVERED_ROADS,canManageUncoveredRoads=false,onRemoveUncoveredRoad,drawingRoad=false,draftRoadPoints=NO_DRAFT_POINTS,onAddDraftPoint,selectedBoundaryId='',onSelectBoundary,boundaryShadeMode='auto',showBoundaryLabels=false,spotlightBoundary=false}:{assets:MapAsset[];selected?:string;onSelect:(asset:MapAsset)=>void;compact:boolean;boundaries:MapBoundary[];focusAssets:boolean;uncoveredRoads?:UncoveredRoad[];canManageUncoveredRoads?:boolean;onRemoveUncoveredRoad?:(id:string)=>void|Promise<void>;drawingRoad?:boolean;draftRoadPoints?:[number,number][];onAddDraftPoint?:(point:[number,number])=>void;selectedBoundaryId?:string;onSelectBoundary?:(boundary:MapBoundary)=>void;boundaryShadeMode?:BoundaryShadeMode;showBoundaryLabels?:boolean;spotlightBoundary?:boolean}){
   const host=useRef<HTMLDivElement>(null),map=useRef<Leaflet.Map|null>(null),library=useRef<typeof Leaflet|null>(null),pick=useRef(onSelect),removeRef=useRef(onRemoveUncoveredRoad),addDraftRef=useRef(onAddDraftPoint),boundaryPick=useRef(onSelectBoundary);
   pick.current=onSelect;removeRef.current=onRemoveUncoveredRoad;addDraftRef.current=onAddDraftPoint;boundaryPick.current=onSelectBoundary;
   const [ready,setReady]=useState(false),[error,setError]=useState(''),[tileError,setTileError]=useState(false);
@@ -22,6 +22,7 @@ export function FallbackCityMap({assets,selected,onSelect,compact,boundaries,foc
       if(!active||!host.current)return;
       library.current=L;
       instance=L.map(host.current,{zoomControl:!compact,scrollWheelZoom:!compact,dragging:!compact,preferCanvas:true}).setView([22.5,79],5);
+      instance.createPane('boundary-spotlight').style.zIndex='250';
       instance.createPane('uncovered-roads').style.zIndex='350';
       instance.createPane('selected-beat').style.zIndex='450';
       map.current=instance;
@@ -41,7 +42,29 @@ export function FallbackCityMap({assets,selected,onSelect,compact,boundaries,foc
       const marker=L.marker(point,{icon:L.divIcon({className:'leaflet-beat-label',html:node,iconSize:[0,0],iconAnchor:[0,0]}),zIndexOffset:asset.key===selected?(kind.includes('beat-endpoint')?900:1000):0,keyboard:false}).bindTooltip(info,{direction:'auto',opacity:1,className:'beat-tooltip'}).addTo(layers);
       node.onfocus=()=>marker.openTooltip();node.onblur=()=>marker.closeTooltip();
     };
-    for(const boundary of boundaries){try{const active=!!selectedBoundaryId&&boundary.id===selectedBoundaryId;const color=active?'#dc2626':boundaryColor(boundary.id);const layer=L.geoJSON(boundary.geometry,{style:{color,weight:active?5:(boundary.level==='zone'?4:2),fillOpacity:active?.22:.04,dashArray:boundary.derived&&!active?'8 8':undefined}}).addTo(layers);layer.on('click',()=>boundaryPick.current?.(boundary));}catch{/* Keep usable records visible. */}}
+    const hasWards=boundaries.some(b=>b.level==='ward');
+    if(spotlightBoundary&&boundaries.length){
+      const maskGeom=boundarySpotlightMask(boundaries.map(b=>b.geometry));
+      if(maskGeom){try{L.geoJSON(maskGeom,{pane:'boundary-spotlight',interactive:false,style:{stroke:false,fillColor:'#0f172a',fillOpacity:spotlightMaskOpacity(boundaryShadeMode)}}).addTo(layers);}catch{/* Ignore malformed mask. */}}
+    }
+    for(const boundary of boundaries){try{
+      const active=!!selectedBoundaryId&&boundary.id===selectedBoundaryId;
+      const color=boundaryColor(boundary.id);
+      const baseStyle=(hovered:boolean)=>{const app=boundaryAppearance({color,level:boundary.level,derived:boundary.derived,active,hovered,hasWards,shadeMode:boundaryShadeMode,spotlight:spotlightBoundary});return {color:app.strokeColor,fillColor:app.fillColor,weight:app.strokeWeight,opacity:app.strokeOpacity,fillOpacity:app.fillOpacity,dashArray:boundary.derived&&!active?'8 8':undefined};};
+      if(spotlightBoundary)L.geoJSON(boundary.geometry,{interactive:false,style:{color:'#ffffff',weight:7,opacity:0.85,fillOpacity:0}}).addTo(layers);
+      const layer=L.geoJSON(boundary.geometry,{style:()=>baseStyle(false)}).addTo(layers);
+      layer.bindTooltip(boundary.name,{sticky:true});
+      layer.on('mouseover',()=>{layer.setStyle(baseStyle(true));});
+      layer.on('mouseout',()=>{layer.setStyle(baseStyle(false));});
+      layer.on('click',()=>boundaryPick.current?.(boundary));
+      if(showBoundaryLabels&&!compact&&!(hasWards&&boundary.level==='zone')){
+        const center=boundaryCentroid(boundary.geometry);
+        if(center){
+          const node=document.createElement('span');node.className='boundary-map-label';node.style.setProperty('--boundary-color',color);node.textContent=shortBoundaryLabel(boundary.name);
+          L.marker(center,{interactive:false,keyboard:false,icon:L.divIcon({className:'leaflet-beat-label',html:node,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(layers);
+        }
+      }
+    }catch{/* Keep usable records visible. */}}
     for(const entry of entries){
       const a=entry.asset,active=entry.key===selected,color=active?'#2563eb':tones[statusTone(a.state)],detail=beatDetails(a);
       try{
@@ -73,7 +96,7 @@ export function FallbackCityMap({assets,selected,onSelect,compact,boundaries,foc
     };
     renderPins();instance.on('zoomend',renderPins);
     return()=>{instance.off('zoomend',renderPins);layers.remove();pins.remove();};
-  },[entries,boundaries,selected,selectedBoundaryId,compact,ready]);
+  },[entries,boundaries,selected,selectedBoundaryId,compact,ready,boundaryShadeMode,showBoundaryLabels,spotlightBoundary]);
   useEffect(()=>{if(ready)fit(initialMapFocusPoints(entries,boundaries,focusAssets),15);},[entries,boundaries,focusAssets,ready]);
   useEffect(()=>{
     const L=library.current,instance=map.current;if(!ready||!L||!instance)return;

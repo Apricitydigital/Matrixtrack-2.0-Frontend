@@ -5,10 +5,23 @@ export interface MapAsset {key:string;id:string;module:OperationalModuleId;name:
 export interface UncoveredRoad {id:string;name:string;roadType?:string|null;source:'OSM'|'ADMIN_MANUAL';externalId?:string|null;zoneId?:string|null;wardId?:string|null;geometry:any;lengthMeters?:number;}
 export const UNCOVERED_ROAD_COLOR='#dc2626';
 export const MODULE_COLORS:Record<OperationalModuleId,string>={sweeping:'#3a76b8',toilets:'#8a6cc0',litter_bins:'#d59348',nala:'#2b9aa4',ctu_gvp:'#55a581'};
-const BOUNDARY_COLORS=['#7c3aed','#c026d3','#4f46e5','#1e293b'];
+const BOUNDARY_COLORS=['#ea580c','#16a34a','#7c3aed','#e11d48','#0284c7','#ca8a04','#0d9488','#c026d3','#4f46e5','#65a30d'];
 export function boundaryColor(id:string):string {
   let hash=0;for(const char of id)hash=(Math.imul(hash,31)+char.charCodeAt(0))>>>0;
   return BOUNDARY_COLORS[hash%BOUNDARY_COLORS.length];
+}
+export type BoundaryShadeMode='auto'|'strong'|'off';
+export function spotlightMaskOpacity(shadeMode:BoundaryShadeMode='auto'):number {
+  return shadeMode==='strong'?0.26:shadeMode==='off'?0.08:0.18;
+}
+export function boundaryAppearance(opts:{color:string;level?:'zone'|'ward';derived?:boolean;active?:boolean;hovered?:boolean;hasWards?:boolean;shadeMode?:BoundaryShadeMode;spotlight?:boolean}) {
+  const shadeMode=opts.shadeMode??'auto',isZone=opts.level==='zone',active=!!opts.active,hovered=!!opts.hovered,hasWards=!!opts.hasWards,spotlight=!!opts.spotlight;
+  const strokeColor=active?'#dc2626':opts.color;
+  const strokeWeight=active?5:hovered?(isZone?4.5:4):isZone?4:spotlight?3.5:2;
+  const strokeOpacity=opts.derived&&!active?0:shadeMode==='off'?0.8:0.95;
+  const fillOpacity=active?0.24:hovered?(isZone&&hasWards?0.14:shadeMode==='strong'?0.5:0.4):shadeMode==='off'?0.02:(isZone&&hasWards)?0.03:spotlight?(shadeMode==='strong'?0.28:0.14):(shadeMode==='strong'?0.38:0.26);
+  const zIndex=active?4:hovered?3:isZone?2:1;
+  return {strokeColor,fillColor:strokeColor,strokeWeight,strokeOpacity,fillOpacity,zIndex};
 }
 export type MapTeamRole='EMPLOYEE'|'SUPERVISOR';
 export interface MapTeamPerson {id:string;name:string;role:MapTeamRole;locationKeys:string[];modules:OperationalModuleId[];}
@@ -205,4 +218,67 @@ export function clipUncoveredRoadsToBoundaries(roads:UncoveredRoad[],boundaryGeo
     out.push({...road,geometry:kept.length===1?{type:'LineString',coordinates:kept[0]}:{type:'MultiLineString',coordinates:kept},lengthMeters});
   }
   return out;
+}
+function ringSignedArea(ring:number[][]):number {
+  let sum=0;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const a=ring[j],b=ring[i];
+    if(!a||!b)continue;
+    sum+=(Number(a[0])*Number(b[1]))-(Number(b[0])*Number(a[1]));
+  }
+  return sum/2;
+}
+function closeRing(ring:number[][]):number[][] {
+  const clean=ring.filter(p=>Array.isArray(p)&&Number.isFinite(Number(p[0]))&&Number.isFinite(Number(p[1]))).map(p=>[Number(p[0]),Number(p[1])]);
+  if(clean.length<3)return [];
+  const first=clean[0],last=clean[clean.length-1];
+  if(first[0]!==last[0]||first[1]!==last[1])clean.push([first[0],first[1]]);
+  return clean.length>=4?clean:[];
+}
+export function shortBoundaryLabel(name:string):string {
+  const clean=(name||'').replace(/\s+\(from\s+\d+\/\d+\s+wards\)$/i,'').trim();
+  const base=clean.split(/\s+[-\u2013\u00b7]\s+/)[0]?.trim()||clean;
+  return base.length>16?`${base.slice(0,15)}\u2026`:base;
+}
+export function boundaryCentroid(geometry:any):[number,number]|undefined {
+  const polys=extractPolygonRingsList(geometry);
+  if(!polys.length)return;
+  let bestRing:number[][]=polys[0][0]||[],bestArea=0;
+  for(const poly of polys){
+    const ring=poly[0]||[],area=Math.abs(ringSignedArea(ring));
+    if(area>bestArea){bestArea=area;bestRing=ring;}
+  }
+  const closed=closeRing(bestRing);
+  if(!closed.length)return;
+  let minLng=Infinity,maxLng=-Infinity,minLat=Infinity,maxLat=-Infinity,sumLng=0,sumLat=0,n=closed.length-1;
+  for(let i=0;i<n;i++){
+    const [lng,lat]=closed[i];
+    minLng=Math.min(minLng,lng);maxLng=Math.max(maxLng,lng);minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);
+    sumLng+=lng;sumLat+=lat;
+  }
+  const avgLng=sumLng/n,avgLat=sumLat/n;
+  if(pointInRing(avgLng,avgLat,closed))return [avgLat,avgLng];
+  const midLng=(minLng+maxLng)/2,midLat=(minLat+maxLat)/2;
+  if(pointInRing(midLng,midLat,closed))return [midLat,midLng];
+  const xs:number[]=[];
+  for(let i=0;i<n;i++){
+    const [x1,y1]=closed[i],[x2,y2]=closed[i+1];
+    if((y1>midLat)!==(y2>midLat))xs.push(x1+((midLat-y1)*(x2-x1))/((y2-y1)||1e-12));
+  }
+  xs.sort((a,b)=>a-b);
+  if(xs.length>=2)return [midLat,(xs[0]+xs[1])/2];
+  return [midLat,midLng];
+}
+export function boundarySpotlightMask(geometries:any[]):any|null {
+  const holes:number[][][]= [];
+  for(const geom of geometries){
+    for(const poly of extractPolygonRingsList(geom)){
+      const closed=closeRing(poly[0]||[]);
+      if(!closed.length)continue;
+      holes.push(ringSignedArea(closed)>0?closed.slice().reverse():closed);
+    }
+  }
+  if(!holes.length)return null;
+  const worldRing=[[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]];
+  return {type:'Polygon',coordinates:[worldRing,...holes]};
 }

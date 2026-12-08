@@ -1,5 +1,5 @@
 /// <reference types="google.maps" />
-import {boundaryColor,geometryPoints,UNCOVERED_ROAD_COLOR,validCoordinates,type MapAsset,type UncoveredRoad} from './operationsMap';
+import {boundaryAppearance,boundaryCentroid,boundaryColor,boundarySpotlightMask,geometryPoints,shortBoundaryLabel,spotlightMaskOpacity,UNCOVERED_ROAD_COLOR,validCoordinates,type BoundaryShadeMode,type MapAsset,type UncoveredRoad} from './operationsMap';
 import {cityFocusPoints,mapClusters} from './mapView';
 import {MODULE_LABELS,statusLabel,statusTone} from './presentation';
 import {beatDetails,beatHoverDetails} from './beatMap';
@@ -47,16 +47,22 @@ function formatRoadLength(meters?:number):string {
 }
 
 export type UncoveredRenderOptions={roads?:UncoveredRoad[];canRemove?:boolean;onRemove?:(id:string)=>void|Promise<void>;interactive?:boolean};
+export type BoundaryRenderOptions={shadeMode?:BoundaryShadeMode;showLabels?:boolean;spotlight?:boolean};
 
 /** Native Google overlays preserve polygon holes, RYG routes, and accessible clustered pins. */
-export function renderGoogleMap(maps:typeof google.maps,map:google.maps.Map,entries:MapEntry[],boundaries:MapBoundary[],onSelect:(asset:MapAsset)=>void,compact=false,focusAssets=false,uncoveredOptions?:UncoveredRenderOptions){
+export function renderGoogleMap(maps:typeof google.maps,map:google.maps.Map,entries:MapEntry[],boundaries:MapBoundary[],onSelect:(asset:MapAsset)=>void,compact=false,focusAssets=false,uncoveredOptions?:UncoveredRenderOptions,boundaryOptions?:BoundaryRenderOptions){
   const routes=new maps.Data({map}),borders=new maps.Data({map}),uncovered=new maps.Data({map}),tooltip=new maps.InfoWindow({disableAutoPan:true}),picker=new maps.InfoWindow();
-  const listeners:google.maps.MapsEventListener[]=[],dashes:google.maps.Polyline[]=[];
+  const listeners:google.maps.MapsEventListener[]=[],dashes:google.maps.Polyline[]=[],halos:google.maps.Polyline[]=[];
   const byKey=new Map(entries.map(e=>[e.key,e.asset]));
   let selectedKey='';
   let selectedBoundaryId='';
+  let hoveredBoundaryId='';
   let onSelectBoundary:((boundary:MapBoundary)=>void)|undefined;
   let interactive=uncoveredOptions?.interactive??true;
+  let shadeMode:BoundaryShadeMode=boundaryOptions?.shadeMode??'auto';
+  let showLabels=!!boundaryOptions?.showLabels;
+  let spotlight=!!boundaryOptions?.spotlight;
+  const hasWards=boundaries.some(b=>b.level==='ward');
   const routeStyle=(feature:google.maps.Data.Feature)=>{const color=feature.getProperty('color') as string,active=feature.getProperty('assetKey')===selectedKey;return {strokeColor:active?'#2563eb':color,fillColor:active?'#2563eb':color,strokeWeight:active?9:4,strokeOpacity:active||!selectedKey?1:.35,fillOpacity:active?.28:.16,zIndex:active?10:3,clickable:interactive};};
   routes.setStyle(routeStyle);
   for(const entry of entries){
@@ -65,7 +71,12 @@ export function renderGoogleMap(maps:typeof google.maps,map:google.maps.Map,entr
   listeners.push(routes.addListener('click',(event:google.maps.Data.MouseEvent)=>{const asset=byKey.get(event.feature.getProperty('assetKey') as string);if(asset)onSelect(asset);}));
   const tip=(label:string,where:google.maps.LatLng|null)=>{if(!where)return;const text=document.createElement('span');text.className='beat-hover-details';text.textContent=label;tooltip.setContent(text);tooltip.setPosition(where);tooltip.open({map,shouldFocus:false});};
   listeners.push(routes.addListener('mouseover',(event:google.maps.Data.MouseEvent)=>{const key=event.feature.getProperty('assetKey') as string,asset=byKey.get(key);if(key===selectedKey&&asset?.module==='sweeping')tip(beatHoverDetails(asset),event.latLng);}),routes.addListener('mouseout',()=>tooltip.close()));
-  const borderStyle=(feature:google.maps.Data.Feature)=>{const active=!!selectedBoundaryId&&feature.getProperty('boundaryId')===selectedBoundaryId;const color=active?'#dc2626':feature.getProperty('color') as string;return {strokeColor:color,fillColor:color,strokeWeight:active?5:feature.getProperty('level')==='zone'?4:2,strokeOpacity:feature.getProperty('derived')&&!active?0:1,fillOpacity:active?.22:.04,zIndex:active?4:(feature.getProperty('level')==='zone'?2:1),clickable:interactive};};
+  const borderStyle=(feature:google.maps.Data.Feature)=>{
+    const boundaryId=feature.getProperty('boundaryId') as string;
+    const active=!!selectedBoundaryId&&boundaryId===selectedBoundaryId;
+    const hovered=!!hoveredBoundaryId&&boundaryId===hoveredBoundaryId;
+    return {...boundaryAppearance({color:feature.getProperty('color') as string,level:feature.getProperty('level') as 'zone'|'ward'|undefined,derived:!!feature.getProperty('derived'),active,hovered,hasWards,shadeMode,spotlight}),clickable:interactive};
+  };
   borders.setStyle(borderStyle);
   const boundaryById=new Map<string,MapBoundary>();
   for(const boundary of boundaries){
@@ -77,7 +88,11 @@ export function renderGoogleMap(maps:typeof google.maps,map:google.maps.Map,entr
       dashes.push(line);listeners.push(line.addListener('mouseover',(event:google.maps.MapMouseEvent)=>tip(label,event.latLng)),line.addListener('mouseout',()=>tooltip.close()));
     }
   }
-  listeners.push(borders.addListener('mouseover',(event:google.maps.Data.MouseEvent)=>tip(event.feature.getProperty('label') as string,event.latLng)),borders.addListener('mouseout',()=>tooltip.close()),borders.addListener('click',(event:google.maps.Data.MouseEvent)=>{const b=boundaryById.get(event.feature.getProperty('boundaryId') as string);if(b&&onSelectBoundary)onSelectBoundary(b);}));
+  listeners.push(
+    borders.addListener('mouseover',(event:google.maps.Data.MouseEvent)=>{hoveredBoundaryId=event.feature.getProperty('boundaryId') as string;borders.setStyle(borderStyle);tip(event.feature.getProperty('label') as string,event.latLng);}),
+    borders.addListener('mouseout',()=>{if(hoveredBoundaryId){hoveredBoundaryId='';borders.setStyle(borderStyle);}tooltip.close();}),
+    borders.addListener('click',(event:google.maps.Data.MouseEvent)=>{const b=boundaryById.get(event.feature.getProperty('boundaryId') as string);if(b&&onSelectBoundary)onSelectBoundary(b);})
+  );
 
   let uncoveredFeatures:google.maps.Data.Feature[]=[],uncoveredById=new Map<string,UncoveredRoad>();
   let canRemoveUncovered=!!uncoveredOptions?.canRemove,onRemoveUncovered=uncoveredOptions?.onRemove;
@@ -113,13 +128,48 @@ export function renderGoogleMap(maps:typeof google.maps,map:google.maps.Map,entr
   );
 
   class Pin extends maps.OverlayView{
-    constructor(private point:[number,number],private button:HTMLButtonElement){super();this.setMap(map);}
-    onAdd(){this.getPanes()?.overlayMouseTarget.appendChild(this.button);maps.OverlayView.preventMapHitsAndGesturesFrom(this.button);}
-    draw(){const pixel=this.getProjection()?.fromLatLngToDivPixel(new maps.LatLng(...this.point));if(pixel){this.button.style.left=`${pixel.x}px`;this.button.style.top=`${pixel.y}px`;}}
-    onRemove(){this.button.remove();}
+    constructor(private point:[number,number],private element:HTMLElement){super();this.setMap(map);}
+    onAdd(){this.getPanes()?.overlayMouseTarget.appendChild(this.element);if(this.element.tagName==='BUTTON')maps.OverlayView.preventMapHitsAndGesturesFrom(this.element);}
+    draw(){const pixel=this.getProjection()?.fromLatLngToDivPixel(new maps.LatLng(...this.point));if(pixel){this.element.style.left=`${pixel.x}px`;this.element.style.top=`${pixel.y}px`;}}
+    onRemove(){this.element.remove();}
   }
+  let spotlightLayer:google.maps.Data|null=null;
+  const syncSpotlight=()=>{
+    halos.forEach(line=>line.setMap(null));halos.length=0;
+    if(spotlightLayer){spotlightLayer.setMap(null);spotlightLayer=null;}
+    if(!spotlight||!boundaries.length)return;
+    const maskGeom=boundarySpotlightMask(boundaries.map(b=>b.geometry));
+    if(maskGeom){
+      spotlightLayer=new maps.Data({map});
+      spotlightLayer.setStyle(()=>({fillColor:'#0f172a',fillOpacity:spotlightMaskOpacity(shadeMode),strokeWeight:0,strokeOpacity:0,zIndex:0,clickable:false}));
+      spotlightLayer.addGeoJson({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:maskGeom}]});
+    }
+    for(const boundary of boundaries){
+      for(const ring of polygonRings(boundary.geometry)){
+        halos.push(new maps.Polyline({map,path:ring.map(p=>({lat:p[1],lng:p[0]})),strokeColor:'#ffffff',strokeWeight:7,strokeOpacity:0.85,zIndex:1,clickable:false}));
+      }
+    }
+  };
+  syncSpotlight();
   let pins:Pin[]=[];
   let beatPins:Pin[]=[];
+  let boundaryLabels:Pin[]=[];
+  const renderBoundaryLabels=()=>{
+    boundaryLabels.forEach(pin=>pin.setMap(null));boundaryLabels=[];
+    if(!showLabels||compact)return;
+    const zoom=map.getZoom()||12;
+    if(boundaries.length>15&&zoom<11)return;
+    for(const boundary of boundaries){
+      if(hasWards&&boundary.level==='zone')continue;
+      const center=boundaryCentroid(boundary.geometry);
+      if(!center)continue;
+      const badge=document.createElement('span');
+      badge.className='boundary-map-label';
+      badge.style.setProperty('--boundary-color',boundaryColor(boundary.id));
+      badge.textContent=shortBoundaryLabel(boundary.name);
+      boundaryLabels.push(new Pin(center,badge));
+    }
+  };
   const renderBeatPins=()=>{
     beatPins.forEach(pin=>pin.setMap(null));beatPins=[];
     if(compact)return;
@@ -167,9 +217,9 @@ export function renderGoogleMap(maps:typeof google.maps,map:google.maps.Map,entr
       button.setAttribute('aria-label',button.title);pins.push(new Pin(point,button));
     }
   };
-  renderPins();renderBeatPins();listeners.push(map.addListener('zoom_changed',renderPins),maps.event.addListenerOnce(map,'idle',renderPins));
+  renderPins();renderBeatPins();renderBoundaryLabels();listeners.push(map.addListener('zoom_changed',()=>{renderPins();renderBoundaryLabels();}),maps.event.addListenerOnce(map,'idle',()=>{renderPins();renderBoundaryLabels();}));
   const focus=initialMapFocusPoints(entries,boundaries,focusAssets);
   const fitListener=fitGoogleMap(maps,map,focus,15);if(fitListener)listeners.push(fitListener);
-  return Object.assign(()=>{listeners.forEach(listener=>listener.remove());[...pins,...beatPins].forEach(pin=>pin.setMap(null));dashes.forEach(line=>line.setMap(null));routes.setMap(null);borders.setMap(null);uncovered.setMap(null);tooltip.close();picker.close();},
-    {select:(key:string)=>{selectedKey=key;tooltip.close();routes.setStyle(routeStyle);renderBeatPins();},selectBoundary:(id:string,handler?:(boundary:MapBoundary)=>void)=>{selectedBoundaryId=id;onSelectBoundary=handler;borders.setStyle(borderStyle);},setUncoveredRoads,setInteractive:(value:boolean)=>{interactive=value;routes.setStyle(routeStyle);borders.setStyle(borderStyle);uncovered.setStyle(uncoveredStyle);}});
+  return Object.assign(()=>{listeners.forEach(listener=>listener.remove());[...pins,...beatPins,...boundaryLabels].forEach(pin=>pin.setMap(null));dashes.forEach(line=>line.setMap(null));halos.forEach(line=>line.setMap(null));spotlightLayer?.setMap(null);routes.setMap(null);borders.setMap(null);uncovered.setMap(null);tooltip.close();picker.close();},
+    {select:(key:string)=>{selectedKey=key;tooltip.close();routes.setStyle(routeStyle);renderBeatPins();},selectBoundary:(id:string,handler?:(boundary:MapBoundary)=>void)=>{selectedBoundaryId=id;onSelectBoundary=handler;borders.setStyle(borderStyle);},setUncoveredRoads,setBoundaryOptions:(opts:BoundaryRenderOptions)=>{if(opts.shadeMode!==undefined)shadeMode=opts.shadeMode;if(opts.showLabels!==undefined)showLabels=opts.showLabels;if(opts.spotlight!==undefined)spotlight=opts.spotlight;borders.setStyle(borderStyle);syncSpotlight();renderBoundaryLabels();},setInteractive:(value:boolean)=>{interactive=value;routes.setStyle(routeStyle);borders.setStyle(borderStyle);uncovered.setStyle(uncoveredStyle);}});
 }

@@ -96,7 +96,7 @@ export function BoundaryUpload({cityId,onClose}:{cityId:string;onClose:()=>void}
 
       {!!boundaries.length&&<div className="space-y-2">
         {!rows.length&&<p className="text-xs text-slate-600">Click any boundary polygon on the map (or select one from the list below) to edit its Zone &amp; Ward assignment.</p>}
-        <div className="map-explorer"><CityMap assets={[]} onSelect={()=>{}} boundaries={boundaries} selectedBoundaryId={!rows.length?(editing?.id||''):''} onSelectBoundary={b=>{if(rows.length)return;const node=nodes.find(n=>n.id===b.id);if(node)beginEdit(node);}}/></div>
+        <div className="map-explorer"><CityMap assets={[]} onSelect={()=>{}} boundaries={boundaries} boundaryShadeMode="strong" showBoundaryLabels selectedBoundaryId={!rows.length?(editing?.id||''):''} onSelectBoundary={b=>{if(rows.length)return;const node=nodes.find(n=>n.id===b.id);if(node)beginEdit(node);}}/></div>
       </div>}
 
       {!rows.length&&editing&&<div className="border-2 border-indigo-200 bg-indigo-50/40 rounded-xl p-4 space-y-3" role="region" aria-label="Edit boundary Zone and Ward">

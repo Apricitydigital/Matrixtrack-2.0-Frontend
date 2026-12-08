@@ -343,3 +343,64 @@ test('cityBoundaryGeometries collects zone and uncovered ward boundaries for who
  assert.ok(Math.min(...xs)>=75.78-1e-6);
  assert.ok(Math.max(...xs)<=75.782+1e-6);
 });
+
+test('boundary enhancement: My-Maps shade hierarchy, hover highlight, spotlight mask and ward labels',()=>{
+ const saved=global.document,f=scene();global.document=f.document;
+ const {renderGoogleMap}=require('../src/services/googleMapRenderer.ts');
+ const {boundaryAppearance,boundaryCentroid,boundaryColor,boundarySpotlightMask,shortBoundaryLabel}=require('../src/services/operationsMap.ts');
+ const wardPoly={type:'Polygon',coordinates:[[[75.77,23.17],[75.79,23.17],[75.79,23.19],[75.77,23.19],[75.77,23.17]]]};
+ const zonePoly={type:'Polygon',coordinates:[[[75.75,23.15],[75.82,23.15],[75.82,23.22],[75.75,23.22],[75.75,23.15]]]};
+ try{
+  assert.equal(boundaryAppearance({color:'#ea580c',level:'ward',hasWards:true,shadeMode:'auto'}).fillOpacity,0.26);
+  assert.equal(boundaryAppearance({color:'#ea580c',level:'ward',hasWards:true,shadeMode:'strong'}).fillOpacity,0.38);
+  assert.equal(boundaryAppearance({color:'#7c3aed',level:'zone',hasWards:true,shadeMode:'auto'}).fillOpacity,0.03);
+  assert.equal(shortBoundaryLabel('Ward 51 - P. Deendayal (from 1/1 wards)'),'Ward 51');
+  const center=boundaryCentroid(wardPoly);
+  assert.ok(center&&Math.abs(center[0]-23.18)<1e-6&&Math.abs(center[1]-75.78)<1e-6);
+
+  const mask=boundarySpotlightMask([wardPoly]);
+  assert.equal(mask.coordinates.length,2);
+  assert.deepEqual(mask.coordinates[0][0],[-180,-85]);
+  assert.equal(boundaryColor('w51').startsWith('#'),true);
+
+  const boundaries=[
+   {id:'z1',name:'Zone 1',level:'zone',geometry:zonePoly},
+   {id:'w51',name:'Ward 51 - P. Deendayal',level:'ward',geometry:wardPoly},
+  ];
+  const dispose=renderGoogleMap(f.maps,f.map,[],boundaries,()=>{},false,false,undefined,{shadeMode:'auto',showLabels:true,spotlight:false});
+  const [zoneFeature,wardFeature]=f.layers[1].features;
+  assert.equal(f.layers[1].style(zoneFeature).fillOpacity,0.03);
+  assert.equal(f.layers[1].style(wardFeature).fillOpacity,0.26);
+
+  f.layers[1].handlers.mouseover({feature:wardFeature,latLng:new f.maps.LatLng(23.18,75.78)});
+  assert.equal(f.layers[1].style(wardFeature).fillOpacity,0.4);
+  assert.equal(f.layers[1].style(wardFeature).strokeWeight,4);
+  f.layers[1].handlers.mouseout();
+  assert.equal(f.layers[1].style(wardFeature).fillOpacity,0.26);
+
+  const labels=f.nodes.filter(n=>!n.removed&&n.className==='boundary-map-label');
+  assert.equal(labels.length,1);
+  assert.equal(labels[0].textContent,'Ward 51');
+
+  dispose.setBoundaryOptions({spotlight:true,shadeMode:'strong'});
+  assert.equal(f.layers[3].features.length,1,'spotlight dim mask created after uncovered layer');
+  assert.equal(f.layers[3].style(f.layers[3].features[0]).clickable,false);
+  assert.equal(f.layers[3].style(f.layers[3].features[0]).fillOpacity,0.26);
+  assert.ok(f.lines.some(l=>l.options.strokeColor==='#ffffff'&&l.options.strokeWeight===7));
+  assert.equal(f.layers[1].style(wardFeature).fillOpacity,0.28);
+
+  const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+  const {OperationalMap}=require('../src/components/map/OperationalMap.tsx');
+  const {matrixStore}=require('../src/services/store.ts');
+  const origGetDateRange=matrixStore.getDateRange;
+  matrixStore.getDateRange=()=>({from:'2026-12-08',to:'2026-12-08'});
+  try{
+   const html=renderToStaticMarkup(React.createElement(OperationalMap,{reports:[],onSelectReport(){},cityId:'city-1',currentUser:{id:'u1',name:'Admin',email:'',phone:'',role:'CITY_ADMIN',cityId:'city-1',status:'active',createdAt:''}}));
+   assert.match(html,/Boundary shading options/);
+   assert.match(html,/aria-pressed="true"[^>]*>Auto/);
+   assert.match(html,/aria-pressed="true"[^>]*>Ward labels/);
+  }finally{matrixStore.getDateRange=origGetDateRange;}
+
+  dispose();
+ }finally{global.document=saved;}
+});
