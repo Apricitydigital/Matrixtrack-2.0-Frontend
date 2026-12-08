@@ -182,9 +182,9 @@ body:has(.workspace-app) { overflow: hidden !important; height: 100svh; }
 .personnel-directory table td:first-child p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .personnel-directory table td:last-child button { white-space: nowrap; }
 
-/* Nine explicitly sized columns keep dates readable and actions visible. */
-.personnel-directory table{table-layout:fixed;min-width:1460px;width:100%}
-.personnel-directory table th:nth-child(1){width:210px}.personnel-directory table th:nth-child(2){width:110px}.personnel-directory table th:nth-child(3){width:110px}.personnel-directory table th:nth-child(4){width:180px}.personnel-directory table th:nth-child(5){width:190px}.personnel-directory table th:nth-child(6){width:100px}.personnel-directory table th:nth-child(7),.personnel-directory table th:nth-child(8){width:140px}.personnel-directory table th:nth-child(9){width:180px}
+/* Eleven explicitly sized columns keep dates readable and actions visible inside the scroll wrapper. */
+.personnel-directory table{table-layout:fixed;min-width:1700px;width:100%}
+.personnel-directory table th:nth-child(1){width:200px}.personnel-directory table th:nth-child(2){width:120px}.personnel-directory table th:nth-child(3){width:130px}.personnel-directory table th:nth-child(4){width:155px}.personnel-directory table th:nth-child(5){width:140px}.personnel-directory table th:nth-child(6){width:155px}.personnel-directory table th:nth-child(7){width:170px}.personnel-directory table th:nth-child(8){width:115px}.personnel-directory table th:nth-child(9),.personnel-directory table th:nth-child(10){width:150px}.personnel-directory table th:nth-child(11){width:215px}
 .workspace-app main .personnel-directory table td{height:auto;min-width:0;padding:12px 14px;line-height:1.4;font-size:14px;overflow-wrap:normal}.personnel-directory table td p{margin:4px 0 0}.personnel-directory table td:nth-child(7),.personnel-directory table td:nth-child(8){font-size:12px;white-space:normal;overflow-wrap:normal}.personnel-directory .personnel-actions{position:sticky;right:0;background:var(--surface,#fff);box-shadow:-5px 0 8px #173f5307;z-index:1}.personnel-directory thead .personnel-actions{z-index:2;background:var(--surface-soft,#f8fafc)}
 .action-evidence-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
 .action-evidence-gallery figure{margin:0;border:1px solid var(--border,#dce7ec);border-radius:10px;overflow:hidden}
