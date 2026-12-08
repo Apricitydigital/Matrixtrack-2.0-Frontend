@@ -166,6 +166,8 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
   const [isSidebarMobileOpen, setIsSidebarMobileOpen] = useState(false);
   const [noticeRequest,setNoticeRequest]=useState(0),[noticeCount,setNoticeCount]=useState(0);
   const [reportIntent,setReportIntent]=useState(inspectionDrillFilters());
+  const [focusedBeatId, setFocusedBeatId] = useState('');
+  useEffect(() => { setFocusedBeatId(''); }, [currentCityId]);
   useEffect(() => {
     document.querySelector('main')?.scrollTo({ top: 0, behavior: 'instant' });
   }, [activePageId,currentCityId]);
@@ -466,6 +468,8 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
               selectedCityName={effectiveCity.name}
               cityId={effectiveCity.id}
               currentUser={currentUser}
+              initialBeatId={focusedBeatId}
+              onConsumeInitialBeat={() => setFocusedBeatId('')}
             />
           )}
 
@@ -494,6 +498,8 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
                 title: `Bulk Import Sweeping Beats - ${effectiveCity.name}`
               })}
               onRefresh={() => setStoreRevision(r => r + 1)}
+              initialBeatId={focusedBeatId}
+              onConsumeInitialBeat={() => setFocusedBeatId('')}
             />
           )}
 
@@ -545,7 +551,7 @@ export function Dashboard({ initialPage }: { initialPage?: string } = {}) {
 
 
           {['comm_user_perf','ulb_user_perf','ca_user_perf'].includes(activePageId) && <UserPerformance city={effectiveCity} users={users} zones={zones} wards={wards}/>}
-          {['comm_employee_perf','ulb_employee_perf','ca_employee_perf'].includes(activePageId) && <EmployeePerformance key={effectiveCity.id} city={effectiveCity} onSelectReport={setInspectedReportId}/>}
+          {['comm_employee_perf','ulb_employee_perf','ca_employee_perf'].includes(activePageId) && <EmployeePerformance key={effectiveCity.id} city={effectiveCity} onSelectReport={setInspectedReportId} onSelectBeat={(beat) => { setFocusedBeatId(beat.id); setActivePageId(currentRole === 'CITY_ADMIN' ? 'ca_beats' : currentRole === 'ULB_OFFICER' ? 'ulb_map' : 'comm_map'); }} />}
 
           {activePageId==='ulb_dashboard'&&<UlbDashboard onInspectZone={(zone,ward='',module='all',status='all')=>{setReportIntent(inspectionDrillFilters(zone,ward,module,status));navigate('ulb_inspection_perf');}} city={effectiveCity} zones={zones} wards={wards} currentUser={currentUser} onNavigate={navigate} onSelectReport={setInspectedReportId} noticeRequest={noticeRequest} onNoticeCount={setNoticeCount} onNoticeHandled={()=>setNoticeRequest(0)}/>}
           {/* ================= COMMISSIONER PAGES ================= */}

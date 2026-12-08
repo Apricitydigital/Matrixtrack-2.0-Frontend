@@ -83,3 +83,19 @@ test('selectEmployeeRows filters and sorts by submitted Daroga reports',()=>{
  assert.deepEqual(Array.from(selectEmployeeRows(list,{...emptyEmployeeFilters,reports:'none'}),r=>r.userId),['e1']);
  assert.deepEqual(Array.from(selectEmployeeRows(list,{...emptyEmployeeFilters,sort:'reports_desc'}),r=>r.userId),['e3','e2','e1']);
 });
+
+test('employeeSummary computes daily average present and attendance rate across received sheet days',()=>{
+ const list=[
+  employee('e1',{name:'E1',presentDays:4,matchedDays:5,todayState:'no_data'}),
+  employee('e2',{name:'E2',presentDays:3,matchedDays:5,todayState:'no_data'}),
+  employee('e3',{name:'E3',presentDays:0,matchedDays:0,todayState:'no_data'}),
+ ];
+ const rangeSummary=employeeSummary(list,5);
+ assert.equal(rangeSummary.presentToday,0);
+ assert.equal(rangeSummary.avgPresentPerDay,1);
+ assert.equal(rangeSummary.avgAttendanceRate,70);
+ assert.equal(rangeSummary.presentEmployees,2);
+ const noSheet=employeeSummary(list,0);
+ assert.equal(noSheet.avgPresentPerDay,0);
+ assert.deepEqual(Array.from(selectEmployeeRows(list,{...emptyEmployeeFilters,attendance:'present'}),r=>r.userId),['e1','e2']);
+});

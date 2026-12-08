@@ -14,8 +14,8 @@ import { api, writeApi } from '../../services/api';
 import { matrixStore } from '../../services/store';
 import { formatDate } from '../reports/ReportDocument';
 const SHOW_OPERATIONAL_MAP_BOUNDARIES = true;
-interface Props {reports:OperationalReport[];onSelectReport:(id:string)=>void;selectedCityName?:string;cityId?:string;currentUser:User;}
-export function OperationalMap({reports,onSelectReport,selectedCityName,cityId,currentUser}:Props) {
+interface Props {reports:OperationalReport[];onSelectReport:(id:string)=>void;selectedCityName?:string;cityId?:string;currentUser:User;initialBeatId?:string;onConsumeInitialBeat?:()=>void;}
+export function OperationalMap({reports,onSelectReport,selectedCityName,cityId,currentUser,initialBeatId,onConsumeInitialBeat}:Props) {
   const [data,setData]=useState<any>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[revision,setRevision]=useState(0),[opening,setOpening]=useState(false),[reportError,setReportError]=useState('');
   const [zone,setZone]=useState(''),[ward,setWard]=useState(''),[modules,setModules]=useState(Object.keys(MODULE_LABELS)),[status,setStatus]=useState('all'),[search,setSearch]=useState(''),[staff,setStaff]=useState(''),[selected,setSelected]=useState('');
   const [peopleView,setPeopleView]=useState<MapTeamRole|null>(null),[staffRole,setStaffRole]=useState<MapTeamRole|''>('');
@@ -46,6 +46,7 @@ export function OperationalMap({reports,onSelectReport,selectedCityName,cityId,c
   useEffect(()=>{if(peopleView&&typeof document!=='undefined')document.getElementById('map-team-list')?.scrollIntoView?.({behavior:'smooth',block:'start'});},[peopleView]);
   useEffect(()=>{if(staff&&staffRole&&typeof document!=='undefined')document.getElementById('city-operations-map')?.scrollIntoView?.({behavior:'smooth',block:'start'});},[staff,staffRole]);
   useEffect(()=>{setZone('');setWard('');setStaff('');setStaffRole('');setPeopleView(null);},[scope]);
+  useEffect(()=>{if(!initialBeatId||!data||!assets.length)return;const match=assets.find(a=>a.id===initialBeatId&&a.module==='sweeping')||assets.find(a=>a.id===initialBeatId);if(!match)return;setModules(prev=>prev.includes(match.module)?prev:[...prev,match.module]);if(match.zoneId)setZone(match.zoneId);if(match.wardId)setWard(match.wardId);setSelected(match.key);onConsumeInitialBeat?.();},[initialBeatId,data,assets]);
   useEffect(()=>{if(staffRole&&!people.some(p=>p.id===staff&&p.role===staffRole)){setStaff('');setStaffRole('');setSelected('');}},[people,staff,staffRole]);
   const located=useMemo(()=>filtered.filter(a=>(a.coordinates&&validCoordinates(...a.coordinates))||geometryPoints(a.geometry).length||beatDetails(a).points.length),[filtered]);
   const current=filtered.find(a=>a.key===selected),showAssetCard=!!current;const paging=usePagination(filtered,modules.join()+status+staff+staffRole+search+zone+ward+date);

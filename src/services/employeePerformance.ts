@@ -41,8 +41,12 @@ export function selectEmployeeRows(rows:EmployeePerformanceRow[],filter:Employee
     return (av===null||bv===null?0:(filter.sort.endsWith('desc')?bv-av:av-bv))||a.name.localeCompare(b.name,'en',{numeric:true});
   });
 }
-export function employeeSummary(rows:EmployeePerformanceRow[]) {
-  return {total:rows.length,presentToday:rows.filter(r=>r.todayState==='present').length,under:rows.filter(r=>r.allocation==='under').length,met:rows.filter(r=>r.allocation==='met').length,unassigned:rows.filter(r=>r.allocation==='unassigned').length,missing:rows.filter(r=>r.allocation==='missing_length').length,withReports:rows.filter(r=>employeeReportCount(r)>0).length};
+export function employeeSummary(rows:EmployeePerformanceRow[], receivedDatesCount=0) {
+  const presentTotal=rows.reduce((sum,r)=>sum+r.presentDays,0);
+  const matchedTotal=rows.reduce((sum,r)=>sum+r.matchedDays,0);
+  const avgPresentPerDay=receivedDatesCount>0?Math.round(presentTotal/receivedDatesCount):0;
+  const avgAttendanceRate=matchedTotal>0?Number(((presentTotal/matchedTotal)*100).toFixed(1)):null;
+  return {total:rows.length,presentToday:rows.filter(r=>r.todayState==='present').length,avgPresentPerDay,avgAttendanceRate,presentEmployees:rows.filter(r=>r.presentDays>0).length,under:rows.filter(r=>r.allocation==='under').length,met:rows.filter(r=>r.allocation==='met').length,unassigned:rows.filter(r=>r.allocation==='unassigned').length,missing:rows.filter(r=>r.allocation==='missing_length').length,withReports:rows.filter(r=>employeeReportCount(r)>0).length};
 }
 export function employeeExportRows(rows:EmployeePerformanceRow[]) {
   return rows.map(r=>[r.name,r.employeeId,r.assignments.map(b=>b.zone).filter((n,i,a)=>a.indexOf(n)===i).join('; '),r.assignments.map(b=>b.ward).filter((n,i,a)=>a.indexOf(n)===i).join('; '),r.beatCount,r.totalMeters===null?null:Number(r.totalMeters.toFixed(2)),ALLOCATION_LABELS[r.allocation],r.shortfallMeters===null?null:Number(r.shortfallMeters.toFixed(2)),r.missingLengths,r.presentDays,r.absentDays,r.notFoundDays,r.noDataDays,r.reviewDays,r.otherDays,r.attendancePercent===null?null:Number(r.attendancePercent.toFixed(1)),r.lastPresentDate,DAY_LABELS[r.todayState]||r.todayState]);

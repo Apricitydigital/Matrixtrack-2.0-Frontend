@@ -13,7 +13,7 @@ import {Plus,Upload,Search,Users,Trash2} from 'lucide-react';
 const WardBeatAssignment=lazy(()=>import('./WardBeatAssignment').then(m=>({default:m.WardBeatAssignment})));
 const BeatWorkspace=lazy(()=>import('./BeatWorkspace').then(m=>({default:m.BeatWorkspace})));
 
-export function AreasBeats({city,beats,zones,wards,users,onRefresh}:{city:City;beats:Beat[];zones:Zone[];wards:Ward[];users:User[];currentUser:User;onOpenImport:()=>void;onRefresh:()=>void}){
+export function AreasBeats({city,beats,zones,wards,users,onRefresh,initialBeatId,onConsumeInitialBeat}:{city:City;beats:Beat[];zones:Zone[];wards:Ward[];users:User[];currentUser:User;onOpenImport:()=>void;onRefresh:()=>void;initialBeatId?:string;onConsumeInitialBeat?:()=>void}){
  const [mode,setMode]=useState<'area'|'beat'|'import'|'assign'|null>(null),[zone,setZone]=useState(''),[ward,setWard]=useState(''),[area,setArea]=useState(''),[name,setName]=useState(''),[areaType,setAreaType]=useState('RESIDENTIAL'),[file,setFile]=useState<File|undefined>(),[search,setSearch]=useState(''),[filter,setFilter]=useState('all'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[candidates,setCandidates]=useState<any[]>([]),[beatId,setBeatId]=useState(''),[assignee,setAssignee]=useState('');
  const [wardAssignment,setWardAssignment]=useState(false),[savedMessage,setSavedMessage]=useState('');
  const [workspace,setWorkspace]=useState<Beat|null>(null);const [employeeFlow,setEmployeeFlow]=useState(false);
@@ -30,6 +30,7 @@ export function AreasBeats({city,beats,zones,wards,users,onRefresh}:{city:City;b
  const toggleBeatSelection=(id:string)=>setSelectedBeatIds(prev=>{const next=new Set(prev);if(next.has(id))next.delete(id);else next.add(id);return next;});
  const [deleteRequest,setDeleteRequest]=useState<{cityId:string;beats:Beat[];scope:string}|null>(null);
  useEffect(()=>{setSelectedBeatIds(new Set());setDeleteRequest(null);},[city.id]);
+ useEffect(()=>{if(!initialBeatId)return;const match=cityBeats.find(b=>b.id===initialBeatId);if(!match)return;setWorkspace(match);setEmployeeFlow(false);setOpenWards(prev=>{const next=new Set(prev);next.add(`${match.zoneId}|${match.wardId}`);return next;});onConsumeInitialBeat?.();},[initialBeatId,beats,city.id]);
  useEffect(()=>{const active=new Set(cityBeats.map(b=>b.id));setSelectedBeatIds(previous=>{const next=new Set([...previous].filter(id=>active.has(id)));return next.size===previous.size?previous:next;});},[beats,city.id]);
  const requestDelete=(items:Beat[],scope:string)=>{if(deletingBeats||!items.length)return;setError('');setSavedMessage('');setDeleteRequest({cityId:city.id,beats:[...items],scope});};
  const removeSelectedBeats=()=>requestDelete(cityBeats.filter(b=>selectedBeatIds.has(b.id)),'Selected Beats');
