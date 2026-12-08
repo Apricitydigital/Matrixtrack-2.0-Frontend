@@ -96,12 +96,13 @@ const ModuleWorkspace=lazy(()=>import('./pages/modules/ModuleWorkspace').then(m=
 
 export default function App() {
   const [, update] = useState(0);
-  const [restoring, setRestoring] = useState(Boolean(getToken()));
+  // After /login the store is already signed in and loaded: don't fetch the session twice.
+  const [restoring, setRestoring] = useState(Boolean(getToken()) && !matrixStore.currentUser);
   useEffect(() => {
     const unsubscribe = matrixStore.subscribe(() => update(r => r + 1));
     const expired = () => { matrixStore.logout(); window.location.replace('/login?ended=1'); };
     window.addEventListener('matrixtrack:session-expired', expired);
-    if (getToken()) matrixStore.initialize().catch(() => window.location.replace('/login')).finally(() => setRestoring(false));
+    if (getToken() && !matrixStore.currentUser) matrixStore.initialize().catch(() => window.location.replace('/login')).finally(() => setRestoring(false));
     return () => { unsubscribe(); window.removeEventListener('matrixtrack:session-expired', expired); };
   }, []);
   useEffect(()=>{if(matrixStore.currentUser?.role==='ULB_OFFICER')preloadUlbPage('ulb_dashboard');else if(matrixStore.currentUser?.role==='CITY_ADMIN')preloadCityAdminPage('ca_dashboard');},[matrixStore.currentUser?.role]);

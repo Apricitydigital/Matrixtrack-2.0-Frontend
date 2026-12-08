@@ -19,6 +19,8 @@ export default function LoginClient() {
   const [error, setError] = useState('');
   useEffect(() => {
     initializeTheme();
+    // Warm the dashboard bundle while the user types, so the jump after sign-in is instant.
+    router.prefetch('/'); void import('../../src/App');
     if (new URLSearchParams(location.search).has('ended')) setError('Session expired. Please sign in again.');
   }, []);
 
@@ -36,12 +38,11 @@ export default function LoginClient() {
         return;
       }
       await matrixStore.login(id, password, String(new FormData(event.currentTarget as HTMLFormElement).get('newPassword') || '') || undefined);
-      setPassword('');
+      // Keep the spinner on (no finally reset) until the dashboard replaces this page.
       // Fixed destinations (no ?next=): "/" is the real app now that mt_portal is set; it adds #comm_dashboard / #ulb_dashboard.
       router.push('/');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sign in failed.');
-    } finally {
       setSubmitting(false);
     }
   };
