@@ -28,3 +28,58 @@ test('all three dashboards grant and route to Employee Performance without bulk 
  }
  assert.equal(canAccessPage('ULB_OFFICER','ca_employee_perf'),false);
 });
+
+test('benchmark evaluates each beat without rounding and preserves known shortfalls when another length is missing',()=>{
+ const classify=service.classifyEmployeeBeats;
+ const result=classify(employee('A',{assignments:[{meters:699.6},{meters:900},{meters:null}]}));
+ assert.equal(result.allocation,'under');assert.equal(result.missingLengths,1);assert.ok(Math.abs(result.shortfallMeters-0.4)<1e-8);
+ assert.equal(classify(employee('B',{assignments:[{meters:700},{meters:701}]})).allocation,'met');
+ assert.equal(classify(employee('C',{assignments:[{meters:700},{meters:null}]})).allocation,'missing_length');
+ assert.equal(classify(employee('D',{assignments:[]})).allocation,'unassigned');
+});
+
+test('selectSweepingBenchmark summarizes employee-wise and beat-level shortfall within selected geography',()=>{
+ const summary=service.selectSweepingBenchmark([
+  employee('A',{name:'Asha',assignments:[{id:'b1',name:'Beat 1',zoneId:'z1',wardId:'w1',zone:'Z1',ward:'W1',segmentCount:1,meters:450},{id:'b2',name:'Beat 2',zoneId:'z1',wardId:'w1',zone:'Z1',ward:'W1',segmentCount:1,meters:850}]}),
+  employee('B',{name:'Bala',assignments:[{id:'b3',name:'Beat 3',zoneId:'z1',wardId:'w2',zone:'Z1',ward:'W2',segmentCount:1,meters:700}]}),
+  employee('C',{name:'Chitra',assignments:[{id:'b4',name:'Beat 4',zoneId:'z2',wardId:'w3',zone:'Z2',ward:'W3',segmentCount:1,meters:300}]}),
+  employee('D',{name:'Deepa',assignments:[{id:'b5',name:'Beat 5',zoneId:'z1',wardId:'w1',zone:'Z1',ward:'W1',segmentCount:1,meters:null}]}),
+ ],{zoneIds:['z1'],threshold:700});
+ assert.equal(summary.employeesInScope,3);
+ assert.equal(summary.employeesBelow,1);
+ assert.equal(summary.employeesMet,1);
+ assert.equal(summary.employeesMissing,1);
+ assert.equal(summary.missingLengthBeats,1);
+ assert.equal(summary.belowBeats.length,1);
+ assert.equal(summary.belowBeats[0].employee.name,'Asha');
+ assert.equal(summary.belowBeats[0].shortfallMeters,250);
+});
+
+test('attachBeatReportsFromVisits maps Daroga sweeping reports per employee and respects shared beat ownership',()=>{
+ const emp=employee('emp-1',{assignments:[
+  {id:'b-shared',name:'Beat 33',code:null,wardId:'w1',zoneId:'z1',ward:'W1',zone:'Z1',segmentCount:1,meters:400},
+  {id:'b-single',name:'Beat 29',code:null,wardId:'w1',zoneId:'z1',ward:'W1',zone:'Z1',segmentCount:1,meters:500},
+  {id:'b-empty',name:'Beat 32',code:null,wardId:'w1',zoneId:'z1',ward:'W1',zone:'Z1',segmentCount:1,meters:300},
+ ]});
+ const result=service.attachBeatReportsFromVisits(emp,[
+  {module:'sweeping',assetId:'b-shared',raw:{id:'rep-mine',beatId:'b-shared',status:'PENDING_QC',createdAt:'2026-12-07T08:00:00Z',createdBy:'Daroga One',assignedEmployees:[{id:'emp-1'}]}},
+  {module:'sweeping',assetId:'b-shared',raw:{id:'rep-other',beatId:'b-shared',status:'QC_APPROVED',createdAt:'2026-12-07T09:00:00Z',createdBy:'Daroga One',assignedEmployees:[{id:'emp-2'}]}},
+  {module:'sweeping',assetId:'b-shared',raw:{id:'rep-unassigned',beatId:'b-shared',status:'SUBMITTED',createdAt:'2026-12-07T10:00:00Z',createdBy:'Daroga One',assignedEmployees:[]}},
+  {module:'sweeping',assetId:'b-single',raw:{id:'rep-legacy',beatId:'b-single',status:'QC_APPROVED',createdAt:'2026-12-06T07:00:00Z',createdBy:'Daroga Two',assignedEmployees:[]}},
+ ],{'b-shared':2,'b-single':1});
+ assert.deepEqual(Array.from(result.assignments[0].reports,r=>r.id),['rep-mine']);
+ assert.equal(result.assignments[0].reports[0].submittedByName,'Daroga One');
+ assert.deepEqual(Array.from(result.assignments[1].reports,r=>r.id),['rep-legacy']);
+ assert.equal(result.assignments[2].reports.length,0);
+});
+
+test('selectEmployeeRows filters and sorts by submitted Daroga reports',()=>{
+ const list=[
+  employee('e1',{name:'E1',assignments:[{id:'b1',reports:[]}]}),
+  employee('e2',{name:'E2',assignments:[{id:'b2',reports:[{id:'r1',status:'SUBMITTED',createdAt:'2026-12-08T03:00:00Z'}]}]}),
+  employee('e3',{name:'E3',assignments:[{id:'b3',reports:[{id:'r2',status:'SUBMITTED',createdAt:'2026-12-08T03:00:00Z'},{id:'r3',status:'QC_APPROVED',createdAt:'2026-12-07T03:00:00Z'}]}]}),
+ ];
+ assert.deepEqual(Array.from(selectEmployeeRows(list,{...emptyEmployeeFilters,reports:'submitted'}),r=>r.userId),['e2','e3']);
+ assert.deepEqual(Array.from(selectEmployeeRows(list,{...emptyEmployeeFilters,reports:'none'}),r=>r.userId),['e1']);
+ assert.deepEqual(Array.from(selectEmployeeRows(list,{...emptyEmployeeFilters,sort:'reports_desc'}),r=>r.userId),['e3','e2','e1']);
+});
