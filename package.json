@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "dev:vite": "vite --port=3000 --host=0.0.0.0",
-    "build": "npm run build:demo && next build",
+    "build": "npm run build:demo && node -e \"for (const f of ['index.html', 'landing.html']) require('fs').accessSync('public/demo/' + f)\" && next build",
     "build:vite": "vite build",
     "preview": "vite preview",
     "start": "next start --hostname 0.0.0.0",
