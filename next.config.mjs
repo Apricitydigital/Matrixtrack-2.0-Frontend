@@ -13,7 +13,7 @@ const config = {
   // DEMO_BACKEND_URL is inlined at build time: Amplify console variables are not visible to route handlers at run time.
   env: { NEXT_PUBLIC_API_BASE_URL: publicApi, DEMO_BACKEND_URL: backendOrigin },
   // The demo data files are read from disk by /api/demo/data, so they must be packaged with that route.
-  outputFileTracingIncludes: { '/api/demo/data': ['./demo/api-data/**'] },
+  outputFileTracingIncludes: { '/api/demo/data': ['./demo/api-data/**'], '/demo/[[...path]]': ['./public/demo/index.html'] },
   async rewrites() {
     return {
       // Signed out, the site root is the public landing page. The real app's setToken sets mt_portal (a routing hint,
@@ -21,8 +21,7 @@ const config = {
       beforeFiles: [{ source: '/', missing: [{ type: 'cookie', key: 'mt_portal' }], destination: '/demo/landing.html' }],
       afterFiles: [
         { source: '/backend/:path*', destination: `${backendOrigin}/:path*` },
-        // The demo is a single-page app built into public/demo; real files in public/demo are served first.
-        { source: '/demo/:path*', destination: '/demo/index.html' },
+        // The demo SPA's pages are served by app/demo/[[...path]]/route.ts; its files in public/demo are served first.
       ],
     };
   },
