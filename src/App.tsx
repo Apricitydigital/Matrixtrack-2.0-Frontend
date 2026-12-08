@@ -21,7 +21,7 @@ import {
   OperationalModuleId
 } from './types';
 import { matrixStore } from './services/store';
-import { api,getToken } from './services/api';
+import { api,clearToken,getToken } from './services/api';
 import {preloadCityAdminPage} from './services/cityAdminPagePreload';
 import {preloadUlbPage} from './services/ulbPagePreload';
 const LivePlantWorkspace=lazy(()=>import('./pages/products/LiveProducts').then(m=>({default:m.LivePlantWorkspace})));
@@ -108,7 +108,8 @@ export default function App() {
   useEffect(()=>{if(matrixStore.currentUser?.role==='ULB_OFFICER')preloadUlbPage('ulb_dashboard');else if(matrixStore.currentUser?.role==='CITY_ADMIN')preloadCityAdminPage('ca_dashboard');},[matrixStore.currentUser?.role]);
   if (restoring) return <div className="min-h-screen grid place-items-center bg-slate-50">Restoring your MatrixTrack session…</div>;
   // Sign in lives at /login (one page for every account).
-  if (!matrixStore.currentUser) { window.location.replace('/login'); return null; }
+  // No session in this tab: drop the stale mt_portal hint (it outlives sessionStorage), so "/" serves the public landing page again.
+  if (!matrixStore.currentUser) { clearToken(); window.location.replace(window.location.pathname === '/' ? '/' : '/login'); return null; }
   if (matrixStore.loading && !matrixStore.getData().lastUpdated) return <div className="min-h-screen grid place-items-center">Loading municipal data…</div>;
   if (!matrixStore.getCities().length || matrixStore.error) return (
     <main className="p-8 space-y-4"><h1 className="text-xl font-bold">MatrixTrack Command Center</h1><p role="alert">{matrixStore.error || 'No cities are available to this account.'}</p><button className="mr-4 underline" onClick={() => matrixStore.refresh()}>Retry</button><button className="underline" onClick={() => matrixStore.logout()}>Sign out</button></main>
