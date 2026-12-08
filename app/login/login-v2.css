@@ -1,77 +1,67 @@
-/* Unified sign-in page (app/login). Every class starts with lv2- so nothing leaks into the app. */
-.lv2{--lv-ink:#1f3a4d;--lv-text:#3a5566;--lv-card:#fff;--lv-field:#fff;--lv-field-line:#7b8f9d;--lv-ring:rgba(106,171,156,.5);--lv-submit:#1f3a4d;--lv-submit-hover:#2a4c63;
-  position:relative;isolation:isolate;min-height:100dvh;display:flex;flex-direction:column;background:#0f2230;color:#fff;
-  font-family:Inter,'Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-[data-theme=dark] .lv2{--lv-ink:var(--ink);--lv-text:var(--muted);--lv-card:var(--surface);--lv-field:var(--surface-soft);--lv-field-line:#5f7a8f;--lv-ring:rgba(143,211,195,.4);--lv-submit:#297f86;--lv-submit-hover:#2f8d94}
-.lv2 :is(h1,h2){font-family:inherit}
+/* Unified sign-in page (app/login). Every class starts with lv2- so nothing leaks into the app.
+   Palette, fonts and buttons copy the public landing page (demo/src/features/landing/landing.css, .lpd) so the two pages read as one site.
+   Always light, like the landing page; the dashboards' theme is untouched. */
+.lv2{--ink:#1c1917;--ink-soft:#44403c;--muted:#57534e;--dawn:#fbefe3;--paper:#fffdf8;--rule:#ddd0bc;--terra:#9a3412;--terra-deep:#7a2a0e;--neem:#1f5135;
+  --shadow:0 1px 2px rgb(28 25 23 / .05),0 12px 32px -12px rgb(28 25 23 / .18);
+  min-height:100dvh;display:flex;flex-direction:column;background:var(--dawn);color:var(--ink-soft);color-scheme:light;
+  font-family:Manrope,'Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.lv2 ::selection{background:#f3d58a;color:var(--ink)}
+.lv2 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
-/* Blurred photo with a navy tint; the tint alone is the fallback while the photo loads. */
-.lv2-photo{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#0f2230}
-.lv2-photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);filter:blur(5px);animation:lv2-fade .4s ease-out}
-.lv2-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,34,48,.8),rgba(15,34,48,.9))}
+.lv2-bar{position:sticky;top:0;z-index:10;border-bottom:1px solid rgb(221 208 188 / .8);background:rgb(255 253 248 / .85);backdrop-filter:blur(12px)}
+.lv2-bar-in{display:flex;align-items:center;gap:12px;max-width:80rem;height:64px;margin:0 auto;padding:0 16px}
+.lv2-brand{margin-right:auto;display:inline-flex;align-items:center;gap:10px;min-height:44px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.lv2 .lv2-logo{width:32px;height:32px;flex-shrink:0}
+.lv2-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;transition:background-color .15s ease}
+.lv2-back:hover{background:#f3eadc}
 
-.lv2-bar{display:flex;align-items:center;gap:10px;padding:14px 16px}
-.lv2-brand{margin-right:auto;display:inline-flex;align-items:center;gap:10px;min-height:44px;border-radius:12px;color:#fff;text-decoration:none;font-size:18px;font-weight:700}
-.lv2-brand b,.lv2-card-brand b{color:#9fd6c8;font-weight:700}
-.lv2 .lv2-logo{width:36px;height:36px;border-radius:10px}
-.lv2-back,.lv2 .theme-toggle{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font-size:15px;font-weight:600;text-decoration:none;transition:background-color .15s ease}
-.lv2-back:hover,.lv2 .theme-toggle:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.6)}
-.lv2 :is(.lv2-brand,.lv2-back,.theme-toggle,.lv2-foot a):focus-visible{outline:3px solid #fff;outline-offset:2px}
-
-.lv2-main{flex:1;display:grid;place-items:center;gap:56px;width:100%;max-width:1180px;margin:0 auto;padding:12px 16px 32px}
+.lv2-main{flex:1;display:grid;place-items:center;gap:56px;width:100%;max-width:80rem;margin:0 auto;padding:40px 16px 64px}
 .lv2-intro{display:none}
 
-.lv2-card{width:100%;max-width:440px;padding:28px 22px;border-radius:20px;background:var(--lv-card);color:var(--lv-text);border:1px solid rgba(255,255,255,.5);box-shadow:0 1px 2px rgba(4,16,26,.2),0 24px 60px rgba(4,16,26,.35);animation:lv2-up .35s ease-out}
-[data-theme=dark] .lv2-card{border-color:var(--line)}
-.lv2-card-brand{display:flex;align-items:center;gap:10px;margin-bottom:20px;color:var(--lv-ink);font-size:17px;font-weight:700}
-.lv2-card-brand b{color:inherit}
-.lv2-card h1{margin:0;color:var(--lv-ink);font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
-.lv2-lead{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--lv-text)}
+.lv2-card{width:100%;max-width:460px;padding:28px 22px;border:1px solid var(--rule);border-radius:16px;background:var(--paper);box-shadow:var(--shadow);animation:lv2-up .35s ease-out}
+.lv2-card-brand{display:flex;align-items:center;gap:10px;margin-bottom:20px;color:var(--ink);font-size:15px;font-weight:700}
+.lv2-card h1{margin:0;color:var(--ink);font-family:Fraunces,'Noto Sans Devanagari',Georgia,serif;font-optical-sizing:auto;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.lv2-lead{margin:8px 0 0;font-size:17px;line-height:1.5;color:var(--ink-soft)}
 
 .lv2-form fieldset{display:grid;gap:18px;min-width:0;margin:24px 0 0;padding:0;border:0}
-.lv2-field label{display:block;margin-bottom:6px;color:var(--lv-ink);font-size:15px;font-weight:600}
-.lv2-input{display:flex;align-items:center;height:52px;border:1.5px solid var(--lv-field-line);border-radius:12px;background:var(--lv-field);transition:border-color .15s ease,box-shadow .15s ease}
-.lv2-input:focus-within{border-color:var(--lv-ink);box-shadow:0 0 0 4px var(--lv-ring)}
-.lv2-input input{flex:1;min-width:0;height:100%;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--lv-ink);font:inherit;font-size:16px;outline:none}
-.lv2-eye{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;margin-right:3px;border:0;border-radius:10px;background:transparent;color:var(--lv-ink);cursor:pointer;transition:background-color .15s ease}
-.lv2-eye:hover{background:rgba(31,58,77,.08)}
-.lv2-eye:focus-visible{outline:2px solid var(--lv-ink);outline-offset:1px}
-.lv2-caps{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:8px;background:#fbf1dc;color:#6e4a0b;font-size:14px;font-weight:600}
-.lv2-hint-text{margin-top:6px;font-size:14px;color:var(--lv-text)}
+.lv2-field label{display:block;margin-bottom:6px;color:var(--ink);font-size:15px;font-weight:700}
+.lv2-input{display:flex;align-items:center;height:52px;border:1.5px solid #a8a29e;border-radius:12px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+.lv2-input:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px rgb(232 163 23 / .35)}
+.lv2-input input{flex:1;min-width:0;height:100%;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.lv2-input input:focus-visible{outline:none}
+.lv2-eye{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;margin-right:3px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;transition:background-color .15s ease}
+.lv2-eye:hover{background:rgb(28 25 23 / .06)}
+.lv2-caps{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:8px;background:#fbf1dc;color:#664a0e;font-size:14px;font-weight:600}
+.lv2-hint-text{margin-top:6px;font-size:14px;color:var(--muted)}
 
-.lv2-error{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid #f0c2c2;border-radius:12px;background:#fdeeee;color:#8e1f1f;font-size:15px;line-height:1.45;animation:lv2-fade .2s ease-out}
+.lv2-error{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid #f0c2b0;border-radius:12px;background:#fbe4d9;color:var(--terra-deep);font-size:15px;line-height:1.45;animation:lv2-fade .2s ease-out}
 .lv2-error svg{flex-shrink:0;margin-top:1px}
-[data-theme=dark] .lv2-error{background:#41232e;border-color:#8b4254;color:#ffb9c3}
 .lv2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-.lv2-submit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--lv-submit);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer;transition:background-color .15s ease,transform .15s ease}
-.lv2-submit:hover:not(:disabled){background:var(--lv-submit-hover)}
+/* Same terracotta pill as the landing page's .btn-primary (white text 7.3:1). */
+.lv2-submit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:999px;background:var(--terra);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer;transition:background-color .16s,transform .16s}
+.lv2-submit:hover:not(:disabled){background:var(--terra-deep)}
 .lv2-submit:active:not(:disabled){transform:scale(.98)}
-.lv2-submit:focus-visible{outline:3px solid var(--lv-ink);outline-offset:3px}
 .lv2-submit:disabled{opacity:.75;cursor:progress}
 .lv2-spin{animation:lv2-spin .9s linear infinite}
 
-.lv2-note{display:flex;gap:8px;align-items:flex-start;margin-top:20px;padding:12px 14px;border-radius:12px;background:#eef6f3;color:#24564b;font-size:15px;line-height:1.45}
-.lv2-note svg{flex-shrink:0;margin-top:1px}
-[data-theme=dark] .lv2-note{background:#173a3d;color:#a4d8cf}
-.lv2-help{margin-top:14px;font-size:14px;line-height:1.5;text-align:center;color:var(--lv-text)}
+.lv2-note{display:flex;gap:8px;align-items:flex-start;margin-top:20px;padding:12px 14px;border-radius:12px;background:#e5eee6;color:var(--neem);font-size:15px;line-height:1.45}
+.lv2-note svg{flex-shrink:0;margin-top:2px}
+.lv2-help{margin-top:14px;font-size:14px;line-height:1.5;text-align:center;color:var(--muted)}
 
-.lv2-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;padding:16px;color:#d5e2ea;font-size:13px;line-height:1.5;text-align:center}
-.lv2-foot a{color:#fff;text-decoration:underline;text-underline-offset:2px;border-radius:4px}
+.lv2-foot{padding:20px 16px;border-top:1px solid var(--rule);background:#f6f0e6;color:var(--muted);font-size:14px;line-height:1.5;text-align:center}
 
-@media (max-width:639px){.lv2-brand{display:none}.lv2-back{margin-right:auto}}
-@media (min-width:640px){.lv2-card-brand{display:none}.lv2-card{padding:36px}.lv2-bar{padding:18px 28px}.lv2-foot{justify-content:space-between;padding:18px 28px}}
+@media (max-width:639px){.lv2-brand span{display:none}}
+@media (min-width:640px){.lv2-card-brand{display:none}.lv2-card{padding:40px}.lv2-bar-in{padding:0 24px}}
 @media (min-width:1024px){
-  .lv2-main{grid-template-columns:minmax(0,1fr) 440px;padding:24px 28px 40px}
-  .lv2-intro{display:block;max-width:540px;justify-self:start;animation:lv2-fade .4s ease-out}
-  .lv2-eyebrow{display:inline-flex;align-items:center;gap:10px;color:#9fd6c8;font-size:15px;font-weight:600}
-  .lv2-eyebrow::before{content:'';width:28px;height:3px;border-radius:2px;background:#6aab9c}
-  .lv2-intro h2{margin:14px 0 0;color:#fff;font-size:clamp(2.1rem,2.8vw,3rem);line-height:1.15;font-weight:800;letter-spacing:-.02em}
-  .lv2-intro ul{display:grid;gap:14px;margin:32px 0 0;padding:0;list-style:none}
-  .lv2-intro li{display:flex;align-items:center;gap:12px;color:#e3edf3;font-size:17px;line-height:1.4}
-  .lv2-intro li svg{flex-shrink:0;box-sizing:content-box;padding:9px;border-radius:12px;background:rgba(106,171,156,.2);color:#9fd6c8}
+  .lv2-main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:64px 24px 96px}
+  .lv2-card{justify-self:end}
+  .lv2-intro{display:block;max-width:600px;justify-self:start;animation:lv2-fade .4s ease-out}
+  .lv2-intro h2{margin:0;color:var(--ink);font-family:Fraunces,'Noto Sans Devanagari',Georgia,serif;font-optical-sizing:auto;font-size:clamp(3rem,4.6vw,4.5rem);line-height:1.04;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+  .lv2-intro ul{display:grid;gap:12px;margin:32px 0 0;padding:0;list-style:none}
+  .lv2-intro li{display:flex;align-items:flex-start;gap:12px;color:var(--ink);font-size:18px;line-height:1.5}
+  .lv2-intro li svg{flex-shrink:0;margin-top:3px;color:var(--neem)}
 }
-@media (min-width:1600px){.lv2-main{max-width:1320px;grid-template-columns:minmax(0,1fr) 480px}.lv2-card{max-width:480px}}
 
 @keyframes lv2-fade{from{opacity:0}}
 @keyframes lv2-up{from{opacity:0;transform:translateY(12px)}}

@@ -1,19 +1,10 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, Camera, ClipboardCheck, Eye, EyeOff, Info, LoaderCircle, LogIn, TriangleAlert, UsersRound } from 'lucide-react';
-import { BrandLogo } from '../../src/components/common/BrandLogo';
-import { ThemeToggle } from '../../src/components/common/ThemeToggle';
+import { ArrowLeft, Check, Eye, EyeOff, Info, LoaderCircle, LogIn, TriangleAlert } from 'lucide-react';
+// Same mark as the public landing page's bar.
+import { LogoMark } from '../../demo/src/components/layout/Logo';
 import './login-v2.css';
-
-// Same photo and credit as the public landing page (public/demo/landmarks, Wikimedia Commons, resized).
-const PHOTO = {
-  file: '/demo/landmarks/rajwada-indore.jpg',
-  author: 'Bernard Gagnon',
-  licence: 'CC BY-SA 3.0',
-  licenceUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
-  sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rajwada_Palace,_Indore.jpg',
-};
 
 interface LoginViewProps {
   identifier: string;
@@ -35,34 +26,32 @@ export function LoginView({ identifier, password, submitting, error, onIdentifie
 
   return (
     <div className="lv2">
-      {/* React hoists these into <head>; only this page uses Inter, like the public landing page. */}
+      {/* React hoists these into <head>; same fonts as the public landing page (demo/landing.html). */}
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" precedence="default" />
-
-      <div className="lv2-photo" aria-hidden="true"><img src={PHOTO.file} alt="" decoding="async" /></div>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" precedence="default" />
 
       <header className="lv2-bar">
-        <a href="/" className="lv2-brand" aria-label="MatrixTrack 2.0 home">
-          <BrandLogo className="lv2-logo" />
-          <span>MatrixTrack <b>2.0</b></span>
-        </a>
-        <a href="/" className="lv2-back"><ArrowLeft size={18} aria-hidden="true" />Back to home</a>
-        <ThemeToggle />
+        <div className="lv2-bar-in">
+          <a href="/" className="lv2-brand" aria-label="Matrix Track 2.0 home">
+            <LogoMark className="lv2-logo" />
+            <span>Matrix Track 2.0</span>
+          </a>
+          <a href="/" className="lv2-back"><ArrowLeft size={18} aria-hidden="true" />Back to home</a>
+        </div>
       </header>
 
       <main className="lv2-main">
         <section className="lv2-intro" aria-label="About MatrixTrack 2.0">
-          <span className="lv2-eyebrow">Municipal cleanliness monitoring</span>
           <h2>Your city&apos;s field work, with proof, in one place.</h2>
           <ul>
-            <li><Camera size={20} aria-hidden="true" />Time-stamped, geo-tagged photo evidence</li>
-            <li><ClipboardCheck size={20} aria-hidden="true" />Inspector review and corrective follow-up</li>
-            <li><UsersRound size={20} aria-hidden="true" />Staff attendance and ward scores</li>
+            <li><Check size={20} strokeWidth={3} aria-hidden="true" />Time-stamped, geo-tagged photo evidence</li>
+            <li><Check size={20} strokeWidth={3} aria-hidden="true" />Inspector review and corrective follow-up</li>
+            <li><Check size={20} strokeWidth={3} aria-hidden="true" />Staff attendance and ward scores</li>
           </ul>
         </section>
 
         <section className="lv2-card" aria-labelledby="lv2-title">
-          <div className="lv2-card-brand" aria-hidden="true"><BrandLogo className="lv2-logo" /><span>MatrixTrack <b>2.0</b></span></div>
+          <div className="lv2-card-brand" aria-hidden="true"><LogoMark className="lv2-logo" /><span>Matrix Track 2.0</span></div>
           <h1 id="lv2-title">Sign in</h1>
           <p className="lv2-lead">Use the account your city administrator gave you.</p>
 
@@ -116,8 +105,7 @@ export function LoginView({ identifier, password, submitting, error, onIdentifie
       </main>
 
       <footer className="lv2-foot">
-        <span>MatrixTrack 2.0 by Human Matrix Securite · Powered by Apricity Digital</span>
-        <span>Photo: <a href={PHOTO.sourceUrl} target="_blank" rel="noreferrer">{PHOTO.author}</a>, <a href={PHOTO.licenceUrl} target="_blank" rel="noreferrer">{PHOTO.licence}</a>, resized</span>
+        <span>Matrix Track 2.0 by Human Matrix Securite · Powered by Apricity Digital</span>
       </footer>
     </div>
   );
