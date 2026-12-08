@@ -9,7 +9,7 @@ import { Pagination, usePagination } from '../common/Pagination';
 import { CityMap } from './CityMap';
 import {BeatMapDetails} from './BeatMapDetails';
 import {beatDetails} from '../../services/beatMap';
-import { mapAssets, mapAssignedPeople, mapPersonnelTeam, mapAssetHasStaff, scopedMapBoundaries, clipUncoveredRoadsToBoundaries, geometryPoints, validCoordinates, MODULE_COLORS, UNCOVERED_ROAD_COLOR, type MapAsset, type MapTeamRole, type UncoveredRoad } from '../../services/operationsMap';
+import { mapAssets, mapAssignedPeople, mapPersonnelTeam, mapAssetHasStaff, scopedMapBoundaries, cityBoundaryGeometries, clipUncoveredRoadsToBoundaries, geometryPoints, validCoordinates, MODULE_COLORS, UNCOVERED_ROAD_COLOR, type MapAsset, type MapTeamRole, type UncoveredRoad } from '../../services/operationsMap';
 import { api, writeApi } from '../../services/api';
 import { matrixStore } from '../../services/store';
 import { formatDate } from '../reports/ReportDocument';
@@ -52,7 +52,10 @@ export function OperationalMap({reports,onSelectReport,selectedCityName,cityId,c
   const visibleBoundaries=useMemo(()=>SHOW_OPERATIONAL_MAP_BOUNDARIES?scopedMapBoundaries(data,zoneFilter,ward,focusOn?focus:null):[],[data,zoneFilter,focusOn,focus,ward]);
   const filteredUncoveredRoads=useMemo<UncoveredRoad[]>(()=>{
     const raw:UncoveredRoad[]=Array.isArray(data?.uncoveredRoads)?data.uncoveredRoads:[];
-    if(!zone&&!ward)return raw;
+    if(!zone&&!ward){
+      const cityGeoms=cityBoundaryGeometries(data);
+      return cityGeoms.length?clipUncoveredRoadsToBoundaries(raw,cityGeoms):raw;
+    }
     const wards=Array.isArray(data?.boundaries?.wards)?data.boundaries.wards:[],zones=Array.isArray(data?.boundaries?.zones)?data.boundaries.zones:[];
     const selectedBoundaryGeoms=ward
       ? wards.filter((b:any)=>b.id===ward&&b.geometry).map((b:any)=>b.geometry)

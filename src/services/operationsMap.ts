@@ -141,9 +141,26 @@ function lineLengthMeters(coords:number[][]):number {
   let sum=0;for(let i=1;i<coords.length;i++)sum+=haversineMetersLngLat(coords[i-1],coords[i]);
   return sum;
 }
+export function cityBoundaryGeometries(data:any):any[] {
+  const wards=Array.isArray(data?.boundaries?.wards)?data.boundaries.wards:[],zones=Array.isArray(data?.boundaries?.zones)?data.boundaries.zones:[];
+  const zoneIdsWithGeometry=new Set(zones.filter((b:any)=>b?.geometry).map((b:any)=>b.id));
+  return [
+    ...zones.filter((b:any)=>b?.geometry).map((b:any)=>b.geometry),
+    ...wards.filter((b:any)=>b?.geometry&&(!b.zoneId||!zoneIdsWithGeometry.has(b.zoneId))).map((b:any)=>b.geometry),
+  ];
+}
 export function clipUncoveredRoadsToBoundaries(roads:UncoveredRoad[],boundaryGeometries:any[]):UncoveredRoad[] {
   const polys=boundaryGeometries.flatMap(extractPolygonRingsList);
   if(!polys.length)return roads;
+  const polyBoxes=polys.map(rings=>{
+    let minLng=Infinity,maxLng=-Infinity,minLat=Infinity,maxLat=-Infinity;
+    for(const ring of rings)for(const pt of ring){
+      const x=Number(pt?.[0]),y=Number(pt?.[1]);
+      if(Number.isFinite(x)&&Number.isFinite(y)){minLng=Math.min(minLng,x);maxLng=Math.max(maxLng,x);minLat=Math.min(minLat,y);maxLat=Math.max(maxLat,y);}
+    }
+    return {rings,minLng,maxLng,minLat,maxLat};
+  });
+  const insideAny=(lng:number,lat:number)=>polyBoxes.some(p=>lng>=p.minLng&&lng<=p.maxLng&&lat>=p.minLat&&lat<=p.maxLat&&pointInPolygonRings(lng,lat,p.rings));
   const out:UncoveredRoad[]=[];
   for(const road of roads){
     const lines=extractLineStrings(road.geometry),kept:number[][][]=[];
@@ -152,12 +169,15 @@ export function clipUncoveredRoadsToBoundaries(roads:UncoveredRoad[],boundaryGeo
       for(let i=1;i<line.length;i++){
         const a=line[i-1],b=line[i];
         if(!Array.isArray(a)||!Array.isArray(b)||a.length<2||b.length<2)continue;
+        const eMinLng=Math.min(a[0],b[0]),eMaxLng=Math.max(a[0],b[0]),eMinLat=Math.min(a[1],b[1]),eMaxLat=Math.max(a[1],b[1]);
         const ts=[0,1];
-        for(const rings of polys){
-          for(const ring of rings){
+        for(const poly of polyBoxes){
+          if(eMaxLng<poly.minLng||eMinLng>poly.maxLng||eMaxLat<poly.minLat||eMinLat>poly.maxLat)continue;
+          for(const ring of poly.rings){
             for(let j=0;j<ring.length;j++){
               const c=ring[j],d=ring[(j+1)%ring.length];
               if(!c||!d)continue;
+              if(Math.max(c[0],d[0])<eMinLng||Math.min(c[0],d[0])>eMaxLng||Math.max(c[1],d[1])<eMinLat||Math.min(c[1],d[1])>eMaxLat)continue;
               const t=segmentIntersectionT(a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1]);
               if(t!==null)ts.push(t);
             }
@@ -170,7 +190,7 @@ export function clipUncoveredRoadsToBoundaries(roads:UncoveredRoad[],boundaryGeo
           const t0=uniq[k-1],t1=uniq[k];
           if(t1-t0<=1e-7)continue;
           const midT=(t0+t1)/2,mLng=a[0]+(b[0]-a[0])*midT,mLat=a[1]+(b[1]-a[1])*midT;
-          if(!polys.some(rings=>pointInPolygonRings(mLng,mLat,rings)))continue;
+          if(!insideAny(mLng,mLat))continue;
           const p0=[a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0],p1=[a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1];
           if(!cur.length){cur=[p0,p1];continue;}
           const last=cur[cur.length-1];

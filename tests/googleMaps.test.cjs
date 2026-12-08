@@ -319,3 +319,27 @@ test('clipUncoveredRoadsToBoundaries clips crossing roads inside polygon and ign
  assert.ok(Math.max(...xs)<=75.782+1e-6);
  assert.ok(clipped[0].lengthMeters>150&&clipped[0].lengthMeters<250);
 });
+
+test('cityBoundaryGeometries collects zone and uncovered ward boundaries for whole-city road clipping',()=>{
+ const {cityBoundaryGeometries,clipUncoveredRoadsToBoundaries}=require('../src/services/operationsMap.ts');
+ const zone1Poly={type:'Polygon',coordinates:[[[75.78,23.18],[75.782,23.18],[75.782,23.182],[75.78,23.182],[75.78,23.18]]]};
+ const orphanWardPoly={type:'Polygon',coordinates:[[[75.79,23.18],[75.792,23.18],[75.792,23.182],[75.79,23.182],[75.79,23.18]]]};
+ const data={
+  boundaries:{
+   zones:[{id:'z1',geometry:zone1Poly}],
+   wards:[{id:'w1',zoneId:'z1',geometry:zone1Poly},{id:'w2',zoneId:'z2',geometry:orphanWardPoly}]
+  }
+ };
+ const geoms=cityBoundaryGeometries(data);
+ assert.equal(geoms.length,2);
+ const roads=[
+  {id:'inside-and-out',name:'City Edge Road',source:'OSM',geometry:{type:'LineString',coordinates:[[75.778,23.181],[75.784,23.181]]},lengthMeters:600},
+  {id:'outside',name:'Outside City',source:'OSM',geometry:{type:'LineString',coordinates:[[75.81,23.181],[75.82,23.181]]},lengthMeters:1000},
+  {id:'orphan-ward',name:'Ward 2 Road',source:'OSM',geometry:{type:'LineString',coordinates:[[75.7905,23.181],[75.7915,23.181]]},lengthMeters:100},
+ ];
+ const clipped=clipUncoveredRoadsToBoundaries(roads,geoms);
+ assert.deepEqual(clipped.map(r=>r.id),['inside-and-out','orphan-ward']);
+ const xs=clipped[0].geometry.coordinates.map(c=>c[0]);
+ assert.ok(Math.min(...xs)>=75.78-1e-6);
+ assert.ok(Math.max(...xs)<=75.782+1e-6);
+});

@@ -245,6 +245,7 @@ export interface TimelineEvent {
 }
 
 export interface OperationalReport {
+  videoEvidence?: { url: string; durationSeconds: number; analyzedAt: string; model: string; analysis: { isToilet: boolean; confidence: number; cleanliness: string; summary: string; issues: string[] } };
   intelligenceSuggestion?: import('../services/intelligenceSuggestion').IntelligenceSuggestion;
   photoRecaptureConfidence?: number | null;
   actionRequired?: boolean;
