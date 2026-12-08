@@ -1,0 +1,695 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Surfaces */
+  --color-page: #edf1f4;
+  --color-card: #ffffff;
+  --color-line: #e2e9ed;
+  --color-hero: #eef3f5;
+
+  /* Text */
+  --color-navy: #1f3a4d;
+  --color-navy-soft: #2c4d63;
+  --color-ink: #4b5b66;
+  --color-muted: #5f6e79;
+
+  /* Status: fills (bars, dots) and ink (text on white, ≥ 4.5:1) */
+  --color-teal: #6aab9c;
+  --color-teal-ink: #2e6e61;
+  --color-teal-wash: #e8f3f0;
+  --color-amber: #d4a95a;
+  --color-amber-ink: #8a6516;
+  --color-amber-wash: #fbf3e4;
+  --color-rose: #d07a86;
+  --color-rose-ink: #a8323f;
+  --color-rose-wash: #fbecee;
+  --color-fixed-wash: #eaf1fa;
+  --color-quiet: #b8c6d0;
+
+  /* Data fills for bars and status markers (validated: CVD-separable, see dataviz check).
+     Always paired with a text label or icon, never colour alone. */
+  --color-good: #0ca30c;
+  --color-fixed: #2a78d6;
+  --color-watch: #eda100;
+  --color-act: #d03b3b;
+  --color-track: #edf2f5;
+  --color-score: #6b2e3a;
+
+  /* Real dashboard accents: module figures, target bars, zone rings, AI label. */
+  --color-steel: #3b6378;
+  --color-blue: #2a78d6;
+  --color-blue-soft: #cfe2f8;
+  --color-orange: #e0702c;
+  --color-orange-ink: #b0501a;
+  --color-green-ink: #0b8a3a;
+  --color-red-ink: #b42828;
+  --color-ai: #3b2a8c;
+
+  --radius-card: 1.5rem;
+  --shadow-card: 0 1px 2px rgb(31 58 77 / 0.06), 0 8px 24px -8px rgb(31 58 77 / 0.16);
+  --shadow-card-hover: 0 2px 4px rgb(31 58 77 / 0.08), 0 18px 40px -10px rgb(31 58 77 / 0.26);
+
+  /* Motion: short, eased, opacity and transform only. All of it is cut by the reduced-motion block below. */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-up: fade-up 360ms var(--ease-soft) backwards;
+  --animate-scale-in: scale-in 240ms var(--ease-soft) backwards;
+  --animate-grow-x: grow-x 700ms var(--ease-soft) backwards;
+  --animate-grow-y: grow-y 700ms var(--ease-soft) backwards;
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+}
+
+/* Bars grow in from their start once, when the page opens. */
+@utility bar-x {
+  transform-origin: left;
+  animation: var(--animate-grow-x);
+  animation-delay: 150ms;
+}
+@utility bar-y {
+  transform-origin: bottom;
+  animation: var(--animate-grow-y);
+  animation-delay: 150ms;
+}
+
+/* First six cards of a page fade up one after another; later ones are already in place. */
+@utility stagger {
+  & > * {
+    animation: var(--animate-fade-up);
+  }
+  & > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  & > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+  & > :nth-child(5) {
+    animation-delay: 240ms;
+  }
+  & > :nth-child(n + 6) {
+    animation-delay: 300ms;
+  }
+}
+
+/* Frosted bar: blur shows only where the browser supports it, otherwise a solid card colour. */
+@utility glass {
+  background-color: var(--color-card);
+  @supports (backdrop-filter: blur(1px)) {
+    background-color: rgb(255 255 255 / 0.72);
+    backdrop-filter: blur(14px) saturate(1.6);
+  }
+}
+
+/* Dark navy band for the page hero: deep navy with a teal glow and a faint street grid. White text sits on it. */
+@utility band {
+  color: #fff;
+  background-color: var(--color-navy);
+  background-image:
+    radial-gradient(55% 110% at 100% 0%, rgb(106 171 156 / 0.45), transparent 65%),
+    radial-gradient(45% 90% at 0% 100%, rgb(42 120 214 / 0.3), transparent 70%),
+    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(135deg, #22445a, #142a3a);
+  background-size:
+    auto,
+    auto,
+    32px 32px,
+    32px 32px,
+    auto;
+  /* The global navy focus ring would vanish on the navy band. */
+  & :focus-visible {
+    outline-color: #fff;
+  }
+}
+
+/* The headline gauge draws its arc once (pathLength 100). */
+@utility arc-draw {
+  stroke-dasharray: 100;
+  animation: arc-draw 1100ms var(--ease-soft) 200ms backwards;
+}
+@keyframes arc-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+/* Grow the hit area of a small control to at least 44px (phone touch target) without changing how it looks. */
+@utility tap {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* A whole card that is one link: lifts a little on hover, settles on press. */
+@utility card-link {
+  transition:
+    transform 200ms var(--ease-soft),
+    box-shadow 200ms var(--ease-soft),
+    border-color 150ms,
+    background-color 150ms;
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+    }
+  }
+  &:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+/* Wide tables on phones: a soft shadow shows at the edge that has more columns to scroll to. */
+@utility scroll-hint {
+  background:
+    linear-gradient(to right, var(--color-card) 30%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-card) 30%, transparent) right / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(31 58 77 / 0.16), transparent) left / 0.875rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(31 58 77 / 0.16), transparent) right / 0.875rem 100% no-repeat scroll;
+  background-color: var(--color-card);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-navy;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-navy);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 3px solid var(--color-navy);
+    outline-offset: 1px;
+  }
+  /* Keep #anchor targets clear of the sticky header. */
+  [id] {
+    scroll-margin-top: 7.5rem;
+  }
+  /* Type scale: page title, section title, eyebrow, big number. */
+  .text-page-title {
+    @apply text-3xl font-extrabold tracking-tight sm:text-[2.6rem] sm:leading-[1.1];
+  }
+  .text-section-title {
+    @apply text-xl font-bold tracking-tight sm:text-2xl;
+  }
+  .text-eyebrow {
+    @apply text-xs font-bold tracking-widest text-teal-ink uppercase;
+  }
+  /* Real follow-up tables: plain header row, uppercase labels, ruled rows. */
+  .data-table thead th {
+    @apply bg-card align-bottom text-xs font-semibold tracking-wide text-navy uppercase;
+  }
+  .data-table tbody tr:hover {
+    @apply bg-page;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Every control eases its hover colours and gives a small press when tapped. */
+  a,
+  button,
+  select,
+  input {
+    transition-property: color, background-color, border-color, box-shadow, transform, translate, scale, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-soft);
+  }
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+  /* Primary navy buttons and the active nav pill: a lit gradient and a soft lift, so the main action stands out. */
+  a.bg-navy,
+  button.bg-navy {
+    background-image: linear-gradient(180deg, #2f5670, #1a3344);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 6px 16px -6px rgb(31 58 77 / 0.55);
+  }
+  a.bg-navy:hover,
+  button.bg-navy:not(:disabled):hover {
+    filter: brightness(1.12);
+  }
+}
+
+/* Letter-spacing breaks up Devanagari: no tracking in Hindi. Unlayered so it beats the utility and type-scale classes. */
+:lang(hi) :is(.tracking-widest, .tracking-tight, .text-eyebrow, .text-page-title, .text-section-title) {
+  letter-spacing: 0;
+}
+
+/* Reduced motion: every animation and transition ends at once, with no delay. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Walkthrough video: each scene element fades up, staggered with inline animation-delay. */
+.vid-in {
+  animation: vid-in 0.6s ease-out both;
+}
+@keyframes vid-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Walkthrough pointer: a tap ripple, and the tapped element lifts once the pointer has arrived. */
+.vid-tap {
+  position: absolute;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: -1.25rem 0 0 -1.25rem;
+  border-radius: 9999px;
+  background: rgb(106 171 156 / 0.5);
+  pointer-events: none;
+  animation: vid-tap 0.7s 1s ease-out both;
+}
+@keyframes vid-tap {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.vid-hl {
+  animation: vid-hl 0.4s 1s ease-out both;
+}
+@keyframes vid-hl {
+  to {
+    transform: scale(1.04);
+    outline: 3px solid var(--color-teal);
+    outline-offset: 2px;
+  }
+}
+
+/* Landing page: sections fade up and background photos drift as they scroll by.
+   Scroll-driven, so no JS; browsers without it (and reduced motion) just show everything still. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: landing-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    .lp-stagger {
+      animation: landing-rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i) * 6%) entry calc(40% + var(--i) * 6%);
+    }
+    .parallax {
+      animation: landing-drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(24px);
+  }
+}
+@keyframes landing-drift {
+  from {
+    transform: translateY(-5%);
+  }
+  to {
+    transform: translateY(5%);
+  }
+}
+
+/* How it works: chips pop in one after another, step badges pulse softly. */
+@media (prefers-reduced-motion: no-preference) {
+  .chip-pop {
+    animation: chip-pop 0.5s calc(var(--i) * 120ms + 200ms) var(--ease-soft) backwards;
+  }
+  .pulse-ring::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 0 rgb(106 171 156 / 0.7);
+    animation: pulse-ring 2.4s calc(var(--i) * 300ms) ease-out infinite;
+  }
+}
+@keyframes chip-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+  }
+}
+@keyframes pulse-ring {
+  to {
+    box-shadow: 0 0 0 10px rgb(106 171 156 / 0);
+  }
+}
+
+/* Hero: slow floating colour blobs. */
+.blob {
+  animation: blob 24s ease-in-out infinite;
+}
+@keyframes blob {
+  50% {
+    transform: translate(60px, 40px) scale(1.15);
+  }
+}
+
+/* Landing "How a report moves" scenes (FlowScene.tsx). The plain style is each scene's last frame; the keyframes
+   play once, only when motion is allowed, each element waiting --d before it starts. */
+.fs-out,
+.fs-flash,
+.fs-scan,
+.fs-ring,
+.fs-spark,
+.fs-tapdot {
+  opacity: 0;
+}
+.fs-pop,
+.fs-stamp,
+.fs-ring,
+.fs-spark,
+.fs-tapdot,
+.fs-press {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fs-type {
+  transform: scaleX(0);
+  transform-box: fill-box;
+  transform-origin: right;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fs-in {
+    animation: fs-in 450ms var(--ease-soft) var(--d) backwards;
+  }
+  .fs-fade {
+    animation: fs-fade 500ms ease-out var(--d) backwards;
+  }
+  .fs-rise {
+    animation: fs-rise 500ms var(--ease-soft) var(--d) backwards;
+  }
+  .fs-pop {
+    animation: fs-pop 400ms cubic-bezier(0.3, 1.5, 0.5, 1) var(--d) backwards;
+  }
+  .fs-out {
+    animation: fs-out 300ms ease-in var(--d) backwards;
+  }
+  .fs-walk {
+    animation: fs-walk 1400ms var(--ease-soft) var(--d) backwards;
+  }
+  .fs-bob {
+    animation: fs-bob 350ms ease-in-out var(--d) 4 alternate;
+  }
+  .fs-move {
+    animation: fs-move 800ms var(--ease-soft) var(--d) backwards;
+  }
+  .fs-flash {
+    animation: fs-flash 500ms ease-out var(--d);
+  }
+  .fs-scan {
+    animation: fs-scan 1500ms ease-in-out var(--d);
+  }
+  .fs-ring {
+    animation: fs-ring 700ms ease-out var(--d);
+  }
+  .fs-spark {
+    animation: fs-spark 600ms ease-out var(--d);
+  }
+  .fs-tapdot {
+    animation: fs-tapdot 600ms ease-out var(--d);
+  }
+  .fs-type {
+    animation: fs-type 1000ms steps(14) var(--d) backwards;
+  }
+  .fs-press {
+    animation: fs-press 250ms ease-out var(--d);
+  }
+  .fs-stamp {
+    animation: fs-stamp 350ms cubic-bezier(0.5, 0, 0.6, 1.4) var(--d) backwards;
+  }
+  /* Card window: the dim backdrop fades in, and out while the window shrinks back into its card. */
+  .card-dlg[open]::backdrop {
+    animation: fs-out 300ms ease-out reverse;
+    transition: opacity 280ms ease-in;
+  }
+  .card-dlg.closing::backdrop {
+    opacity: 0;
+  }
+}
+@keyframes fs-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fs-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes fs-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes fs-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fs-walk {
+  from {
+    transform: translateX(-130px);
+  }
+}
+@keyframes fs-bob {
+  to {
+    transform: translateY(-4px);
+  }
+}
+@keyframes fs-move {
+  from {
+    opacity: 0;
+    transform: translate(var(--x), var(--y));
+  }
+}
+@keyframes fs-flash {
+  20% {
+    opacity: 1;
+  }
+}
+@keyframes fs-scan {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(300px);
+  }
+}
+@keyframes fs-ring {
+  from {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.4);
+  }
+}
+@keyframes fs-spark {
+  from {
+    transform: scale(0.2);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(0.6);
+  }
+}
+@keyframes fs-tapdot {
+  from {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  to {
+    transform: scale(1.8);
+  }
+}
+@keyframes fs-type {
+  from {
+    transform: scaleX(1);
+  }
+}
+@keyframes fs-press {
+  50% {
+    transform: scale(0.95);
+  }
+}
+@keyframes fs-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+/* Landing polish (lp-*): hero entrance, glass cards with a cursor glow, a bar that deepens on scroll, a scroll progress line.
+   Used only by the landing page and its bar, so the dashboards are untouched. */
+.lp-glass {
+  background-color: rgb(255 255 255 / 0.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    var(--shadow-card);
+  @supports (backdrop-filter: blur(1px)) {
+    background-color: rgb(255 255 255 / 0.68);
+    backdrop-filter: blur(16px) saturate(1.5);
+  }
+  &:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      var(--shadow-card-hover);
+  }
+}
+.lp-spot {
+  position: relative;
+}
+.lp-spot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(106 171 156 / 0.22), transparent 65%);
+  transition: opacity 300ms;
+}
+.lp-spot:hover::before {
+  opacity: 1;
+}
+.lp-shine {
+  position: relative;
+  overflow: hidden;
+}
+.lp-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.lp-shine:hover::after {
+  transform: translateX(120%);
+  transition: transform 700ms var(--ease-soft);
+}
+.lp-progress {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-word {
+    display: inline-block;
+    animation: lp-word 900ms calc(var(--w) * 80ms + 150ms) var(--ease-soft) backwards;
+  }
+  .lp-in {
+    animation: lp-word 900ms calc(var(--w, 0) * 80ms + 150ms) var(--ease-soft) backwards;
+  }
+  @supports (animation-timeline: scroll()) {
+    .lp-bar {
+      animation: lp-bar linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 160px;
+    }
+    .lp-progress {
+      animation: lp-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes lp-word {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(0.45em);
+  }
+}
+@keyframes lp-bar {
+  to {
+    background-color: rgb(255 255 255 / 0.9);
+    box-shadow: 0 10px 30px -14px rgb(31 58 77 / 0.4);
+  }
+}
+@keyframes lp-progress {
+  to {
+    transform: scaleX(1);
+  }
+}

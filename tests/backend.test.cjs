@@ -596,11 +596,14 @@ test('keeps module IDs distinct, permanent QC/action state and missing scores in
   assert.notEqual(sweeping.id, nala.id); assert.equal(sweeping.backendId, 'shared-id'); assert.equal(sweeping.status, 'action_required'); assert.equal(sweeping.overallScore, null); assert.equal(sweeping.photos.length, 1);
   assert.deepEqual(mapCity({ id: 'a', name: 'A', modules: [{ name: 'NALA', enabled: false }, { name: 'TOILET', enabled: true }] }).enabledModules, ['toilets']);
 });
-test('renders a sign-in form without exposing demo data or secrets', () => {
+test('signed out, sends the visitor to /login without exposing demo data or secrets', () => {
   const React = require('react'); const { renderToStaticMarkup } = require('react-dom/server');
   const App = require('../src/App.tsx').default;
-  const html = renderToStaticMarkup(React.createElement(App));
-  assert.match(html, /Sign in with your existing MatrixTrack account/); assert.doesNotMatch(html, /Demo workspace|DATABASE_URL|GEMINI_API_KEY/);
+  const original = window.location; let to; window.location = { replace: url => { to = url; } };
+  try {
+    const html = renderToStaticMarkup(React.createElement(App));
+    assert.equal(to, '/login'); assert.doesNotMatch(html, /Demo workspace|DATABASE_URL|GEMINI_API_KEY/);
+  } finally { window.location = original; }
 });
 test('renders each supported live role dashboard after server hydration', async () => {
   const React = require('react'); const { renderToStaticMarkup } = require('react-dom/server'); const App = require('../src/App.tsx').default;

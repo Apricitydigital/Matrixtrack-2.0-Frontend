@@ -18,4 +18,5 @@ backend-patches/check-superadmin-backend.cjs
 !.env.example
 ppt/
 new_exports/
-15_ward_report/ 
+15_ward_report/
+/public/demo/

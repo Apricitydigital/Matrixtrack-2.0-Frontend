@@ -1,0 +1,1255 @@
+{
+  "app": {
+    "product": "Matrix Track 2.0",
+    "city": "Demo Nagar Nigam",
+    "demoBadge": "Illustrative data",
+    "watermark": "For Illustrative Purposes Only",
+    "demoBadgeHint": "Every figure, place and name on this site is illustrative data for a fictional city.",
+    "skipToContent": "Skip to main content",
+    "home": "Matrix Track 2.0 demo home",
+    "demoBadgeHintReal": "Every figure, person and photo on this site is illustrative data. Only the place names come from public records."
+  },
+  "lang": {
+    "label": "Language",
+    "switchTo": "हिं",
+    "switchToLabel": "Switch to Hindi"
+  },
+  "welcome": {
+    "eyebrow": "Matrix Track 2.0 · Interactive demo",
+    "title": "The whole city on one screen.",
+    "purpose": "See how clean each part of your city is, what needs fixing today, and the photo, place and time that prove every number.",
+    "chooseView": "Choose a view",
+    "commissioner": {
+      "cta": "View as Commissioner",
+      "desc": "City overview: how clean the city is, which wards are best and weakest, and how many staff are present."
+    },
+    "ulb": {
+      "cta": "View as ULB officer",
+      "desc": "Daily work: look at reports marked Not cleaned, follow up on fixes, and find places nobody has visited."
+    },
+    "tour": {
+      "cta": "Take the 2-minute tour"
+    },
+    "howItWorks": "How it works",
+    "steps": {
+      "daroga": {
+        "title": "Daroga visits the place",
+        "body": "The Daroga is the field inspector. They visit their assigned places and take photos that show the time and location."
+      },
+      "ai": {
+        "title": "AI gives a first opinion",
+        "body": "It says clean or not cleaned, and how sure it is. It never changes the official result."
+      },
+      "si": {
+        "title": "Sanitary Inspector decides",
+        "body": "Looks at the photos on a phone (about 1 in 10 each day) and records Cleaned or Not cleaned."
+      },
+      "action": {
+        "title": "Officers get it fixed",
+        "body": "If a place is not clean, the ULB officer sends it to the IEC, who gets it cleaned and uploads a new photo."
+      },
+      "city": {
+        "title": "Commissioner sees the city",
+        "body": "Zone, ward and city pages show progress, attendance and rankings."
+      }
+    },
+    "photoCheck": {
+      "title": "AI checks every photo first",
+      "body": "Before a photo counts, AI checks that it shows the place the Daroga was sent to. A photo of anything else is sent back to be retaken.",
+      "task": "Example: the Daroga is asked to photograph a litter bin",
+      "accepted": "Accepted",
+      "acceptedNote": "Shows the litter bin, as asked.",
+      "rejected": "Sent back",
+      "rejectedNote": "Shows something else. Retake the photo."
+    },
+    "attendanceNote": "Attendance runs alongside: workers mark it with a face scan on a phone, at the work site.",
+    "book": "Book a 20-minute demo on your city's ward map",
+    "promise": {
+      "city": "Your whole city on one screen: every zone, ward and service.",
+      "proof": "Tap any number to see the photos, place and time behind it.",
+      "fix": "What to fix today, and a photo when it is fixed."
+    },
+    "tourHint": "We walk you through one example case, step by step.",
+    "asks": "Pragati 50 and every city ask",
+    "shows": "Matrix Track shows"
+  },
+  "footer": {
+    "poweredBy": "Powered by Apricity Digital Labs Pvt. Ltd.",
+    "company": "For Human Matrix Group",
+    "disclaimer": "Demo Nagar Nigam is a fictional city. All names, places and figures on this site are illustrative data. This demo does not connect to any live system.",
+    "disclaimerReal": "Place names come from public records. All figures, people and photos on this site are illustrative data. {{city}} is not using this demo, and this demo does not connect to any live system."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist in the demo.",
+    "back": "Back to the start"
+  },
+  "modules": {
+    "sweeping": "Sweeping",
+    "litter_bins": "Litter bins",
+    "toilet": "Cleanliness of toilet",
+    "nala": "Nala",
+    "ctu_gvp": "CTU/GVP transformation"
+  },
+  "status": {
+    "pending_review": "Pending review",
+    "cleaned": "Cleaned",
+    "not_cleaned": "Not cleaned",
+    "action_required": "Action required",
+    "action_taken": "Action taken",
+    "escalated": "Escalated"
+  },
+  "ai": {
+    "clean": "AI says clean",
+    "not_cleaned": "AI says not cleaned",
+    "unable_to_assess": "AI could not tell",
+    "awaiting": "AI check not done yet"
+  },
+  "roles": {
+    "commissioner": "Commissioner",
+    "daroga": "Daroga",
+    "si": "SI",
+    "ulb_officer": "ULB officer",
+    "iec_officer": "IEC",
+    "supervisor": "Supervisor",
+    "sanitation_worker": "Sanitation worker"
+  },
+  "places": {
+    "zone": "Zone {{n}}",
+    "ward": "Ward {{n}}",
+    "beat": "Beat {{n}}"
+  },
+  "common": {
+    "openRecords": "Open the records behind this number",
+    "viewRecords": "View records",
+    "outOf100": "/100",
+    "loading": "Loading…",
+    "back": "Back",
+    "seeAll": "See all {{n}}",
+    "showTop": "Show top {{n}}"
+  },
+  "rag": {
+    "green": "On track",
+    "amber": "Watch",
+    "red": "Act today"
+  },
+  "people": {
+    "daroga": "Daroga {{n}}",
+    "si": "SI {{n}}",
+    "ulb_officer": "ULB officer {{n}}",
+    "iec_officer": "IEC {{n}}",
+    "supervisor": "Supervisor {{n}}",
+    "sanitation_worker": "Worker {{n}}"
+  },
+  "commissioner": {
+    "eyebrow": "City operations",
+    "title": "{{city}} at a glance",
+    "window": "Last {{days}} days: {{from}} to {{to}}",
+    "kpi": {
+      "inspections": "Checks completed",
+      "progress": "Report target progress",
+      "progressSub": "{{received}} of {{target}} target reports",
+      "coverage": "Coverage %",
+      "attendance": "Attendance",
+      "attendanceSub": "{{present}} present · {{absent}} absent",
+      "avg": "avg {{n}}",
+      "records": "{{n}} records in {{days}} days",
+      "inventory": "{{n}} places on the register",
+      "daysSelected": "{{days}} days selected",
+      "inspectedLegend": "Places inspected",
+      "notInspectedLegend": "Not yet inspected",
+      "square": "1 square = 1% of registered places",
+      "uniqueLine": "{{n}} unique inspected in {{days}} days",
+      "ofAssets": "of {{assets}} registered places · {{not}} not yet inspected",
+      "ofTen": "{{n}} of 10 present"
+    },
+    "si": {
+      "eyebrow": "SI review",
+      "title": "SI review workload",
+      "received": "Received for SI review",
+      "reviewed": "Reviewed / passed to follow-up",
+      "sample": "SI target ({{pct}}%)",
+      "pending": "Waiting with SI",
+      "note": "The target is {{pct}}% of each day's reports, rounded up, for the chosen dates and services.",
+      "progress": "SI review progress",
+      "default": "Default {{pct}}% daily review target",
+      "decided": "SI reviewed (decision recorded)",
+      "foot": "{{pct}}% of the SI target has been reviewed."
+    },
+    "status": {
+      "eyebrow": "Check status",
+      "title": "Every check accounted for",
+      "total": "{{n}} total check records",
+      "centre": "total records",
+      "body": "Where each check stands, how SI review is going, and what AI says about reports still waiting.",
+      "ofSi": "{{pct}} of SI decisions",
+      "withAi": "Including AI analysis of reports awaiting SI review: {{pct}} clean ({{clean}} clean · {{not}} not clean)",
+      "rows": {
+        "cleaned": "Cleaned",
+        "not_cleaned": "Not cleaned",
+        "pending_review": "Pending review",
+        "ulbRequired": "ULB Action required",
+        "iecPending": "IEC action pending",
+        "iecTaken": "IEC action taken"
+      }
+    },
+    "ai": {
+      "title": "AI opinions · waiting for SI review",
+      "body": "AI looks at the photo and says how clean it looks. These reports stay pending until an SI decides. AI opinions are kept apart from the official Cleaned / Not cleaned counts.",
+      "note": "Select a count to see the reasons and how sure AI was.",
+      "panel": "AI suggestions on pending reports",
+      "panelSub": "Reports still waiting for an SI decision. AI only advises.",
+      "rowClean": "AI suggests clean",
+      "rowNot": "AI suggests not clean",
+      "rowUnclear": "AI unable to assess",
+      "rowAwaiting": "Awaiting AI analysis",
+      "foot": "{{pct}}% of pending reports have an AI result."
+    },
+    "actions": {
+      "eyebrow": "Action follow-up",
+      "title": "ULB Action required & IEC Action taken",
+      "raised": "Action requests raised",
+      "taken": "IEC Action taken"
+    },
+    "modules": {
+      "title": "Each service at a glance",
+      "body": "For each service: how many places were checked, and what was found.",
+      "all": "All reports",
+      "inspected": "Places checked",
+      "checkedLine": "{{n}} of {{total}} places checked",
+      "waiting": "Waiting for review"
+    },
+    "zones": {
+      "title": "How each zone is doing",
+      "wards": "{{n}} wards",
+      "open": "Open {{zone}}",
+      "active": "{{n}} zones",
+      "chartTarget": "Checks planned",
+      "chartReceived": "Checks done",
+      "chartMet": "Target reached",
+      "progress": "Target reached",
+      "details": "Open zone",
+      "ofReports": "{{a}} of {{b}} checks done"
+    },
+    "coverage": {
+      "eyebrow": "Checks & location coverage",
+      "title": "How much of the city have we covered?",
+      "inspected": "Unique places inspected",
+      "notVisited": "Not visited in selected dates",
+      "body": "{{from}} – {{to}} · {{n}} wards selected",
+      "aside": "{{pct}} coverage",
+      "centre": "registered places",
+      "registered": "Registered locations",
+      "registeredSub": "Current location register",
+      "inspectedShort": "Inspected",
+      "inspectedSub": "{{pct}} of registered locations",
+      "notYet": "Not yet inspected",
+      "notYetSub": "Not inspected in these dates",
+      "notInRegister": "Not in register",
+      "notInRegisterSub": "Inspected but missing from the register",
+      "details": "View coverage details",
+      "overall": "Overall coverage",
+      "coveredWord": "covered",
+      "covered": "Covered",
+      "notCovered": "Not covered",
+      "caption": "of registered locations are covered, meaning inspected at least once in the selected dates."
+    },
+    "users": {
+      "title": "User performance",
+      "daroga": "Report target progress",
+      "si": "Review completion",
+      "iec": "Action completion",
+      "role_daroga": "Daroga",
+      "role_si": "SI",
+      "role_iec": "IEC",
+      "line": "{{a}} / {{b}} - selected area & dates"
+    },
+    "wards": {
+      "eyebrow": "Ward ranking",
+      "title": "Leading wards",
+      "showLess": "Show top 3",
+      "rank": "Rank {{n}}",
+      "scoreLabel": "Ward score {{score}} out of 100",
+      "viewAll": "View all"
+    },
+    "plants": {
+      "eyebrow": "City-wide recovery",
+      "title": "Plant & Processing",
+      "reporting": "plants reporting",
+      "received": "Received",
+      "recovered": "Recovered",
+      "recovery": "recovery",
+      "open": "Plant performance & reporting",
+      "mtUnit": "MT"
+    },
+    "evidence": {
+      "eyebrow": "Field activity",
+      "title": "Recent check evidence",
+      "all": "All reports",
+      "open": "Open report {{id}}",
+      "images_one": "{{count}} image",
+      "images_other": "{{count}} images"
+    },
+    "sub": "Checks. People. City performance."
+  },
+  "records": {
+    "title": "Records",
+    "subtitle": "Last {{days}} days · the records behind the number you opened",
+    "count": {
+      "inspections": "{{n}} check reports",
+      "assets": "{{n}} registered places",
+      "actions": "{{n}} action cases"
+    },
+    "filters": "Filters",
+    "clear": "Clear filters",
+    "allZones": "All zones",
+    "allWards": "All wards",
+    "allModules": "All services",
+    "allStatuses": "All statuses",
+    "received": "All received reports",
+    "zone": "Zone",
+    "ward": "Ward",
+    "module": "Service",
+    "status": "Status",
+    "loading": "Loading records…",
+    "empty": "No records match these filters.",
+    "showMore": "Show {{n}} more",
+    "showing": "Showing {{shown}} of {{total}}",
+    "inspectedYes": "Checked",
+    "inspectedNo": "Not visited",
+    "siReviewed": "Reviewed by SI",
+    "aiFilter": "AI: {{v}}",
+    "confidence": "{{n}}% sure",
+    "lastInspected": "Last report {{when}}",
+    "neverInspected": "No report in the last {{days}} days",
+    "raised": "Raised {{when}}",
+    "stages": {
+      "action_required": "With IEC",
+      "evidence_submitted": "After-photo awaiting check",
+      "action_taken": "Action taken",
+      "escalated": "Escalated"
+    },
+    "cols": {
+      "report": "Report",
+      "place": "Place",
+      "module": "Service",
+      "submitted": "Submitted",
+      "daroga": "Daroga",
+      "ai": "AI suggestion",
+      "status": "Status",
+      "asset": "Place",
+      "coverage": "Places checked",
+      "stage": "Stage",
+      "case": "Case",
+      "iec": "IEC"
+    }
+  },
+  "breadcrumb": {
+    "label": "You are here",
+    "city": "City overview"
+  },
+  "cleanliness": {
+    "eyebrow": "Cleanliness insights",
+    "title": "How clean is the city?",
+    "titleZone": "How clean is {{place}}?",
+    "body": "Every inspected place is marked Clean or Not clean, by the SI decision or, while SI review is pending, by the AI check.",
+    "clean": "Clean",
+    "notClean": "Not clean",
+    "bands": "80%+ good · 60–80% fair · below 60% needs attention",
+    "headline": "{{pct}} of inspected places are clean",
+    "viewBy": "Rank by",
+    "orderBy": "Order",
+    "views": {
+      "wards": "Wards",
+      "zones": "Zones",
+      "modules": "Modules"
+    },
+    "worst": "Worst first",
+    "best": "Best first",
+    "cleanWord": "clean",
+    "outOf": "Out of {{n}} checks, {{r}} have a result.",
+    "si": "SI {{n}}",
+    "ai": "AI {{n}}",
+    "analysing": "AI analysing",
+    "analysingSub": "AI needs some time to assess",
+    "cleanest": "Cleanest so far",
+    "and": "and",
+    "rowLine": "{{notClean}} not clean of {{checked}} checked",
+    "module": "Module",
+    "allModules": "All modules"
+  },
+  "zone": {
+    "eyebrow": "Matrix Track 2.0 · Zone",
+    "title": "{{zone}} · {{n}} wards",
+    "notFound": "This zone does not exist in the demo.",
+    "map": {
+      "title": "Ward map",
+      "body": "A drawn ward grid, not to scale. Select a ward to open it.",
+      "colourBy": "Colour wards by",
+      "clean": "Cleanliness",
+      "score": "Ward score",
+      "coverage": "Places checked",
+      "otherZones": "Other zones",
+      "cellLabel": "{{ward}}: {{metric}} {{value}}. {{rag}}. Open ward."
+    },
+    "wards": {
+      "title": "Wards in this zone",
+      "body": "Least clean first. Every number opens its records.",
+      "ward": "Ward",
+      "score": "Ward score",
+      "clean": "Cleanliness",
+      "progress": "Target progress",
+      "coverage": "Places checked",
+      "pending": "Waiting for the inspector",
+      "needsAction": "Needs action",
+      "attendance": "Attendance"
+    }
+  },
+  "ward": {
+    "eyebrow": "Matrix Track 2.0 · Ward",
+    "title": "{{ward}} · {{zone}}",
+    "notFound": "This ward does not exist in the demo.",
+    "rank": "Rank {{rank}} of {{total}} wards",
+    "score": "Ward score",
+    "map": {
+      "title": "registered places in this ward",
+      "body": "Each dot is a registered place, coloured by its latest report. Select a dot to open that report.",
+      "clean": "Latest report: clean or fixed",
+      "notClean": "Latest report: not clean",
+      "pending": "Latest report: waiting for the inspector",
+      "notVisited": "Not visited in the last {{days}} days",
+      "dotLabel": "{{code}}, {{module}}. {{state}}",
+      "scale": "{{m}} m",
+      "loading": "Loading the map of places…"
+    },
+    "beats": {
+      "title": "Beats and Darogas",
+      "beat": "Beat",
+      "daroga": "Daroga",
+      "assets": "Places",
+      "reports": "Reports",
+      "clean": "Cleanliness",
+      "pending": "Waiting for the inspector"
+    },
+    "recent": "Latest reports in this ward",
+    "allReports": "All reports in this ward"
+  },
+  "inspection": {
+    "eyebrow": "Check report",
+    "notFound": "This report does not exist in the demo.",
+    "loading": "Loading the report…",
+    "photos": {
+      "title": "Photo evidence",
+      "count": "Photo {{i}} of {{n}}",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "alt": "Illustrative photo {{i}} of {{asset}}, {{module}}",
+      "note": "Photos from the Daroga's phone, with the time and place on them."
+    },
+    "location": {
+      "title": "Location",
+      "asset": "Registered location",
+      "photo": "Where the photo was taken",
+      "distance": "Photo taken {{m}} m from the registered location",
+      "inside": "Inside the work area",
+      "mapLabel": "Map of {{ward}} with the registered location of {{asset}} and the photo location"
+    },
+    "details": {
+      "title": "Report details",
+      "submitted": "Submitted",
+      "daroga": "Daroga",
+      "asset": "Place",
+      "place": "Place",
+      "photos": "Photos"
+    },
+    "ai": {
+      "title": "AI suggestion",
+      "confidence": "{{n}}% sure",
+      "note": "A suggestion only. The official result is the SI decision, and AI never changes it.",
+      "awaiting": "AI analysis has not finished yet."
+    },
+    "si": {
+      "title": "SI decision",
+      "pending": "Waiting for the Sanitary Inspector",
+      "pendingBody": "No Sanitary Inspector has checked this report yet.",
+      "by": "Recorded by {{si}}, {{when}}",
+      "sample": "Picked in the automatic {{pct}}% daily sample",
+      "extra": "Reviewed beyond the daily sample"
+    },
+    "timeline": {
+      "title": "Case timeline",
+      "submitted": "Daroga submitted the report",
+      "ai": "AI: {{v}}",
+      "aiAwaiting": "AI suggestion awaited",
+      "si": "SI recorded: {{v}}",
+      "raised": "ULB officer marked Action required",
+      "raisedBody": "Case sent to {{iec}}.",
+      "evidence": "IEC uploaded an after-photo",
+      "verified": "ULB officer checked the after-photo: Action taken",
+      "escalated": "Escalated: no after-photo within {{days}} days",
+      "awaitingSi": "Waiting for SI review",
+      "awaitingUlb": "Waiting for the ULB officer to decide",
+      "awaitingIec": "Waiting for the IEC's after-photo",
+      "awaitingVerify": "Waiting for the ULB officer to check the after-photo",
+      "before": "Before",
+      "after": "After the fix",
+      "correctiveAlt": "After-fix illustrative photo of {{asset}}"
+    },
+    "ulb": {
+      "title": "ULB officer decision",
+      "prompt": "The SI found this location not clean. As ULB officer you can send it to the zone's IEC.",
+      "mark": "Mark action required",
+      "marking": "Sending…",
+      "sent": "Sent to {{iec}}. The case timeline below now shows the next step.",
+      "demo": "Illustrative only: resets when you reload the page."
+    }
+  },
+  "ulb": {
+    "eyebrow": "ULB operations · {{city}}",
+    "title": "Check decisions & follow-up",
+    "attention": {
+      "eyebrow": "Your next decisions",
+      "title": "Needs your attention",
+      "rejected": {
+        "title": "Review rejected reports",
+        "body": "Check SI findings and mark Action required when needed."
+      },
+      "corrective": {
+        "title": "Follow up on fixes",
+        "body": "See which fixes are still open and who is handling them."
+      },
+      "evidence": {
+        "title": "Check after-fix photos",
+        "body": "Open the photos sent after a fix and confirm the place is clean."
+      },
+      "gaps": {
+        "title": "Visit places that were missed",
+        "body": "See registered places nobody checked in these dates."
+      },
+      "aside": "{{n}} reports received · {{m}} registered locations inspected"
+    },
+    "target": {
+      "eyebrow": "Checks",
+      "title": "Check target for selected dates",
+      "update": "Update target",
+      "label": "Daroga daily target, % of assigned places per service",
+      "option": "{{pct}}% per day",
+      "optionDefault": "{{pct}}% per day (real default)",
+      "save": "Save target",
+      "cancel": "Cancel",
+      "saved": "Target updated to {{pct}}% for this visit. Targets on every page now use it.",
+      "demoNote": "Illustrative only: nothing is saved. Reloading the page restores {{pct}}%.",
+      "current": "Daroga target set: {{pct}}% of assigned locations per day.",
+      "dates": "{{from}} to {{to}} · IST",
+      "required": "Total checks required",
+      "at100": "At 100% target",
+      "target": "Check target",
+      "submitted": "Submitted reports",
+      "needed": "Reports still needed",
+      "formula": "Configured target · {{target}} − {{received}} = {{needed}} reports still needed · {{pct}} received",
+      "note": "The check target adds up each Daroga's, ward's and service's share, using the set percentages and rounding. It is not a simple percentage of all places."
+    },
+    "rejected": {
+      "eyebrow": "SI rejected",
+      "title": "Rejected reports awaiting your decision",
+      "body": "The SI recorded Not cleaned. Mark Action required to send the case to the zone's IEC.",
+      "mark": "Mark action required",
+      "marking": "Sending…",
+      "sent": "{{id}} sent to {{iec}}. It is now in the IEC queue.",
+      "empty": "No rejected reports are waiting for you.",
+      "siLine": "{{si}} recorded Not cleaned, {{when}}",
+      "view": "View report",
+      "showMore": "Show {{n}} more"
+    },
+    "iec": {
+      "eyebrow": "IEC queue",
+      "title": "Fixes in progress",
+      "body": "Open cases with IEC. A case is escalated when no after-photo arrives within {{days}} days.",
+      "new": "Marked by you",
+      "raised": "Raised {{when}}",
+      "empty": "No open cases.",
+      "all": "All action cases",
+      "showMore": "Show {{n}} more"
+    },
+    "zoneTable": {
+      "title": "How each zone is doing",
+      "body": "Best zone first. Tap a zone or any number to see more.",
+      "eyebrow_commissioner": "Zones",
+      "eyebrow_ulb": "Work left by zone"
+    },
+    "wardTable": {
+      "eyebrow": "Wards",
+      "title": "How each ward is doing",
+      "body": "Best ward first. Tap a ward or any number to see more.",
+      "zone": "Zone",
+      "allZones": "All zones",
+      "pages": "Ward table pages",
+      "range": "{{from}}–{{to}} of {{n}} wards",
+      "perPage": "Per page",
+      "prev": "Previous page",
+      "next": "Next page"
+    },
+    "cols": {
+      "area": "Area",
+      "zone": "Zone",
+      "ward": "Ward",
+      "zoneScore": "Score (out of 100)",
+      "wardScore": "Score (out of 100)",
+      "rankShort": "Rank {{n}}",
+      "progress": "Target reached",
+      "needed": "Checks still to do",
+      "coverage": "Places checked",
+      "cleaned": "Clean",
+      "notCleaned": "Not clean",
+      "pending": "Waiting for review",
+      "open": "Fixes not done yet"
+    },
+    "sub": "{{from}} to {{to}} · Review reports, track after-fix work and close coverage gaps.",
+    "report": {
+      "eyebrow": "Report status & follow-up",
+      "title": "Current report status",
+      "body": "{{n}} submitted records.",
+      "all": "All records ({{n}})"
+    },
+    "coverage": {
+      "eyebrow": "Checks",
+      "title": "Check target & coverage",
+      "assets": "Total places",
+      "target": "Check target",
+      "achieved": "Achieved",
+      "coverage": "Coverage %",
+      "unique": "Unique places inspected",
+      "progress": "Report target progress",
+      "rule": "Daroga target set: {{pct}}% of assigned locations per day. {{received}} of {{target}} target reports received."
+    }
+  },
+  "nav": {
+    "label": "Main",
+    "commissioner": "City overview",
+    "ulb": "Operations",
+    "attendance": "Attendance",
+    "plants": "Plants",
+    "book": "Book a demo",
+    "tour": "Tour",
+    "tourLabel": "Start the 2-minute guided tour"
+  },
+  "tour": {
+    "label": "Guided tour",
+    "stepOf": "Step {{i}} of {{n}}",
+    "next": "Next",
+    "back": "Back",
+    "close": "Close tour",
+    "finish": "Finish tour",
+    "book": "Book a demo",
+    "steps": {
+      "clean": {
+        "title": "How clean is your city?",
+        "body": "The Commissioner sees the answer first: how clean the city is, which wards need attention, and what is still open.",
+        "ask": "Can you show a cleanliness score for every ward?",
+        "here": "A cleanliness score for every ward."
+      },
+      "proof": {
+        "title": "Every report has photo proof",
+        "body": "The Daroga's photos show the time and location, taken at the listed spot.",
+        "ask": "Can you prove the check really happened?",
+        "here": "A record with the time and place on it."
+      },
+      "si": {
+        "title": "The Sanitary Inspector decides",
+        "body": "AI only suggests; the official result is the Sanitary Inspector's decision.",
+        "ask": "Can you trust the result?",
+        "here": "An officer decides. AI only suggests."
+      },
+      "ulb": {
+        "title": "The ULB officer sends it for action",
+        "body": "One tap sends a place that is not clean to the zone's IEC.",
+        "ask": "Which problems are not yet fixed?",
+        "here": "A clear list of open problems."
+      },
+      "fix": {
+        "title": "Fixed, with proof",
+        "body": "The IEC uploads a photo after the fix, and the ULB officer checks it.",
+        "ask": "Was it really fixed?",
+        "here": "Correction history with an after-photo."
+      },
+      "end": {
+        "title": "See it on your own city",
+        "body": "Everything here is illustrative data. Book a 20-minute demo on your city's ward map.",
+        "ask": "Which wards are doing best, and which are weakest?",
+        "here": "A ward ranking."
+      },
+      "intro": {
+        "title": "Can you show the proof today?",
+        "body": "Pragati 50 cities, and every other city, want a cleanliness score for every ward. Can you show the proof today? Let us show you."
+      }
+    }
+  },
+  "attendance": {
+    "eyebrow": "Matrix Track 2.0 · Workforce",
+    "title": "Attendance today",
+    "sub": "Workers mark attendance with a face scan on a phone, at the work site. As of today, 9:00 am IST.",
+    "kpi": {
+      "rate": "Attendance rate",
+      "rateSub": "{{n}} workers on the roll",
+      "present": "Present",
+      "absent": "Absent",
+      "absentSub": "No punch today",
+      "crew": "Crew marked by supervisor",
+      "crewSub": "{{n}} supervisors marked their crew from one phone",
+      "outside": "Marked away from the work site",
+      "outsideSub": "Check before closing the review"
+    },
+    "callout": {
+      "title": "Check {{n}} marks made away from the work site before closing the review",
+      "body": "These are verification gaps to look into, not proof that a worker was absent or late.",
+      "action": "Show these punches"
+    },
+    "byZone": "Attendance by zone",
+    "byZoneSub": "{{present}} of {{total}} present",
+    "wards": {
+      "title": "Attendance by ward",
+      "body": "Lowest attendance first. Select a ward to filter the punch register.",
+      "ward": "Ward",
+      "present": "Present",
+      "absent": "Absent",
+      "total": "On roll",
+      "rate": "Attendance",
+      "filter": "Show in register"
+    },
+    "checkin": {
+      "title": "When crews checked in",
+      "body": "Face punches today, by 15-minute slot.",
+      "slot": "{{time}}: {{n}} punches"
+    },
+    "trend": {
+      "title": "Attendance over the last 90 days",
+      "body": "Share of the roll present each day, city-wide.",
+      "present": "Present",
+      "today": "Today"
+    },
+    "register": {
+      "title": "Punch register, today",
+      "body": "Every worker on the roll, with how and where they punched in.",
+      "count": "{{n}} workers",
+      "zone": "Zone",
+      "ward": "Ward",
+      "status": "Status",
+      "method": "Punch",
+      "geofence": "Work site area",
+      "all": "All",
+      "allZones": "All zones",
+      "allWards": "All wards",
+      "present": "Present",
+      "absent": "Absent",
+      "self": "Face · self",
+      "crew": "Face · crew",
+      "crewBy": "Face · crew, marked by {{sup}}",
+      "inside": "At the work site",
+      "outside": "Away from the work site",
+      "noPunch": "No punch",
+      "clear": "Clear filters",
+      "showMore": "Show {{n}} more",
+      "showing": "Showing {{shown}} of {{total}}",
+      "empty": "No workers match these filters."
+    }
+  },
+  "plants": {
+    "eyebrow": "Matrix Track 2.0 · Resource recovery",
+    "title": "Plant & processing",
+    "body": "Waste received, material recovered, and how regularly each plant reports.",
+    "range": {
+      "label": "Period",
+      "d7": "7 days",
+      "d30": "30 days",
+      "d90": "90 days"
+    },
+    "kpi": {
+      "received": "Waste received",
+      "recovered": "Material recovered",
+      "reject": "Reject / residual",
+      "loss": "Process loss / moisture",
+      "recovery": "Recovery rate",
+      "reporting": "Plants reporting",
+      "reportingSub": "{{a}} of {{b}} plant-days with a submission"
+    },
+    "mt": "{{n}} MT",
+    "gaps": "Plant-days with no submission in this period: {{n}}. Review missing submissions before comparing plants. A missing day is not counted as zero.",
+    "flow": {
+      "title": "Where the waste went",
+      "body": "For days with a submission: received = recovered + reject + process loss."
+    },
+    "trend": {
+      "title": "Received vs recovered, by day",
+      "body": "All plants together. Days with no submission from any plant show as gaps.",
+      "received": "Received",
+      "recovered": "Recovered"
+    },
+    "cards": {
+      "title": "Every plant",
+      "name": "Plant {{n}}",
+      "kinds": {
+        "mrf": "Material recovery facility",
+        "compost": "Waste to compost",
+        "rdf": "Refuse-derived fuel (RDF)"
+      },
+      "capacity": "Installed capacity: {{n}} MT per day",
+      "load": "Average load: {{pct}} of capacity",
+      "reportingDays": "Days reported",
+      "caveat": "Plant types and inputs differ, so recovery rates are a review aid, not a compliance rating."
+    },
+    "mix": {
+      "title": "Recovered material mix",
+      "body": "Recovered material by type, for the selected period.",
+      "material": "Material",
+      "quantity": "Quantity (MT)",
+      "share": "Share",
+      "materials": {
+        "plastic": "Plastic",
+        "paper": "Paper",
+        "cardboard": "Cardboard",
+        "metal": "Metal",
+        "glass": "Glass",
+        "compost": "Compost produced",
+        "rdf": "RDF produced"
+      }
+    }
+  },
+  "book": {
+    "eyebrow": "Book a demo",
+    "title": "Book a 20-minute demo on your city's ward map",
+    "body": "We will walk through Matrix Track 2.0 using your city's zones and wards. It takes 20 minutes.",
+    "privacy": "Your details are saved only in this browser. Nothing is sent until you tap the WhatsApp button.",
+    "fields": {
+      "name": "Your name",
+      "designation": "Designation",
+      "designationHint": "For example: Municipal Commissioner, Additional Commissioner, Health Officer",
+      "city": "City or ULB",
+      "whatsapp": "WhatsApp number",
+      "whatsappHint": "10-digit mobile number",
+      "date": "Preferred date",
+      "slot": "Preferred time"
+    },
+    "slots": {
+      "morning": "Morning, 10 am to 12 pm",
+      "afternoon": "Afternoon, 12 pm to 3 pm",
+      "evening": "Evening, 3 pm to 6 pm"
+    },
+    "errors": {
+      "required": "Please fill in this field.",
+      "phone": "Enter a 10-digit mobile number.",
+      "date": "Choose a date from tomorrow onwards.",
+      "summary": "Please correct the highlighted fields."
+    },
+    "submit": "Save my request",
+    "saved": {
+      "title": "Request saved on this device",
+      "body": "Send it to our team on WhatsApp to confirm a slot.",
+      "whatsapp": "Send on WhatsApp",
+      "edit": "Edit details",
+      "storageOff": "This browser blocks saving, so your request was not stored. You can still send it on WhatsApp."
+    },
+    "message": "Hello, I would like to book a 20-minute Matrix Track 2.0 demo on our city's ward map.\nName: {{name}}\nDesignation: {{designation}}\nCity: {{city}}\nWhatsApp: {{phone}}\nPreferred time: {{date}}, {{slot}}"
+  },
+  "more": {
+    "show": "Show more details",
+    "hide": "Hide details",
+    "commissioner": "SI review, check status, AI suggestions, action follow-up, every module, location coverage, zone and ward tables, user performance, leading wards, plants and recent evidence.",
+    "zone": "Every ward in this zone, places checked, fix follow-up, report status, AI suggestions and every service.",
+    "ward": "Beats and Darogas, action follow-up, report status, AI suggestions and every service.",
+    "ulb": "SI review workload, AI suggestions, check target & coverage, every module, zone and ward follow-up tables and user performance.",
+    "attendance": "Check-in times, 90-day trend and attendance in every ward.",
+    "plants": "The daily trend and the recovered material mix."
+  },
+  "video": {
+    "label": "Demo walkthrough",
+    "play": "Play",
+    "pause": "Pause",
+    "replay": "Replay",
+    "goto": "Go to scene {{i}}",
+    "m": {
+      "ward": "Ward",
+      "cleaned": "of checked places found Cleaned",
+      "stamp": "10:42 am · Ward 12 · Beat 3",
+      "ai": "AI suggests: Not cleaned (82% sure)",
+      "si": "Sanitary Inspector decides",
+      "before": "Before",
+      "after": "After",
+      "rank": "Ward ranking",
+      "book": "Book a 20-minute demo",
+      "beat": "Beat {{n}}",
+      "ask": "Show a cleanliness score for every ward",
+      "brief": "In brief: {{pct}}% of checked places were found Cleaned.",
+      "checked": "places checked by Sanitary Inspector",
+      "wards": "wards ranked",
+      "official": "Official result: Not cleaned",
+      "markAr": "Mark Action required",
+      "iec": "IEC uploads the after-photo",
+      "score": "score out of 100",
+      "h1": "Scroll down to see more",
+      "h2": "Tap any number to see its records",
+      "h3": "Hindi button is at the top",
+      "tour": "Take the 2-minute tour"
+    },
+    "say": {
+      "ask": "Pragati 50 asks for a cleanliness score for every ward. Can you show it? Let us see how Matrix Track answers.",
+      "overview": "Open the City overview. At the top is a short summary in plain words. Scroll down, and the big numbers and every ward are on one screen.",
+      "proof": "Tap any big number, and you see the list of records behind it. Every number has proof.",
+      "check": "Open one check. You see the photo, with the time and the place on it. The AI also says how sure it is.",
+      "si": "The AI only suggests. The Sanitary Inspector looks at the photo and records the official result, Cleaned or Not cleaned.",
+      "fix": "If a place is not cleaned, the ULB officer marks Action required. The IEC gets it fixed and uploads an after-photo. Then it shows Action taken.",
+      "rank": "Every ward gets a score out of 100, and the wards are ranked from best to weakest. You know where to look first.",
+      "end": "To use this page, scroll down, tap any number, and use the Hindi button at the top. Now take the two-minute tour, or book a demo on your own city."
+    },
+    "sound": "Play with sound"
+  },
+  "statusLong": {
+    "pending_review": "Pending review",
+    "cleaned": "Cleaned",
+    "not_cleaned": "Not cleaned",
+    "action_required": "ULB Action required",
+    "action_taken": "IEC Action taken",
+    "escalated": "Escalated"
+  },
+  "filters": {
+    "label": "Filters",
+    "zones": "Zones",
+    "wards": "Wards",
+    "modules": "Modules",
+    "date": "Date",
+    "allZones": "{{n}} zones selected",
+    "allWards": "{{n}} wards selected",
+    "clear": "Clear filters"
+  },
+  "pack": {
+    "eyebrow": "AI-suggested · illustrative data",
+    "title": "Decision pack",
+    "sub": "What needs your decision today, ranked by places affected. Tap any line to see the records behind it.",
+    "zones": "Zone actions",
+    "wards": "Ward review",
+    "officers": "Officer review",
+    "attendance": "Workforce attendance",
+    "contractors": "Contractor review",
+    "decide": {
+      "zone": "Review {{zone}}: only {{pct}}% of checked places are clean",
+      "cases": "Clear {{n}} open cases ({{esc}} escalated)",
+      "ward": "Call the officer in charge of {{ward}}: score {{score}} out of 100",
+      "review": "{{n}} reports are waiting for Sanitary Inspector review",
+      "crew": "Check attendance in {{zone}}: only {{pct}}% present today"
+    },
+    "zoneLine": "{{pct}}% clean · {{open}} open cases",
+    "wardLine": "Ward score {{score}} out of 100",
+    "darogaLine": "{{n}} inspections still needed · target {{pct}} done",
+    "siLine": "{{n}} reports waiting · {{pct}} of reports reviewed",
+    "iecLine": "{{n}} cases to fix · {{pct}} fixed so far",
+    "attLine": "{{pct}}% present today",
+    "contractor": "Contractor {{c}}",
+    "contractorLine": "{{zones}} · {{pct}}% clean · {{open}} open cases",
+    "note": "Suggestions only. They never change the official counts."
+  },
+  "brief": {
+    "title": "In brief",
+    "clean": "of locations checked by Sanitary Inspectors were found clean in the last {{days}} days.",
+    "lowWards_one": "{{count}} ward is below {{pct}}% clean.",
+    "lowWards_other": "{{count}} wards are below {{pct}}% clean.",
+    "startWith": "Start with",
+    "and": "and",
+    "openCases": "{{n}} cases are open",
+    "openRest": "with IEC ({{esc}} escalated, meaning passed up because they took too long). {{fixed}} are already fixed, each with a new photo."
+  },
+  "city": {
+    "change": "Change city",
+    "notice": "Ward numbers and names for {{city}} come from public records. All figures, people and photos are illustrative data. {{city}} is not using this demo.",
+    "zonesIllustrative": "The number of zones and which wards are in each zone are only an example.",
+    "choose": "Choose your city",
+    "chooseLabel": "Choose your city. Now showing {{city}}",
+    "chooseHint": "The demo will show your city's wards. All figures stay illustrative data.",
+    "default": "Sample city (default)",
+    "current": "Showing now",
+    "close": "Close"
+  },
+  "cities": {
+    "indore": "Indore Nagar Nigam",
+    "ujjain": "Ujjain Nagar Nigam",
+    "bhopal": "Bhopal Nagar Nigam",
+    "patna": "Patna Nagar Nigam",
+    "gurugram": "Gurugram Nagar Nigam"
+  },
+  "landing": {
+    "homeLabel": "Matrix Track 2.0 home",
+    "login": "Log in",
+    "logout": "Log out",
+    "back": "Home",
+    "hero": {
+      "purpose": "See how clean each part of your city is, what needs fixing today, and the photo, place and time behind every report.",
+      "how": "See how it works"
+    },
+    "who": {
+      "title": "Built in Indore, for Indian cities.",
+      "body": "Matrix Track 2.0 helps city officers check sanitation work with photo proof, every day.",
+      "hmsTitle": "Human Matrix Securite",
+      "hmsBody": "Human Matrix Securite (HMS) is based in Indore, Madhya Pradesh. We work with cities on field services and sanitation monitoring.",
+      "apricityTitle": "Powered by Apricity Digital",
+      "apricityBody": "Apricity Digital builds the Matrix Track 2.0 software: the field app, the review app and the city dashboards.",
+      "photos": "Ten Indian cities, ten landmarks. The photos on this page."
+    },
+    "how": {
+      "body": "Every place is registered once. Every visit leaves a photo with the time and location.",
+      "levelsTitle": "How the city is organised",
+      "levels": {
+        "city": "City",
+        "zones": "Zones",
+        "wards": "Wards",
+        "beats": "Beats",
+        "assets": "Assets: bins, toilet blocks, roads, drains"
+      },
+      "flow": {
+        "daroga": {
+          "title": "Daroga takes a photo",
+          "body": "The field inspector visits an assigned place and takes a photo that records the time and location."
+        },
+        "ai": {
+          "title": "AI gives a first opinion",
+          "body": "It suggests clean or not cleaned, and how sure it is. It never changes the official result."
+        },
+        "si": {
+          "title": "Sanitary Inspector decides",
+          "body": "Looks at the photo on a phone and records the official result: Cleaned or Not cleaned."
+        },
+        "ulb": {
+          "title": "ULB officer acts",
+          "body": "Reviews places marked Not cleaned and marks Action required when work is needed."
+        },
+        "iec": {
+          "title": "IEC officer gets it fixed",
+          "body": "Gets the place cleaned and uploads a new photo as proof. The ULB officer checks it."
+        },
+        "commissioner": {
+          "title": "Commissioner sees the city",
+          "body": "Zone, ward and city views show progress, attendance and rankings."
+        }
+      }
+    },
+    "modules": {
+      "title": "Every service, checked the same way.",
+      "body": "Each service has its own places, its own inspections and its own results.",
+      "attendance": "Workforce attendance",
+      "plant": "Plant and processing",
+      "desc": {
+        "sweeping": "Roads and streets swept on schedule.",
+        "litter_bins": "Bins emptied and kept clean.",
+        "toilet": "Public and community toilet blocks kept clean.",
+        "nala": "Drains kept clear of waste.",
+        "ctu_gvp": "Garbage spots cleaned up and kept clean.",
+        "attendance": "Face scan on a phone at the work site. A supervisor can mark a whole crew.",
+        "plant": "Waste received and recovered at each plant."
+      },
+      "groups": {
+        "checks": "Cleanliness checks",
+        "people": "People and plants"
+      }
+    },
+    "see": {
+      "title": "The dashboards open after you log in.",
+      "body": "Log in to open the city overview, check the proof and take the guided tour.",
+      "proof": {
+        "title": "See the proof",
+        "body": "Open the photo, place and time behind a report.",
+        "cta": "See the proof"
+      },
+      "dashboard": {
+        "title": "Open the dashboard",
+        "body": "The city overview for the Commissioner and the daily work view for ULB officers.",
+        "cta": "Open the dashboard"
+      },
+      "tour": {
+        "title": "Watch the tour",
+        "body": "A short guided walk through one example case, step by step.",
+        "cta": "Watch the tour"
+      }
+    },
+    "gate": {
+      "title": "Please log in to continue",
+      "body": "This part of Matrix Track 2.0 opens after you log in.",
+      "close": "Close"
+    },
+    "footer": {
+      "powered": "Powered by Apricity Digital",
+      "company": "Human Matrix Securite, Indore",
+      "credits": "Photo credits",
+      "by": "by {{author}}",
+      "source": "Wikimedia Commons, resized",
+      "changed": "These photos were resized, compressed and blurred for this site. Each changed photo is shared under the same licence as the original, linked above.",
+      "book": "Book a 20-minute demo"
+    },
+    "photo": {
+      "indiaGate": "India Gate, New Delhi",
+      "taj": "Taj Mahal, Agra",
+      "hawaMahal": "Hawa Mahal, Jaipur",
+      "charminar": "Charminar, Hyderabad",
+      "mysore": "Mysore Palace, Mysuru",
+      "rajwada": "Rajwada, Indore",
+      "howrah": "Howrah Bridge, Kolkata",
+      "golghar": "Golghar, Patna",
+      "gateway": "Gateway of India, Mumbai",
+      "goldenTemple": "Golden Temple, Amritsar"
+    },
+    "scene": {
+      "bin": "Bin 14 · Beat 3 · Ward 5",
+      "again": "Play again",
+      "time": "9:12 AM",
+      "beat": "Beat 3",
+      "ward": "Ward 5",
+      "aiChip": "Not cleaned · 92% sure",
+      "aiShort": "AI: Not cleaned · 92%",
+      "aiNote": "Suggestion only, not the official result",
+      "official": "Official result",
+      "list": "Reports marked Not cleaned",
+      "r1": "Bin 14 · Ward 5",
+      "r2": "Bin 8 · Ward 2",
+      "r3": "Drain 3 · Ward 9",
+      "checked": "Checked by ULB officer",
+      "wards": "Wards",
+      "score": "Ward score",
+      "alt": {
+        "daroga": "A Daroga walks up to an overflowing litter bin and takes a photo. The phone shows the photo with the time, 9:12 AM, and the place, Beat 3, Ward 5.",
+        "ai": "The AI scans the bin photo, marks the litter and suggests Not cleaned, 92% sure. It is only a suggestion, not the official result.",
+        "si": "The Sanitary Inspector looks at the photo on a phone and taps Not cleaned. An Official result stamp appears.",
+        "ulb": "A ULB officer sees a list of reports marked Not cleaned, picks Bin 14 in Ward 5 and taps Mark Action required. Its status turns to Action required.",
+        "iec": "A worker clears the bin and a new photo is taken. The before and after photos sit side by side, the ULB officer checks them and the status turns to Action taken.",
+        "commissioner": "On the ward map, Ward 5 turns from amber to green. Its cleaned share rises from 76% to 83% and its ward score from 64 to 72."
+      }
+    },
+    "asks": {
+      "title": "The questions a city has to answer, and where the answer is.",
+      "score": {
+        "ask": "Show a cleanliness score for every ward.",
+        "show": "Every ward gets a score out of 100, and the wards are ranked from best to weakest."
+      },
+      "proof": {
+        "ask": "How do we know a place was really cleaned?",
+        "show": "Every visit leaves a photo with the time and the place on it. Tap any number to see the records behind it."
+      },
+      "fix": {
+        "ask": "What needs fixing today?",
+        "show": "Places marked Not cleaned go to the ULB officer. The IEC gets them cleaned and uploads an after-photo."
+      }
+    },
+    "film": {
+      "title": "Watch the day in under a minute",
+      "body": "The same day in one short film, from the 6 am face scan to the Commissioner’s 8 pm reading. Then follow it below, hour by hour.",
+      "play": "Play the film"
+    },
+    "day": {
+      "title": "One day in a city, hour by hour.",
+      "body": "From the first face scan at dawn to the Commissioner’s reading at night, every step below is part of Matrix Track 2.0.",
+      "rail": "Time of day",
+      "zone": "Zone 4",
+      "ward": "Ward 12",
+      "wards": "Ward 12, Ward 31 and Ward 7",
+      "dawn": {
+        "time": "6:00 am",
+        "title": "Crews mark attendance at the work site.",
+        "body": "Each worker marks attendance with a face scan on a phone, at the work site. A supervisor can mark a whole crew from one phone. Marks made away from the work site are flagged to check: gaps to look into, not proof that someone was absent."
+      },
+      "photo": {
+        "time": "9:00 am",
+        "title": "The Daroga photographs Bin 14, and AI checks the photo.",
+        "body": "The Daroga visits an assigned place and takes a photo that records the time and location. Before the photo counts, AI checks that it shows the place the Daroga was sent to. A photo of anything else is sent back to be retaken."
+      },
+      "si": {
+        "time": "11:00 am",
+        "title": "The Sanitary Inspector decides.",
+        "body": "AI suggests clean or not cleaned, and how sure it is. The Sanitary Inspector looks at the photo on a phone and records the official result: Cleaned or Not cleaned. AI never changes that result."
+      },
+      "fix": {
+        "time": "2:00 pm",
+        "title": "Action required, then an after-photo.",
+        "body": "The ULB officer reviews places marked Not cleaned and marks Action required. The IEC officer gets the place cleaned and uploads a new photo as proof, and the ULB officer checks it. Cases that take too long are escalated, meaning passed up."
+      },
+      "plant": {
+        "time": "5:00 pm",
+        "title": "Plant receipts come in.",
+        "body": "Each plant reports the waste it received and the material it recovered. For days with a submission, received equals recovered plus reject plus process loss. A missing day is not counted as zero: it shows as a gap to review."
+      },
+      "night": {
+        "time": "8:00 pm",
+        "title": "The Commissioner reads the day.",
+        "body": "Zone, ward and city views show progress, attendance and rankings. In brief puts the day in three plain sentences, and the Decision pack ranks what needs a decision. Tap any number to see the records behind it."
+      }
+    },
+    "roles": {
+      "title": "One view for each role.",
+      "body": "Five roles share the work. Each one sees what their part of the day needs.",
+      "at": "Acts at {{time}}"
+    },
+    "levels": {
+      "body": "The demo city, Demo Nagar Nigam, is set up like this. Your city’s zones and wards go in the same way."
+    },
+    "bilingual": {
+      "title": "Hindi and English, on every screen.",
+      "body": "The whole product works in both languages. Switch at any time with the button at the top of the page, or try it here.",
+      "en": "The whole city on one screen.",
+      "hi": "पूरा शहर, एक स्क्रीन पर।"
+    },
+    "faq": {
+      "title": "Questions officers ask",
+      "photos": {
+        "q": "Who takes the photos?",
+        "a": "The Daroga, the field inspector. They visit their assigned places and take photos that record the time and location."
+      },
+      "ai": {
+        "q": "Does the AI decide whether a place is clean?",
+        "a": "No. AI gives a first opinion: clean or not cleaned, and how sure it is. The Sanitary Inspector records the official result, and AI never changes it."
+      },
+      "notClean": {
+        "q": "What happens when a place is not cleaned?",
+        "a": "The ULB officer marks Action required. The IEC officer gets the place cleaned and uploads a new photo as proof, and the ULB officer checks it. Cases that take too long are escalated."
+      },
+      "services": {
+        "q": "Which services does it cover?",
+        "a": "Sweeping, litter bins, toilet blocks, nala (drains) and CTU/GVP garbage spots, plus workforce attendance and plant processing."
+      },
+      "hindi": {
+        "q": "Does it work in Hindi?",
+        "a": "Yes. Every screen works in Hindi and English, and you can switch at any time."
+      },
+      "demo": {
+        "q": "How do I see a demo?",
+        "a": "Book a 20-minute demo on your city’s ward map, or log in if you already have an account."
+      }
+    },
+    "close": {
+      "title": "Your city’s whole day, on one screen."
+    }
+  },
+  "login": {
+    "title": "Log in",
+    "intro": "Use the User ID and password given to you by your Matrix Track 2.0 team.",
+    "userId": "User ID",
+    "password": "Password",
+    "showPassword": "Show password",
+    "submit": "Log in",
+    "error": {
+      "wrong": "Wrong user ID or password.",
+      "locked": "Too many tries. Please wait 15 minutes and try again.",
+      "network": "Could not log in right now. Please check your internet connection and try again."
+    },
+    "ended": "Your session ended. Please log in again."
+  },
+  "auth": {
+    "role": {
+      "admin": "Admin",
+      "commissioner": "Commissioner",
+      "ulb": "ULB officer",
+      "viewer": "Viewer"
+    }
+  },
+  "access": {
+    "title": "Your account can't open this page",
+    "body": "This page is not part of your account's view of the demo. Ask your Matrix Track 2.0 team if you need it.",
+    "home": "Back to the demo home",
+    "book": "Book a 20-minute demo",
+    "failedTitle": "The demo data could not load",
+    "failedBody": "Please check your internet connection and reload the page."
+  }
+}

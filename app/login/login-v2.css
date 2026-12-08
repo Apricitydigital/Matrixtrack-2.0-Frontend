@@ -1,0 +1,69 @@
+/* Unified sign-in page (app/login). Every class starts with lv2- so nothing leaks into the app.
+   Palette, fonts and buttons copy the public landing page (demo/src/features/landing/landing.css, .lpd) so the two pages read as one site.
+   Always light, like the landing page; the dashboards' theme is untouched. */
+.lv2{--ink:#1c1917;--ink-soft:#44403c;--muted:#57534e;--dawn:#fbefe3;--paper:#fffdf8;--rule:#ddd0bc;--terra:#9a3412;--terra-deep:#7a2a0e;--neem:#1f5135;
+  --shadow:0 1px 2px rgb(28 25 23 / .05),0 12px 32px -12px rgb(28 25 23 / .18);
+  min-height:100dvh;display:flex;flex-direction:column;background:var(--dawn);color:var(--ink-soft);color-scheme:light;
+  font-family:Manrope,'Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.lv2 ::selection{background:#f3d58a;color:var(--ink)}
+.lv2 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+.lv2-bar{position:sticky;top:0;z-index:10;border-bottom:1px solid rgb(221 208 188 / .8);background:rgb(255 253 248 / .85);backdrop-filter:blur(12px)}
+.lv2-bar-in{display:flex;align-items:center;gap:12px;max-width:80rem;height:64px;margin:0 auto;padding:0 16px}
+.lv2-brand{margin-right:auto;display:inline-flex;align-items:center;gap:10px;min-height:44px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.lv2 .lv2-logo{width:32px;height:32px;flex-shrink:0}
+.lv2-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;transition:background-color .15s ease}
+.lv2-back:hover{background:#f3eadc}
+
+.lv2-main{flex:1;display:grid;place-items:center;gap:56px;width:100%;max-width:80rem;margin:0 auto;padding:40px 16px 64px}
+.lv2-intro{display:none}
+
+.lv2-card{width:100%;max-width:460px;padding:28px 22px;border:1px solid var(--rule);border-radius:16px;background:var(--paper);box-shadow:var(--shadow);animation:lv2-up .35s ease-out}
+.lv2-card-brand{display:flex;align-items:center;gap:10px;margin-bottom:20px;color:var(--ink);font-size:15px;font-weight:700}
+.lv2-card h1{margin:0;color:var(--ink);font-family:Fraunces,'Noto Sans Devanagari',Georgia,serif;font-optical-sizing:auto;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.lv2-lead{margin:8px 0 0;font-size:17px;line-height:1.5;color:var(--ink-soft)}
+
+.lv2-form fieldset{display:grid;gap:18px;min-width:0;margin:24px 0 0;padding:0;border:0}
+.lv2-field label{display:block;margin-bottom:6px;color:var(--ink);font-size:15px;font-weight:700}
+.lv2-input{display:flex;align-items:center;height:52px;border:1.5px solid #a8a29e;border-radius:12px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+.lv2-input:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px rgb(232 163 23 / .35)}
+.lv2-input input{flex:1;min-width:0;height:100%;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.lv2-input input:focus-visible{outline:none}
+.lv2-eye{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;margin-right:3px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;transition:background-color .15s ease}
+.lv2-eye:hover{background:rgb(28 25 23 / .06)}
+.lv2-caps{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:8px;background:#fbf1dc;color:#664a0e;font-size:14px;font-weight:600}
+.lv2-hint-text{margin-top:6px;font-size:14px;color:var(--muted)}
+
+.lv2-error{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid #f0c2b0;border-radius:12px;background:#fbe4d9;color:var(--terra-deep);font-size:15px;line-height:1.45;animation:lv2-fade .2s ease-out}
+.lv2-error svg{flex-shrink:0;margin-top:1px}
+.lv2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Same terracotta pill as the landing page's .btn-primary (white text 7.3:1). */
+.lv2-submit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:999px;background:var(--terra);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer;transition:background-color .16s,transform .16s}
+.lv2-submit:hover:not(:disabled){background:var(--terra-deep)}
+.lv2-submit:active:not(:disabled){transform:scale(.98)}
+.lv2-submit:disabled{opacity:.75;cursor:progress}
+.lv2-spin{animation:lv2-spin .9s linear infinite}
+
+.lv2-note{display:flex;gap:8px;align-items:flex-start;margin-top:20px;padding:12px 14px;border-radius:12px;background:#e5eee6;color:var(--neem);font-size:15px;line-height:1.45}
+.lv2-note svg{flex-shrink:0;margin-top:2px}
+.lv2-help{margin-top:14px;font-size:14px;line-height:1.5;text-align:center;color:var(--muted)}
+
+.lv2-foot{padding:20px 16px;border-top:1px solid var(--rule);background:#f6f0e6;color:var(--muted);font-size:14px;line-height:1.5;text-align:center}
+
+@media (max-width:639px){.lv2-brand span{display:none}}
+@media (min-width:640px){.lv2-card-brand{display:none}.lv2-card{padding:40px}.lv2-bar-in{padding:0 24px}}
+@media (min-width:1024px){
+  .lv2-main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:64px 24px 96px}
+  .lv2-card{justify-self:end}
+  .lv2-intro{display:block;max-width:600px;justify-self:start;animation:lv2-fade .4s ease-out}
+  .lv2-intro h2{margin:0;color:var(--ink);font-family:Fraunces,'Noto Sans Devanagari',Georgia,serif;font-optical-sizing:auto;font-size:clamp(3rem,4.6vw,4.5rem);line-height:1.04;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+  .lv2-intro ul{display:grid;gap:12px;margin:32px 0 0;padding:0;list-style:none}
+  .lv2-intro li{display:flex;align-items:flex-start;gap:12px;color:var(--ink);font-size:18px;line-height:1.5}
+  .lv2-intro li svg{flex-shrink:0;margin-top:3px;color:var(--neem)}
+}
+
+@keyframes lv2-fade{from{opacity:0}}
+@keyframes lv2-up{from{opacity:0;transform:translateY(12px)}}
+@keyframes lv2-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.lv2 *,.lv2 *::before,.lv2 *::after{animation:none!important;transition:none!important}}
