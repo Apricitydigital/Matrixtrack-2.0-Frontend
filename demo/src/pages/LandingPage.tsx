@@ -1,9 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, CalendarDays, Check, ChevronDown, Factory, Images, LayoutDashboard, LogIn, Play, PlayCircle, ScanFace, type LucideIcon } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, ChevronDown, Images, LayoutDashboard, LogIn, Play, PlayCircle, type LucideIcon } from 'lucide-react';
 import { LANDMARKS, type Landmark } from '../data/landmarks';
-import { MODULE_ICON } from '../lib/modules';
-import { MODULE_IDS } from '../types';
 import { LandingBar } from '../features/landing/LandingBar';
 import { LoginGate, useLoginGate } from '../features/landing/LoginGate';
 import { LangToggle } from '../components/layout/LangToggle';
@@ -39,10 +37,6 @@ const LEVELS: [string, string][] = [
   ['wards', '40'],
   ['beats', '182'],
   ['assets', '1,515'],
-];
-const PEOPLE: [string, LucideIcon][] = [
-  ['attendance', ScanFace],
-  ['plant', Factory],
 ];
 const GATED: [string, LucideIcon][] = [
   ['proof', Images],
@@ -111,10 +105,6 @@ export default function LandingPage() {
   useEffect(() => {
     if (film === 'play') video.current?.focus();
   }, [film]);
-  const services: [string, LucideIcon, string, string][] = [
-    ...MODULE_IDS.map((m): [string, LucideIcon, string, string] => ['checks', MODULE_ICON[m], t(`modules.${m}`), t(`landing.modules.desc.${m}`)]),
-    ...PEOPLE.map(([k, Icon]): [string, LucideIcon, string, string] => ['people', Icon, t(`landing.modules.${k}`), t(`landing.modules.desc.${k}`)]),
-  ];
 
   return (
     <div className="lpd relative isolate flex min-h-dvh flex-col">
@@ -271,32 +261,6 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        <section aria-labelledby="modules-title" className="bg-(--paper) py-20 lg:py-28">
-          <div className="mx-auto px-4 sm:px-6 max-w-7xl">
-            <Head id="modules" title={t('landing.modules.title')} body={t('landing.modules.body')} />
-            {(['checks', 'people'] as const).map((g) => (
-              <div key={g} className="mt-14 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-12">
-                <h3 className="display text-2xl sm:text-3xl">{t(`landing.modules.groups.${g}`)}</h3>
-                <ul className="grid gap-x-10 sm:grid-cols-2">
-                  {services
-                    .filter(([group]) => group === g)
-                    .map(([, Icon, name, desc]) => (
-                      <li key={name} className="flex gap-4 border-t border-(--rule) py-5">
-                        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#e5eee6] text-(--neem)">
-                          <Icon className="size-6" />
-                        </span>
-                        <span>
-                          <span className="block text-lg font-bold text-(--ink)">{name}</span>
-                          <span className="mt-1 block">{desc}</span>
-                        </span>
-                      </li>
-                    ))}
-                </ul>
-              </div>
-            ))}
           </div>
         </section>
 
