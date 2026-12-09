@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "data": "tsx scripts/generate-demo-data.ts demo && tsx scripts/generate-demo-data.ts indore && tsx scripts/generate-demo-data.ts ujjain && tsx scripts/generate-demo-data.ts bhopal && tsx scripts/generate-demo-data.ts patna && tsx scripts/generate-demo-data.ts gurugram && tsx scripts/generate-demo-photos.ts"
+    "data": "tsx scripts/generate-demo-data.ts demo && tsx scripts/generate-demo-data.ts indore && tsx scripts/generate-demo-data.ts ujjain && tsx scripts/generate-demo-data.ts bhopal && tsx scripts/generate-demo-data.ts patna && tsx scripts/generate-demo-data.ts gurugram"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",

@@ -1108,7 +1108,7 @@
         "si": "The Sanitary Inspector looks at the photo on a phone and taps Not cleaned. An Official result stamp appears.",
         "ulb": "A ULB officer sees a list of reports marked Not cleaned, picks Bin 14 in Ward 5 and taps Mark Action required. Its status turns to Action required.",
         "iec": "A worker clears the bin and a new photo is taken. The before and after photos sit side by side, the ULB officer checks them and the status turns to Action taken.",
-        "commissioner": "On the ward map, Ward 5 turns from amber to green. Its cleaned share rises from 76% to 83% and its ward score from 64 to 72."
+        "commissioner": "On the ward map, Ward 5 turns from amber to green."
       }
     },
     "asks": {

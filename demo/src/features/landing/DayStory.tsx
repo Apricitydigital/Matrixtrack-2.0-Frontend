@@ -1,14 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { AlertTriangle, CalendarDays, CheckCircle2, Sun, Wrench } from 'lucide-react';
+import { CalendarDays, Sun } from 'lucide-react';
 import { demoHref } from '../../config';
 import { LANDMARKS, type Landmark } from '../../data/landmarks';
-import { DemoBadge } from '../../components/layout/DemoBadge';
 import { FlowScene } from './FlowScene';
 
 // Own chunk (lazy in LandingPage): framer-motion and the scenes stay out of the first page load.
-// Sample figures are the demo city's (api-data/demo: attendance-today, plants last 7 days), shown with the Illustrative data badge.
 const TONE = {
   dawn: 'bg-(--dawn)',
   mid: 'bg-(--sand)',
@@ -21,7 +19,6 @@ type Beat = {
   photo: Landmark;
   tone: keyof typeof TONE;
   scenes?: string[];
-  cards?: () => ReactNode[];
   side?: boolean;
 };
 const BEATS: Beat[] = [
@@ -29,7 +26,6 @@ const BEATS: Beat[] = [
     k: 'dawn',
     photo: LANDMARKS.hawaMahal,
     tone: 'dawn',
-    cards: () => [<AttendanceCard key="a" />],
   },
   {
     k: 'photo',
@@ -50,151 +46,16 @@ const BEATS: Beat[] = [
     k: 'plant',
     photo: LANDMARKS.howrah,
     tone: 'eve',
-    cards: () => [<PlantCard key="p" />],
   },
   {
     k: 'night',
     photo: LANDMARKS.goldenTemple,
     tone: 'night',
     scenes: ['commissioner'],
-    cards: () => CommissionerCards(),
   },
 ];
 const LAST = BEATS.length - 1;
 const railTop = (p: number) => `calc(22px + ${p} * (100% - 44px))`;
-
-/** Card shell for the product screens: title, the Illustrative data badge, content. */
-function Screen({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="panel p-5 text-(--ink-soft) sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-lg font-bold text-(--ink)">{title}</h4>
-        <DemoBadge />
-      </div>
-      <div className="mt-4">{children}</div>
-    </div>
-  );
-}
-
-const Kpi = ({ label, value, sub }: { label: string; value: string; sub?: string }) => (
-  <div className="border-t-2 border-(--rule) pt-3">
-    <p className="text-base font-semibold">{label}</p>
-    <p className="display mt-1 text-4xl tabular">{value}</p>
-    {sub && <p className="mt-1 text-base">{sub}</p>}
-  </div>
-);
-
-function AttendanceCard() {
-  const { t } = useTranslation();
-  return (
-    <Screen title={t('attendance.title')}>
-      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-        <Kpi label={t('attendance.kpi.rate')} value="91%" sub={t('attendance.kpi.rateSub', { n: '1,800' })} />
-        <Kpi label={t('attendance.kpi.present')} value="1,637" />
-        <Kpi label={t('attendance.kpi.crew')} value="570" sub={t('attendance.kpi.crewSub', { n: 80 })} />
-        <Kpi label={t('attendance.kpi.outside')} value="23" sub={t('attendance.kpi.outsideSub')} />
-      </div>
-      <div className="mt-5 flex gap-3 rounded-xl bg-[#fbf1dc] p-4 text-(--ink)">
-        <AlertTriangle aria-hidden="true" className="mt-1 size-5 shrink-0 text-(--terra-ink)" />
-        <p>
-          <span className="block font-bold">{t('attendance.callout.title', { n: 23 })}</span>
-          {t('attendance.callout.body')}
-        </p>
-      </div>
-    </Screen>
-  );
-}
-
-// Plants over the product's 7-day window (lib/plants.ts plantTotals, d = 1..7) of the demo data:
-// 1,682 MT received = 436 recovered + 538 reject + 708 process loss; Plant 1 sent nothing on day 4, so 19 of 21 plant-days.
-const RECEIVED = 1682;
-const SPLIT: [string, number, string][] = [
-  ['recovered', 436, 'bg-(--neem)'],
-  ['reject', 538, 'bg-(--terra)'],
-  ['loss', 708, 'bg-[#a8957a]'],
-];
-function PlantCard() {
-  const { t } = useTranslation();
-  return (
-    <Screen title={`${t('plants.title')} · ${t('plants.range.d7')}`}>
-      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-3">
-        <Kpi label={t('plants.kpi.received')} value={t('plants.mt', { n: '1,682' })} />
-        <Kpi label={t('plants.kpi.recovered')} value={t('plants.mt', { n: 436 })} />
-        <Kpi label={t('plants.kpi.recovery')} value="26%" sub={t('plants.kpi.reportingSub', { a: 19, b: 21 })} />
-      </div>
-      <p className="mt-5 flex gap-3 rounded-xl bg-[#fbf1dc] p-4 text-(--ink)">
-        <AlertTriangle aria-hidden="true" className="mt-1 size-5 shrink-0 text-(--terra-ink)" />
-        {t('plants.gaps', { n: 2 })}
-      </p>
-      <p className="mt-6 font-bold text-(--ink)">{t('plants.flow.title')}</p>
-      <p className="mt-1">{t('plants.flow.body')}</p>
-      <div className="mt-3 flex h-4 overflow-hidden rounded-full" aria-hidden="true">
-        {SPLIT.map(([k, n, c]) => (
-          <span key={k} className={c} style={{ width: `${(n / RECEIVED) * 100}%` }} />
-        ))}
-      </div>
-      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] text-(--ink)">
-        {SPLIT.map(([k, n, c]) => (
-          <li key={k} className="flex items-center gap-2">
-            <span aria-hidden="true" className={`size-3 rounded-full ${c}`} />
-            {t(`plants.kpi.${k}`)}: <span className="font-bold tabular">{t('plants.mt', { n })}</span>
-          </li>
-        ))}
-      </ul>
-    </Screen>
-  );
-}
-
-function CommissionerCards() {
-  return [<InBriefCard key="b" />, <PackCard key="p" />];
-}
-
-function InBriefCard() {
-  const { t } = useTranslation();
-  return (
-    <Screen title={t('brief.title')}>
-      <ul className="space-y-3 text-(--ink)">
-        <li className="flex gap-3">
-          <CheckCircle2 aria-hidden="true" className="mt-1 size-5 shrink-0 text-(--neem)" />
-          <span>
-            <b className="tabular">78%</b> {t('brief.clean', { days: 7 })}
-          </span>
-        </li>
-        <li className="flex gap-3">
-          <AlertTriangle aria-hidden="true" className="mt-1 size-5 shrink-0 text-(--terra-ink)" />
-          <span>
-            {t('brief.lowWards', { count: 3, pct: 60 })} {t('brief.startWith')} <b>{t('landing.day.wards')}</b>.
-          </span>
-        </li>
-        <li className="flex gap-3">
-          <Wrench aria-hidden="true" className="mt-1 size-5 shrink-0 text-(--terra-ink)" />
-          <span>
-            <b>{t('brief.openCases', { n: 23 })}</b> {t('brief.openRest', { esc: 5, fixed: 41 })}
-          </span>
-        </li>
-      </ul>
-    </Screen>
-  );
-}
-
-function PackCard() {
-  const { t } = useTranslation();
-  const decisions = [t('pack.decide.cases', { n: 23, esc: 5 }), t('pack.decide.zone', { zone: t('landing.day.zone'), pct: 58 }), t('pack.decide.ward', { ward: t('landing.day.ward'), score: 41 })];
-  return (
-    <Screen title={t('pack.title')}>
-      <p>{t('pack.sub')}</p>
-      <ol className="mt-4 divide-y divide-(--rule) border-y border-(--rule)">
-        {decisions.map((d, i) => (
-          <li key={d} className="flex items-baseline gap-4 py-3 font-semibold text-(--ink)">
-            <span className="display text-2xl text-(--terra-ink)">{i + 1}</span>
-            {d}
-          </li>
-        ))}
-      </ol>
-      <p className="mt-3">{t('pack.note')}</p>
-    </Screen>
-  );
-}
 
 /** A FlowScene that replays each time it comes into view and holds still off-screen. */
 function Scene({ k }: { k: string }) {
@@ -215,7 +76,7 @@ function BeatBlock({ b }: { b: Beat }) {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
   const night = b.tone === 'night';
-  const items = [...(b.scenes ?? []).map((s) => <Scene key={s} k={s} />), ...(b.cards?.() ?? [])];
+  const items = (b.scenes ?? []).map((s) => <Scene key={s} k={s} />);
   return (
     <section id={`at-${b.k}`} aria-labelledby={`at-${b.k}-title`} className={`${TONE[b.tone]} scroll-mt-32 py-14 lg:py-16`}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:pl-44">
@@ -229,7 +90,7 @@ function BeatBlock({ b }: { b: Beat }) {
         >
           <img src={b.photo.file} alt={t(`landing.photo.${b.photo.id}`)} width={1600} height={900} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover sm:aspect-[21/9]" />
         </motion.figure>
-        {/* Text card overlaps the photo's foot; the product screens and scenes fill the grid beside and below it. */}
+        {/* Text card overlaps the photo's foot; the scenes fill the grid beside and below it. */}
         <div className="grid items-start gap-6 pt-8 md:grid-cols-2">
           <div
             className={`relative mx-3 -mt-24 rounded-2xl p-6 sm:mx-8 sm:-mt-32 sm:p-9 ${b.side ? 'md:mr-0' : 'md:col-span-2 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-10'} ${night ? 'bg-[#292524] text-(--night-soft)' : 'panel'}`}

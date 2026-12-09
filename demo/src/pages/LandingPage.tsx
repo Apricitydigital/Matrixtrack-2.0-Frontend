@@ -30,14 +30,7 @@ const ROLES: [string, string, string][] = [
   ['daroga', 'welcome.steps.daroga.body', 'photo'],
   ['iec', 'welcome.steps.action.body', 'fix'],
 ];
-// Demo Nagar Nigam (api-data/demo/city.json and assets.json).
-const LEVELS: [string, string][] = [
-  ['city', '1'],
-  ['zones', '6'],
-  ['wards', '40'],
-  ['beats', '182'],
-  ['assets', '1,515'],
-];
+const LEVELS = ['city', 'zones', 'wards', 'beats', 'assets'];
 const GATED: [string, LucideIcon][] = [
   ['proof', Images],
   ['dashboard', LayoutDashboard],
@@ -266,18 +259,12 @@ export default function LandingPage() {
 
         <section aria-labelledby="levels-title" className="bg-(--eve) py-20 lg:py-28">
           <div className="mx-auto px-4 sm:px-6 max-w-7xl">
-            <Head id="levels" title={t('landing.how.levelsTitle')} body={`${t('landing.how.body')} ${t('landing.levels.body')}`}>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <span className="font-bold text-(--ink)">{t('app.city')}</span>
-                <DemoBadge />
-              </div>
-            </Head>
+            <Head id="levels" title={t('landing.how.levelsTitle')} body={`${t('landing.how.body')} ${t('landing.levels.body')}`} />
             <ol className="mt-12 grid items-end gap-3 sm:grid-cols-5">
-              {LEVELS.map(([k, n], i) => (
+              {LEVELS.map((k, i) => (
                 // Steps rise left to right, like a stepwell: each level holds more places than the one before.
                 <li key={k} className="panel flex items-baseline gap-4 p-5 sm:min-h-(--h) sm:flex-col sm:items-start sm:justify-end sm:gap-0" style={{ '--h': `${7 + i * 2.5}rem` } as CSSProperties}>
-                  <span className="display text-5xl tabular">{n}</span>
-                  <span className="font-semibold text-(--ink) sm:mt-2">{t(`landing.how.levels.${k}`)}</span>
+                  <span className="font-semibold text-(--ink)">{t(`landing.how.levels.${k}`)}</span>
                 </li>
               ))}
             </ol>

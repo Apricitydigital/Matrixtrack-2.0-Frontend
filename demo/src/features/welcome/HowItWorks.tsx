@@ -35,7 +35,7 @@ export function HowItWorks() {
         </p>
         <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:max-w-xl">
           <figure className="overflow-hidden rounded-lg border border-teal-ink/30 bg-card">
-            <img src={`${import.meta.env.BASE_URL}demo-photos/litter_bins-clean.svg`} alt="" className="aspect-[4/3] w-full object-cover" />
+            <img src={`${import.meta.env.BASE_URL}demo-photos/litter_bins-clean.jpg`} alt="" className="aspect-[4/3] w-full object-cover" />
             <figcaption className="flex items-start gap-2 bg-teal-wash px-3 py-2 text-sm">
               <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-teal-ink" />
               <span>
@@ -45,7 +45,7 @@ export function HowItWorks() {
             </figcaption>
           </figure>
           <figure className="overflow-hidden rounded-lg border border-rose-ink/30 bg-card">
-            <img src={`${import.meta.env.BASE_URL}demo-photos/toilet-clean.svg`} alt="" className="aspect-[4/3] w-full object-cover" />
+            <img src={`${import.meta.env.BASE_URL}demo-photos/toilet-clean.jpg`} alt="" className="aspect-[4/3] w-full object-cover" />
             <figcaption className="flex items-start gap-2 bg-rose-wash px-3 py-2 text-sm">
               <XCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-rose-ink" />
               <span>
