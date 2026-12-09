@@ -33,8 +33,8 @@
     "howItWorks": "How it works",
     "steps": {
       "daroga": {
-        "title": "Daroga visits the place",
-        "body": "The Daroga is the field inspector. They visit their assigned places and take photos that show the time and location."
+        "title": "Ward Supervisor visits the place",
+        "body": "The Ward Supervisor is the field inspector. They visit their assigned places and take photos that show the time and location."
       },
       "ai": {
         "title": "AI gives a first opinion",
@@ -55,8 +55,8 @@
     },
     "photoCheck": {
       "title": "AI checks every photo first",
-      "body": "Before a photo counts, AI checks that it shows the place the Daroga was sent to. A photo of anything else is sent back to be retaken.",
-      "task": "Example: the Daroga is asked to photograph a litter bin",
+      "body": "Before a photo counts, AI checks that it shows the place the Ward Supervisor was sent to. A photo of anything else is sent back to be retaken.",
+      "task": "Example: the Ward Supervisor is asked to photograph a litter bin",
       "accepted": "Accepted",
       "acceptedNote": "Shows the litter bin, as asked.",
       "rejected": "Sent back",
@@ -107,7 +107,7 @@
   },
   "roles": {
     "commissioner": "Commissioner",
-    "daroga": "Daroga",
+    "daroga": "Ward Supervisor",
     "si": "SI",
     "ulb_officer": "ULB officer",
     "iec_officer": "IEC",
@@ -134,7 +134,7 @@
     "red": "Act today"
   },
   "people": {
-    "daroga": "Daroga {{n}}",
+    "daroga": "Ward Supervisor {{n}}",
     "si": "SI {{n}}",
     "ulb_officer": "ULB officer {{n}}",
     "iec_officer": "IEC {{n}}",
@@ -259,7 +259,7 @@
       "daroga": "Report target progress",
       "si": "Review completion",
       "iec": "Action completion",
-      "role_daroga": "Daroga",
+      "role_daroga": "Ward Supervisor",
       "role_si": "SI",
       "role_iec": "IEC",
       "line": "{{a}} / {{b}} - selected area & dates"
@@ -334,7 +334,7 @@
       "place": "Place",
       "module": "Service",
       "submitted": "Submitted",
-      "daroga": "Daroga",
+      "daroga": "Ward Supervisor",
       "ai": "AI suggestion",
       "status": "Status",
       "asset": "Place",
@@ -423,9 +423,9 @@
       "loading": "Loading the map of places…"
     },
     "beats": {
-      "title": "Beats and Darogas",
+      "title": "Beats and Ward Supervisors",
       "beat": "Beat",
-      "daroga": "Daroga",
+      "daroga": "Ward Supervisor",
       "assets": "Places",
       "reports": "Reports",
       "clean": "Cleanliness",
@@ -444,7 +444,7 @@
       "prev": "Previous photo",
       "next": "Next photo",
       "alt": "Illustrative photo {{i}} of {{asset}}, {{module}}",
-      "note": "Photos from the Daroga's phone, with the time and place on them."
+      "note": "Photos from the Ward Supervisor's phone, with the time and place on them."
     },
     "location": {
       "title": "Location",
@@ -457,7 +457,7 @@
     "details": {
       "title": "Report details",
       "submitted": "Submitted",
-      "daroga": "Daroga",
+      "daroga": "Ward Supervisor",
       "asset": "Place",
       "place": "Place",
       "photos": "Photos"
@@ -478,7 +478,7 @@
     },
     "timeline": {
       "title": "Case timeline",
-      "submitted": "Daroga submitted the report",
+      "submitted": "Ward Supervisor submitted the report",
       "ai": "AI: {{v}}",
       "aiAwaiting": "AI suggestion awaited",
       "si": "SI recorded: {{v}}",
@@ -532,14 +532,14 @@
       "eyebrow": "Checks",
       "title": "Check target for selected dates",
       "update": "Update target",
-      "label": "Daroga daily target, % of assigned places per service",
+      "label": "Ward Supervisor daily target, % of assigned places per service",
       "option": "{{pct}}% per day",
       "optionDefault": "{{pct}}% per day (real default)",
       "save": "Save target",
       "cancel": "Cancel",
       "saved": "Target updated to {{pct}}% for this visit. Targets on every page now use it.",
       "demoNote": "Illustrative only: nothing is saved. Reloading the page restores {{pct}}%.",
-      "current": "Daroga target set: {{pct}}% of assigned locations per day.",
+      "current": "Ward Supervisor target set: {{pct}}% of assigned locations per day.",
       "dates": "{{from}} to {{to}} · IST",
       "required": "Total checks required",
       "at100": "At 100% target",
@@ -547,7 +547,7 @@
       "submitted": "Submitted reports",
       "needed": "Reports still needed",
       "formula": "Configured target · {{target}} − {{received}} = {{needed}} reports still needed · {{pct}} received",
-      "note": "The check target adds up each Daroga's, ward's and service's share, using the set percentages and rounding. It is not a simple percentage of all places."
+      "note": "The check target adds up each Ward Supervisor's, ward's and service's share, using the set percentages and rounding. It is not a simple percentage of all places."
     },
     "rejected": {
       "eyebrow": "SI rejected",
@@ -620,7 +620,7 @@
       "coverage": "Coverage %",
       "unique": "Unique places inspected",
       "progress": "Report target progress",
-      "rule": "Daroga target set: {{pct}}% of assigned locations per day. {{received}} of {{target}} target reports received."
+      "rule": "Ward Supervisor target set: {{pct}}% of assigned locations per day. {{received}} of {{target}} target reports received."
     }
   },
   "nav": {
@@ -650,7 +650,7 @@
       },
       "proof": {
         "title": "Every report has photo proof",
-        "body": "The Daroga's photos show the time and location, taken at the listed spot.",
+        "body": "The Ward Supervisor's photos show the time and location, taken at the listed spot.",
         "ask": "Can you prove the check really happened?",
         "here": "A record with the time and place on it."
       },
@@ -855,7 +855,7 @@
     "hide": "Hide details",
     "commissioner": "SI review, check status, AI suggestions, action follow-up, every module, location coverage, zone and ward tables, user performance, leading wards, plants and recent evidence.",
     "zone": "Every ward in this zone, places checked, fix follow-up, report status, AI suggestions and every service.",
-    "ward": "Beats and Darogas, action follow-up, report status, AI suggestions and every service.",
+    "ward": "Beats and Ward Supervisors, action follow-up, report status, AI suggestions and every service.",
     "ulb": "SI review workload, AI suggestions, check target & coverage, every module, zone and ward follow-up tables and user performance.",
     "attendance": "Check-in times, 90-day trend and attendance in every ward.",
     "plants": "The daily trend and the recovered material mix."
@@ -1004,12 +1004,8 @@
       },
       "flow": {
         "daroga": {
-          "title": "Daroga takes a photo",
+          "title": "Ward Supervisor takes a photo",
           "body": "The field inspector visits an assigned place and takes a photo that records the time and location."
-        },
-        "ai": {
-          "title": "AI gives a first opinion",
-          "body": "It suggests clean or not cleaned, and how sure it is. It never changes the official result."
         },
         "si": {
           "title": "Sanitary Inspector decides",
@@ -1099,9 +1095,6 @@
       "time": "9:12 AM",
       "beat": "Beat 3",
       "ward": "Ward 5",
-      "aiChip": "Not cleaned · 92% sure",
-      "aiShort": "AI: Not cleaned · 92%",
-      "aiNote": "Suggestion only, not the official result",
       "official": "Official result",
       "list": "Reports marked Not cleaned",
       "r1": "Bin 14 · Ward 5",
@@ -1111,8 +1104,7 @@
       "wards": "Wards",
       "score": "Ward score",
       "alt": {
-        "daroga": "A Daroga walks up to an overflowing litter bin and takes a photo. The phone shows the photo with the time, 9:12 AM, and the place, Beat 3, Ward 5.",
-        "ai": "The AI scans the bin photo, marks the litter and suggests Not cleaned, 92% sure. It is only a suggestion, not the official result.",
+        "daroga": "A Ward Supervisor walks up to an overflowing litter bin and takes a photo. The phone shows the photo with the time, 9:12 AM, and the place, Beat 3, Ward 5.",
         "si": "The Sanitary Inspector looks at the photo on a phone and taps Not cleaned. An Official result stamp appears.",
         "ulb": "A ULB officer sees a list of reports marked Not cleaned, picks Bin 14 in Ward 5 and taps Mark Action required. Its status turns to Action required.",
         "iec": "A worker clears the bin and a new photo is taken. The before and after photos sit side by side, the ULB officer checks them and the status turns to Action taken.",
@@ -1153,13 +1145,13 @@
       },
       "photo": {
         "time": "9:00 am",
-        "title": "The Daroga photographs Bin 14, and AI checks the photo.",
-        "body": "The Daroga visits an assigned place and takes a photo that records the time and location. Before the photo counts, AI checks that it shows the place the Daroga was sent to. A photo of anything else is sent back to be retaken."
+        "title": "The Ward Supervisor photographs Bin 14.",
+        "body": "The Ward Supervisor visits an assigned place and takes a photo that records the time and location."
       },
       "si": {
         "time": "11:00 am",
         "title": "The Sanitary Inspector decides.",
-        "body": "AI suggests clean or not cleaned, and how sure it is. The Sanitary Inspector looks at the photo on a phone and records the official result: Cleaned or Not cleaned. AI never changes that result."
+        "body": "The Sanitary Inspector looks at the photo on a phone and records the official result: Cleaned or Not cleaned."
       },
       "fix": {
         "time": "2:00 pm",
@@ -1195,11 +1187,7 @@
       "title": "Questions officers ask",
       "photos": {
         "q": "Who takes the photos?",
-        "a": "The Daroga, the field inspector. They visit their assigned places and take photos that record the time and location."
-      },
-      "ai": {
-        "q": "Does the AI decide whether a place is clean?",
-        "a": "No. AI gives a first opinion: clean or not cleaned, and how sure it is. The Sanitary Inspector records the official result, and AI never changes it."
+        "a": "The Ward Supervisor, the field inspector. They visit their assigned places and take photos that record the time and location."
       },
       "notClean": {
         "q": "What happens when a place is not cleaned?",

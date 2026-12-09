@@ -157,36 +157,12 @@ const SCENES: Record<string, (t: TFunction) => ReactNode> = {
       </g>
     </>
   ),
-  ai: (t) => (
-    <>
-      <rect width={360} height={270} className="fill-hero" />
-      <rect x={28} y={10} width={304} height={196} rx={14} className="fill-navy" />
-      <Snap x={38} y={20} w={284} h={176}>
-        <g className="fs-scan" style={at(0.6)}>
-          <rect x={-10} y={-34} width={380} height={34} className="fill-teal" fillOpacity={0.25} />
-          <rect x={-10} y={-4} width={380} height={5} className="fill-teal" />
-        </g>
-        {[[136, 62, 88, 38, 2], [104, 166, 60, 42, 2.2], [198, 168, 64, 42, 2.4]].map(([x, y, w, h, d]) => (
-          <rect key={x} x={x} y={y} width={w} height={h} rx={5} className="fs-pop fill-watch stroke-watch" fillOpacity={0.15} strokeWidth={4} style={at(d)} />
-        ))}
-      </Snap>
-      <g className="fs-in" style={at(2.8)}>
-        <rect x={28} y={216} width={40} height={30} rx={9} className="fill-ai" />
-        <text x={48} y={236} textAnchor="middle" fontSize={15} fontWeight={800} fill="#fff">AI</text>
-        <rect x={76} y={216} width={256} height={30} rx={15} className="fill-rose-wash stroke-rose" />
-        <text x={204} y={236} textAnchor="middle" fontSize={15} fontWeight={700} className="fill-rose-ink">{t('landing.scene.aiChip')}</text>
-        <rect x={86} y={219} width={236} height={24} className="fs-type fill-rose-wash" style={at(3)} />
-      </g>
-      <text x={180} y={264} textAnchor="middle" fontSize={14} fontWeight={600} className="fill-muted fs-in" style={at(4.2)}>{t('landing.scene.aiNote')}</text>
-    </>
-  ),
   si: (t) => (
     <>
       <rect width={360} height={270} className="fill-hero" />
       <rect x={44} y={4} width={196} height={262} rx={24} className="fill-navy" />
       <rect x={52} y={16} width={180} height={240} rx={16} fill="#fff" />
-      <Snap x={60} y={26} w={164} h={100} />
-      <Pill x={60} y={134} w={164} cls="fill-rose-wash" txt="fill-rose-ink">{t('landing.scene.aiShort')}</Pill>
+      <Snap x={60} y={26} w={164} h={138} />
       <rect x={60} y={172} width={164} height={32} rx={10} fill="#fff" className="stroke-quiet" strokeWidth={1.5} />
       <text x={142} y={193} textAnchor="middle" fontSize={15} fontWeight={700} className="fill-navy">{t('status.cleaned')}</text>
       <rect x={60} y={212} width={164} height={32} rx={10} className="fill-rose-wash stroke-rose" strokeWidth={1.5} />

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { AlertTriangle, CalendarDays, CheckCircle2, Sun, Wrench, XCircle } from 'lucide-react';
+import { AlertTriangle, CalendarDays, CheckCircle2, Sun, Wrench } from 'lucide-react';
 import { demoHref } from '../../config';
 import { LANDMARKS, type Landmark } from '../../data/landmarks';
 import { DemoBadge } from '../../components/layout/DemoBadge';
@@ -35,8 +35,8 @@ const BEATS: Beat[] = [
     k: 'photo',
     photo: LANDMARKS.indiaGate,
     tone: 'dawn',
-    scenes: ['daroga', 'ai'],
-    cards: () => [<PhotoCheck key="p" />],
+    scenes: ['daroga'],
+    side: true,
   },
   {
     k: 'si',
@@ -100,31 +100,6 @@ function AttendanceCard() {
           <span className="block font-bold">{t('attendance.callout.title', { n: 23 })}</span>
           {t('attendance.callout.body')}
         </p>
-      </div>
-    </Screen>
-  );
-}
-
-function PhotoCheck() {
-  const { t } = useTranslation();
-  const shot = (file: string, ok: boolean) => (
-    <figure className={`overflow-hidden rounded-xl border-2 ${ok ? 'border-(--neem)' : 'border-(--terra-ink)'} bg-(--paper)`}>
-      <img src={`${import.meta.env.BASE_URL}demo-photos/${file}`} alt="" width={400} height={300} loading="lazy" className="aspect-[4/3] w-full object-cover" />
-      <figcaption className="flex items-start gap-2 p-3 text-(--ink)">
-        {ok ? <CheckCircle2 aria-hidden="true" className="mt-1 size-5 shrink-0 text-(--neem)" /> : <XCircle aria-hidden="true" className="mt-1 size-5 shrink-0 text-(--terra-ink)" />}
-        <span>
-          <span className={`block font-bold ${ok ? 'text-(--neem)' : 'text-(--terra-ink)'}`}>{t(`welcome.photoCheck.${ok ? 'accepted' : 'rejected'}`)}</span>
-          {t(`welcome.photoCheck.${ok ? 'acceptedNote' : 'rejectedNote'}`)}
-        </span>
-      </figcaption>
-    </figure>
-  );
-  return (
-    <Screen title={t('welcome.photoCheck.title')}>
-      <p className="font-semibold text-(--ink)">{t('welcome.photoCheck.task')}</p>
-      <div className="mt-4 grid gap-4 min-[480px]:grid-cols-2">
-        {shot('litter_bins-clean.svg', true)}
-        {shot('toilet-clean.svg', false)}
       </div>
     </Screen>
   );

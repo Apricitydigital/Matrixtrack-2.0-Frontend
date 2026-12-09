@@ -49,7 +49,7 @@ const GATED: [string, LucideIcon][] = [
   ['dashboard', LayoutDashboard],
   ['tour', PlayCircle],
 ];
-const FAQ = ['photos', 'ai', 'notClean', 'services', 'hindi', 'demo'] as const;
+const FAQ = ['photos', 'notClean', 'services', 'hindi', 'demo'] as const;
 const ALL_PHOTOS: Landmark[] = Object.values(LANDMARKS);
 // Mosaic: Indore leads at 2x2 and a few tiles run wide, so the cells fill exactly (2 x 7 on phones, 5 x 3 on desktop).
 const MOSAIC_PHOTOS = [LANDMARKS.rajwada, ...ALL_PHOTOS.filter((p) => p !== LANDMARKS.rajwada)];
