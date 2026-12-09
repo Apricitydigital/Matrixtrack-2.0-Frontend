@@ -30,7 +30,14 @@ const ROLES: [string, string, string][] = [
   ['daroga', 'welcome.steps.daroga.body', 'photo'],
   ['iec', 'welcome.steps.action.body', 'fix'],
 ];
-const LEVELS = ['city', 'zones', 'wards', 'beats', 'assets'];
+// Demo Nagar Nigam (api-data/demo/city.json and assets.json).
+const LEVELS: [string, string][] = [
+  ['city', '1'],
+  ['zones', '6'],
+  ['wards', '40'],
+  ['beats', '182'],
+  ['assets', '1,515'],
+];
 const GATED: [string, LucideIcon][] = [
   ['proof', Images],
   ['dashboard', LayoutDashboard],
@@ -215,8 +222,8 @@ export default function LandingPage() {
                   {film === 'poster' && (
                     <button type="button" onClick={playFilm} aria-label={t('landing.film.play')} className="group absolute inset-0 grid place-items-center">
                       <img src={`${FILM}.jpg`} alt="" loading="lazy" onError={() => setFilm('gone')} className="absolute inset-0 size-full object-cover" />
-                      <span className="relative grid size-24 place-items-center rounded-full bg-(--terra) text-white shadow-xl transition group-hover:scale-105 group-hover:bg-(--terra-deep)">
-                        <Play aria-hidden="true" className="ml-1 size-10 fill-current" />
+                      <span className="relative grid size-16 place-items-center sm:size-24 rounded-full bg-(--terra) text-white shadow-xl transition group-hover:scale-105 group-hover:bg-(--terra-deep)">
+                        <Play aria-hidden="true" className="ml-1 size-7 fill-current sm:size-10" />
                       </span>
                     </button>
                   )}
@@ -259,12 +266,18 @@ export default function LandingPage() {
 
         <section aria-labelledby="levels-title" className="bg-(--eve) py-20 lg:py-28">
           <div className="mx-auto px-4 sm:px-6 max-w-7xl">
-            <Head id="levels" title={t('landing.how.levelsTitle')} body={`${t('landing.how.body')} ${t('landing.levels.body')}`} />
+            <Head id="levels" title={t('landing.how.levelsTitle')} body={`${t('landing.how.body')} ${t('landing.levels.body')}`}>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <span className="font-bold text-(--ink)">{t('app.city')}</span>
+                <DemoBadge />
+              </div>
+            </Head>
             <ol className="mt-12 grid items-end gap-3 sm:grid-cols-5">
-              {LEVELS.map((k, i) => (
+              {LEVELS.map(([k, n], i) => (
                 // Steps rise left to right, like a stepwell: each level holds more places than the one before.
                 <li key={k} className="panel flex items-baseline gap-4 p-5 sm:min-h-(--h) sm:flex-col sm:items-start sm:justify-end sm:gap-0" style={{ '--h': `${7 + i * 2.5}rem` } as CSSProperties}>
-                  <span className="font-semibold text-(--ink)">{t(`landing.how.levels.${k}`)}</span>
+                  <span className="display text-5xl tabular">{n}</span>
+                  <span className="font-semibold text-(--ink) sm:mt-2">{t(`landing.how.levels.${k}`)}</span>
                 </li>
               ))}
             </ol>

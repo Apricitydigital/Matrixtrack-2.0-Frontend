@@ -1,6 +1,7 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { animate, useReducedMotion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
 import { DemoBadge } from '../../components/layout/DemoBadge';
 import { RAG_WASH } from '../../lib/rag';
@@ -117,6 +118,18 @@ const Sparkle = ({ x, y, d }: { x: number; y: number; d: number }) => (
     <path d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z" fill="#fff" className="fs-spark stroke-teal" strokeWidth={1.5} style={at(d)} />
   </g>
 );
+
+/** Counts from `from` to `to` starting at `d` seconds; shows `to` at once with reduced motion. */
+function Count({ from, to, d }: { from: number; to: number; d: number }) {
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(reduce ? to : from);
+  useEffect(() => {
+    if (reduce) return setN(to);
+    const c = animate(from, to, { duration: 1.4, delay: d, ease: 'easeOut', onUpdate: (v) => setN(Math.round(v)) });
+    return () => c.stop();
+  }, [reduce, from, to, d]);
+  return <>{n}</>;
+}
 
 const SCENES: Record<string, (t: TFunction) => ReactNode> = {
   daroga: (t) => (
@@ -259,6 +272,22 @@ const SCENES: Record<string, (t: TFunction) => ReactNode> = {
           <text x={22} y={12} fontSize={14} fontWeight={600} className="fill-ink">{t(`rag.${r}`)}</text>
         </g>
       ))}
+      <g className="fs-in" style={at(1.1)}>
+        <rect x={214} y={40} width={132} height={186} rx={14} fill="#fff" className="stroke-line" />
+        <circle cx={234} cy={62} r={6} className="fill-watch" />
+        <circle cx={234} cy={62} r={6} className="fill-good fs-fade" style={at(2)} />
+        <text x={246} y={68} fontSize={16} fontWeight={800} className="fill-navy">{t('landing.scene.ward')}</text>
+        <text x={228} y={112} fontSize={34} fontWeight={800} className="fill-navy tabular">
+          <Count from={76} to={83} d={2} />%
+        </text>
+        <text x={228} y={134} fontSize={14} fontWeight={600} className="fill-ink">{t('status.cleaned')}</text>
+        <line x1={228} y1={148} x2={332} y2={148} className="stroke-line" />
+        <text x={228} y={188} fontSize={30} fontWeight={800} className="fill-navy tabular">
+          <Count from={64} to={72} d={2.2} />
+          <tspan fontSize={15} fontWeight={600} className="fill-muted">/100</tspan>
+        </text>
+        <text x={228} y={210} fontSize={14} fontWeight={600} className="fill-ink">{t('landing.scene.score')}</text>
+      </g>
     </>
   ),
 };
@@ -268,7 +297,7 @@ export function FlowScene({ k }: { k: string }) {
   const { t } = useTranslation();
   const [run, setRun] = useState(0);
   return (
-    <figure className="overflow-hidden rounded-2xl bg-card shadow-lg ring-1 ring-white/50">
+    <figure className="mx-auto max-w-[30rem] overflow-hidden rounded-2xl bg-card shadow-lg ring-1 ring-white/50">
       <svg key={run} viewBox="0 0 360 270" role="img" aria-label={t(`landing.scene.alt.${k}`)} className="block h-auto w-full bg-hero font-sans select-none">
         {SCENES[k](t)}
       </svg>
