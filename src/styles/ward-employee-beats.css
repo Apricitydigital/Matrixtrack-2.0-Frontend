@@ -1,0 +1,57 @@
+﻿.ep-ward-register { gap: 12px; }
+.ep-ward-register .ep-hero { padding: 18px 22px; }
+.ep-ward-register .ep-hero h1 { margin: 5px 0; }
+.ep-ward-register .ep-hero :is(.ep-eyebrow, p) { display: none; }
+.ep-ward-register .ep-hero-meta { margin-top: 8px; }
+.ep-ward-register .ep-register-heading { padding: 12px 18px; }
+.ep-ward-register .ep-register-heading h2 { margin: 0 0 4px; }
+.ep-ward-register .ep-register-heading .ep-eyebrow { display: none; }
+.ep-ward-register .ep-main-table { min-width: 680px; }
+.ep-ward-register .ep-main-table :is(th, td) { padding: 10px 14px; }
+.ep-ward-register > .ep-register > .ep-filters { grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); }
+.ep-ward-register .ep-filters { padding: 10px 18px; }
+.ep-ward-register .ep-extra-filters .ep-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ep-ward-register .ep-person { min-width: 0; }
+
+.ep-employee-overview,
+.ep-ward-summary {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.ep-employee-overview { border-radius: 10px; }
+.ep-employee-overview > summary,
+.ep-extra-filters > summary { cursor: pointer; padding: 10px 18px; font-size: 13px; font-weight: 650; }
+.ep-employee-overview .ep-summary { padding: 0 12px 12px; }
+.ep-extra-filters { border-bottom: 1px solid var(--line); color: var(--ink); }
+
+.ep-ward-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 12px 18px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.ep-ward-scope { flex: 1 1 135px; }
+.ep-ward-scope small { display: block; margin-top: 3px; color: var(--muted); }
+.ep-ward-counts { flex: 3 1 340px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ep-ward-counts > div { display: grid; align-content: space-between; gap: 3px; border-radius: 7px; padding: 5px 9px; background: var(--surface-soft); }
+.ep-ward-counts dt { color: var(--muted); font-size: 11px; line-height: 1.2; }
+.ep-ward-counts dd { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ep-ward-counts [data-pending=true] { background: #fff3df; color: #915511; }
+.ep-ward-counts [data-pending=true] dt { color: inherit; }
+[data-theme=dark] .ep-ward-counts [data-pending=true] { background: #493720; color: #ffd28d; }
+
+@media (max-width: 760px) {
+  .ep-ward-register > .ep-register > .ep-filters,
+  .ep-ward-register .ep-extra-filters .ep-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ep-ward-register .ep-search { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .ep-ward-register .ep-mobile-register { gap: 8px; }
+  .ep-ward-register .ep-mobile-card { padding: 10px 12px; gap: 8px; }
+  .ep-ward-register .ep-mobile-metrics { padding-block: 7px; }
+}

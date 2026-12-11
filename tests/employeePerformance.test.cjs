@@ -1,6 +1,48 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
 function compile(file,mocks={}){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src',file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText,{exports,require:id=>{if(id in mocks)return mocks[id];throw Error('Unexpected import '+id);}});return exports;}
 const service=compile('services/employeePerformance.ts'),{selectEmployeeRows,employeeSummary,employeeExportRows,emptyEmployeeFilters}=service;
+const {summarizeWardEmployeeBeats,scopedWardEmployeeBeats}=compile('services/wardEmployeeBeats.ts');
+
+test('ULB shows ward totals and scoped beat counts in one employee register with attendance and reports',()=>{
+ const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+ const day='2026-12-01',data={days:1,from:day,to:day,today:day,receivedDates:[],geography:[{id:'w',name:'Ward 1',level:'WARD'}],employees:[employee('A',{beatCount:5}),employee('Outside',{wardIds:['other']}),employee('Assigned here',{wardIds:['other']})]};
+ const scope={total:5,assigned:3,pending:2,counts:new Map([['A',2],['Assigned here',1]])};
+ const countModule=compile('components/common/WardBeatSummary.tsx',{react:React,'../../services/api':{},'../../services/wardEmployeeBeats':{summarizeWardEmployeeBeats,scopedWardEmployeeBeats}});
+ const {EmployeePerformance:Page}=compile('pages/EmployeePerformance.tsx',{
+  react:{...React,useState:initial=>React.useState(initial?.sort==='name'?{...initial,ward:'w'}:initial?.key===''?{key:JSON.stringify(['a',day,day,0,0]),data}:initial)},
+  'lucide-react':require('lucide-react'),'../services/api':{},'../services/store':{matrixStore:{loadRevision:0,getDateRange:()=>({from:day,to:day})}},
+  '../services/csv':{},'../components/common/Drawer':{Drawer:()=>null},'../services/employeePerformance':service,
+  '../services/inspectionCoverage':{},'../services/inspectionStatus':{},'../styles/employee-performance.css':{},
+  '../components/common/Pagination':{usePagination:rows=>({rows,total:rows.length}),Pagination:()=>null},
+  '../components/common/WardBeatSummary':{...countModule,useWardBeatRegister:()=>({scope})},
+ });
+ const markup=renderToStaticMarkup(React.createElement(Page,{city:{id:'a',name:'Ujjain'},showWardBeats:true,onSelectReport:()=>{}}));
+ assert.equal((markup.match(/<table\b/g)||[]).length,1);
+ assert.match(markup,/Pending assignment<\/dt><dd>2<\/dd>/);
+ assert.match(markup,/class="ep-number">2<\/strong>/);
+ assert.match(markup,/Assigned here/);
+ assert.doesNotMatch(markup,/Outside/);
+ assert.match(markup,/<th>Daroga reports<\/th>/);
+ assert.match(markup,/<th>Attendance<\/th>/);
+});
+
+test('ward totals count shared beats once and employee counts stay within each ward',()=>{
+ const anu={id:'a',name:'Anu'}, ravi={id:'r',name:'Ravi'};
+ const shared={id:'shared',wardId:'w2',employees:[anu,anu,ravi]};
+ const wards=summarizeWardEmployeeBeats({filters:{wards:[{id:'w10',name:'Ward 10',zoneId:'b'},{id:'w2',name:'Ward 2',zoneId:'a'},{id:'w3',name:'Ward 3',zoneId:'a'}]},beats:[
+  shared,shared,{id:'single',wardId:'w2',employees:[ravi]},{id:'pending',wardId:'w2',employees:[]},
+  {id:'elsewhere',wardId:'w10',employees:[anu]},{id:'no-ward',employees:[]},
+ ]});
+ assert.deepEqual(Array.from(wards,ward=>[ward.name,ward.total,ward.assigned,ward.pending]),[
+  ['Ward 2',3,2,1],['Ward 3',0,0,0],['Ward 10',1,1,0],['Ward not recorded',1,0,1],
+ ]);
+ assert.deepEqual(Array.from(wards[0].employees,employee=>[employee.name,employee.count]),[['Anu',1],['Ravi',2]]);
+ assert.deepEqual(Array.from(wards[2].employees,employee=>[employee.name,employee.count]),[['Anu',1]]);
+ const selected=scopedWardEmployeeBeats(wards,'a','w2');
+ assert.deepEqual([selected.total,selected.assigned,selected.pending,selected.counts.get('a'),selected.counts.get('r')],[3,2,1,1,2]);
+ assert.equal(scopedWardEmployeeBeats(wards,'b','').total,1);
+ assert.equal(scopedWardEmployeeBeats(wards,'','').counts.get('a'),2);
+});
 const employee=(id,extra={})=>({userId:id,name:id,employeeId:id,zoneIds:['z'],wardIds:['w'],assignments:[],beatCount:1,totalMeters:600,allocation:'under',shortfallMeters:100,missingLengths:0,presentDays:2,absentDays:1,notFoundDays:0,noDataDays:1,reviewDays:0,otherDays:0,attendancePercent:66.7,lastPresentDate:'2026-12-02',todayState:'no_data',daily:[],...extra});
 const rows=[employee('A'),employee('B',{totalMeters:900,allocation:'met',attendancePercent:100,todayState:'present',zoneIds:['z2']}),employee('C',{totalMeters:null,allocation:'missing_length',missingLengths:1,attendancePercent:null}),employee('D',{totalMeters:0,allocation:'unassigned',beatCount:0})];
 test('allocation, geography, search and attendance filters combine and preserve full employee length',()=>{

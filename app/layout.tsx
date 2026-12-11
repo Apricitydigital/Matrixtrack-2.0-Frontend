@@ -9,6 +9,7 @@ import '../src/styles/themes.css';
 import '../src/styles/visual-charts.css';
 import '../src/styles/visual-reports.css';
 import '../src/styles/dashboard-insights.css';
+import '../src/styles/ward-employee-beats.css';
 import '../src/styles/ulb-dashboard.css';
 import '../src/styles/plant-ui.css';
 import '../src/styles/intelligence.css';
